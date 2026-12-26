@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {G,O,SZ,hy,sea,wx,wz,small,still,loadHeights,loadMini,flush,push,blocked,plats} from './core.js';
+import {trim,G,O,SZ,hy,sea,wx,wz,small,still,loadHeights,loadMini,flush,push,blocked,plats} from './core.js';
 import * as B from './build.js';
 import * as W from './world.js';
 import {PLACES} from './places.js';
 const $=i=>document.getElementById(i),say=m=>$('msg').textContent=m,fail=m=>{say(m);$('bar0').hidden=true};
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!small,powerPreference:'high-performance'})}catch(e){fail('這個瀏覽器無法顯示 3D，請換一個試試。');throw e}
-let pr=Math.min(devicePixelRatio,small?1.25:1.75);R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+const top=Math.min(devicePixelRatio,small?1.25:1.5);let pr=top;R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
 const S=new T.Scene(),fogC=new T.Color(0xb4b8b2);S.fog=new T.Fog(fogC,7800,20000);
 const cam=new T.PerspectiveCamera(38,1,12,40000),ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.minDistance=45;ctl.maxDistance=12600;ctl.maxPolarAngle=1.5;ctl.zoomToCursor=true;ctl.autoRotateSpeed=.45;
 const hemi=new T.HemisphereLight(0xdfe6ea,0x7a6a54,1.6),sun=new T.DirectionalLight(0xffe2b8,3.4);sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1536:3072);S.add(hemi,sun,sun.target);
@@ -21,7 +21,7 @@ const size=()=>L.forEach(l=>{l.w=l.b.offsetWidth;l.h=l.b.offsetHeight});
 function hid(x,y,z){const c=cam.position;for(let i=1;i<46;i++){const f=(i/46)**1.7,X=x+(c.x-x)*f,Y=y+(c.y-y)*f,Z=z+(c.z-z)*f;if(Y>330)return false;if(hy(X,Z)>Y+3)return true}return false}
 function place(full){const w=innerWidth,h=innerHeight,R0=[],wk=mode=='walk';if(full)for(const e of[document.querySelector('h1'),$('bar'),$('card'),$('map')]){const r=e.getBoundingClientRect();if(r.width)R0.push([r.left,r.top,r.right,r.bottom])}
  for(const l of L){const p=l.p,Y=p.y+p.up*(wk?.8:1);v.set(p.x,Y,p.z);const D=v.distanceTo(cam.position);v.project(cam);const x=(v.x+1)/2*w-l.w/2,y=(1-v.y)/2*h-l.h;
-  if(full){const lim=wk?(p.k=='place'?(p.r>=4?260:1500):0):p.r>=4?1500:p.r>=3?4200:p.r>2?3300:p.r==2?10500:3e4;let ok=showL&&v.z<1&&x>-20&&x<w-l.w+20&&y>0&&y<h-20&&D<lim&&!(p.k!='place'&&D<700)&&!(wk&&D<24)&&!hid(p.x,Y,p.z);
+  if(full){const lim=wk?(p.k=='place'?(p.r>=4?200:800):0):p.r>=4?1500:p.r>=3?4200:p.r>2?3300:p.r==2?10500:3e4;let ok=showL&&v.z<1&&x>-20&&x<w-l.w+20&&y>0&&y<h-20&&D<lim&&!(p.k!='place'&&D<700)&&!(wk&&D<24)&&!hid(p.x,Y,p.z);
    if(ok)for(const r of R0)if(x<r[2]+3&&x+l.w>r[0]-3&&y<r[3]&&y+l.h>r[1]){ok=false;break}if(ok)R0.push([x,y,x+l.w,y+l.h]);if(ok!=l.on){l.on=ok;l.b.style.opacity=ok?1:0;l.b.style.pointerEvents=ok?'auto':'none';l.b.tabIndex=ok?0:-1}}
   if(l.on&&v.z>=1){l.on=false;l.b.style.opacity=0;l.b.style.pointerEvents='none'}if(l.on)l.b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}}
 // ---- flying camera
@@ -61,13 +61,13 @@ cv.addEventListener('pointerdown',e=>{tw=null;if(mode!='walk')return;if(e.pointe
 addEventListener('pointermove',e=>{if(mode!='walk')return;if(document.pointerLockElement==cv)turn(e.movementX,e.movementY,.0022);else if(drag?.id==e.pointerId){turn(e.clientX-drag.x,e.clientY-drag.y,.005);drag.x=e.clientX;drag.y=e.clientY}});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(drag?.id==e.pointerId)drag=null});
 {const j=$('joy'),k=j.firstElementChild;let id=null;const mv=e=>{if(e.pointerId!=id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;k.style.transform=`translate(${x*34}px,${y*34}px)`},up=e=>{if(e.pointerId!=id)return;id=null;joy.x=joy.y=0;k.style.transform=''};j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',mv);j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
 const fit=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();const f=Math.max(1,1.32/cam.aspect);ctl.maxDistance=12600*f;if(mode=='fly'&&U){U.f0.value=S.fog.near=7800*f;U.f1.value=S.fog.far=20000*f}size()};addEventListener('resize',fit);
-let last=0,fr=0,slow=0;function draw(now){const dt=Math.max(0,Math.min(.06,(now-last)/1000));last=now;if(!still)G.U.t.value+=dt;const t=G.U.t.value;
+let last=0,fr=0,slow=0,quick=0;function draw(now){const dt=Math.max(0,Math.min(.06,(now-last)/1000));last=now;if(!still)G.U.t.value+=dt;const t=G.U.t.value;
  if(mode=='walk'){step(dt);if(fr%6==0)here();shadow(new T.Vector3(P.x-Math.sin(P.yaw)*70,P.y,P.z-Math.cos(P.yaw)*70),small?110:170);grass(P,true)}
  else{if(tw){tw.t=Math.min(1,tw.t+dt/1.6);const k=tw.t<.5?4*tw.t**3:1-((-2*tw.t+2)**3)/2;cam.position.lerpVectors(tw.a,tw.b,k);ctl.target.lerpVectors(tw.c,tw.d,k);if(tw.t>=1)tw=null}ctl.update(dt);ctl.target.y=Math.max(-40,Math.min(300,ctl.target.y));const g=Math.max(0,hy(cam.position.x,cam.position.z))+16;if(cam.position.y<g)cam.position.y=g;
   const d=cam.position.distanceTo(ctl.target);shadow(new T.Vector3(ctl.target.x,0,ctl.target.z),Math.max(240,Math.min(4100,d*.8)));const nr=Math.max(2,Math.min(60,d*.01));if(Math.abs(nr/cam.near-1)>.2){cam.near=nr;cam.updateProjectionMatrix()}}
- const busy=lod(cam.position,mode=='walk'?2:1);if(fr%10==0)W.swap(cam.position,mode=='walk');tick(t,dt,cam.position);R.render(S,cam);place(fr%8==0);fr++;
+ const busy=lod(cam.position,mode=='walk'?2:1);if(fr%10==0){W.swap(cam.position,mode=='walk');trim(cam.position,small?700:1500)}tick(t,dt,cam.position);R.render(S,cam);place(fr%8==0);fr++;
  // step the quality down if this device can't keep up
- if(!busy&&fr>90&&dt>.036){if(++slow>70&&pr>.8){pr=Math.max(.8,pr*.8);R.setPixelRatio(pr);fit();W.lodScale(.8);slow=0}}else slow=Math.max(0,slow-.5)}
+ if(!busy&&fr>90&&dt>.036){if(++slow>50&&pr>.7){pr=Math.max(.7,pr*.8);R.setPixelRatio(pr);fit();W.lodScale(.82);quick=0;slow=0}}else{slow=Math.max(0,slow-.5);if(dt<.019&&pr<top&&++quick>900){pr=Math.min(top,pr*1.15);R.setPixelRatio(pr);fit();quick=0}}}
 const tex=(u,c)=>new T.TextureLoader().loadAsync(u).then(t=>{t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace;done();return t});
 let dn=0;const done=()=>{$('bar1').style.width=++dn/8*100+'%'},rest=()=>new Promise(r=>setTimeout(r,20));
 try{const[,,al,nm,w]=await Promise.all([loadHeights(done),loadMini().then(done),tex('albedo.jpg',1),tex('normal.jpg'),fetch('world.json').then(r=>r.json()).then(j=>{done();return j})]);

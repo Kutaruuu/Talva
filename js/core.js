@@ -55,10 +55,12 @@ export class Buf{constructor(n=3000){this.n=0;this.a(n)}
  quad(a,b,c,d,h,m){this.tri(a,b,c,h,m);this.tri(a,c,d,h,m)}
  geo(){const g=new T.BufferGeometry(),n=this.n;g.setAttribute('position',new T.BufferAttribute(this.p.slice(0,n*3),3));g.setAttribute('normal',new T.BufferAttribute(this.nr.slice(0,n*4),4,true));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n*4),4,true));g.setAttribute('m',new T.BufferAttribute(this.m.slice(0,n),1));return g}}
 // primitives; y is the bottom, r follows three's rotation.y
-let one=null;const regs=new Map();const reg=(x,z)=>{if(one)return one;const k=Math.floor(x/900)*999+Math.floor(z/900);let b=regs.get(k);if(!b)regs.set(k,b=new Buf(9000));return b};
+// small trim (merlons, windows, crates) goes to its own mesh per region, hidden once it is too far away to see
+let one=null;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/700),j=Math.floor(z/700),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*700;b.z=(j+.5)*700}return b};
+export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far}
 export const into=(b,f)=>{one=b;f();one=null;return b};
-export function flush(scene){const M=mat();for(const b of regs.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}regs.clear()}
-export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){const B=reg(x,z),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
  for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m)}
 export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
  for(let i=0;i<n;i++){const j=(i+1)%n;B.quad(a[j],a[i],b[i],b[j],c,m);if(cap&&r1>.01)B.tri([x+dx,y+h,z+dz],b[j],b[i],c,m)}}

@@ -1,5 +1,5 @@
 // Castles, the royal capital, 芒果城, the bandit camp, ruins, docks.
-import {hy,sea,wx,wz,rng,solid,post,plats,box,cyl,gable,hip,dome,blob,tube,face} from './core.js';
+import {hy,sea,wx,wz,rng,solid,post,blocked,plats,box,cyl,gable,hip,dome,blob,tube,face} from './core.js';
 const ST=0xd3c6aa,DK=0x9a8c72,RF=0xb05a42,SL=0x5a6f7e,FREE=0xb5b09c,WD=0x6a4a2e,WDK=0x4a3422,BLK=0x241c16,RU=0x7d746b,RUK=0x5a524c;
 export const flags=[],smokes=[],fires=[],mills=[],people=[];
 const R=rng(4242);
@@ -51,7 +51,7 @@ function gallery([a,b,w]){const[x1,z1]=P(...a),[x2,z2]=P(...b),[L,r]=W2(x1,z1,x2
 export function capital(w){const c=w.cap;frame(1010,600,wx(795),wz(1187));c.walls.forEach(([pts,h,t,g])=>{const G=g.map(p=>P(...p));for(let i=0;i<pts.length-1;i++){const a=P(...pts[i]),b=P(...pts[i+1]);wall(...a,...b,h,t,G);if(i)tower(a[0],hy(...a),a[1],t*.85,h*1.4,h>18?0:0)}});
  c.cor.forEach(gallery);c.rnd.forEach(r=>rnd(r));const F2=new Set(['978,330','570,672','552,868','1523,768','1184,664','1050,965','862,546']);c.blk.forEach(b=>{const p=blk(b);if(F2.has(b[0]+','+b[1]))flags.push([p[0],p[1],p[2],1.5])});
  const m=P(1010,590);for(let i=0;i<14;i++){const a=i/14*6.283,x=m[0]+Math.cos(a)*30+70,z=m[1]+Math.sin(a)*16-20;stall(x,z,-a)}}
-function stall(x,z,r){if(sea(x,z)<4)return;const y=hy(x,z),c=[0xb5483a,0x3f6f7a,0xc9983c,0x6d7c44][R()*4|0],C=Math.cos(r),S=Math.sin(r);for(const a of[-1,1])for(const b of[-1,1])box(WD,x+a*1.6*C+b*1.1*S,y,z-a*1.6*S+b*1.1*C,.16,2.4,.16,r,2);gable(c,x,y+2.4,z,3.9,.8,3,r,c,3);box(WD,x,y,z,3,1,1.2,r,2);for(let i=0;i<4;i++)box([0xc46a34,0x8a9a3c,0xd8b04a,0xa03a30][i],x+(i-1.5)*.7*C,y+1,z-(i-1.5)*.7*S,.5,.3,.8,r,3)}
+function stall(x,z,r){if(sea(x,z)<4||blocked(x,z,2.6))return;const y=hy(x,z),c=[0xb5483a,0x3f6f7a,0xc9983c,0x6d7c44][R()*4|0],C=Math.cos(r),S=Math.sin(r);for(const a of[-1,1])for(const b of[-1,1])box(WD,x+a*1.6*C+b*1.1*S,y,z-a*1.6*S+b*1.1*C,.16,2.4,.16,r,2);gable(c,x,y+2.4,z,3.9,.8,3,r,c,3);box(WD,x,y,z,3,1,1.2,r,2);for(let i=0;i<4;i++)box([0xc46a34,0x8a9a3c,0xd8b04a,0xa03a30][i],x+(i-1.5)*.7*C,y+1,z-(i-1.5)*.7*S,.5,.3,.8,r,3)}
 // free-standing castles
 export function castle(px,py,s,o={}){const x=wx(px),z=wz(py),r=o.r||0,C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],e=[[-s,-s*.85],[s,-s*.85],[s,s*.85],[-s,s*.85]].map(k=>q(...k)),g=q(0,s*.85),h=o.h||18,rc=o.rc||RF;
  for(let i=0;i<4;i++){wall(...e[i],...e[(i+1)%4],h,5,[g]);tower(e[i][0],hy(...e[i]),e[i][1],7,h*1.75,o.roof!==0,rc)}for(const k of[[0,-s*.85],[-s,0],[s,0]]){const p=q(...k);tower(p[0],hy(...p),p[1],5,h*1.35,0)}
