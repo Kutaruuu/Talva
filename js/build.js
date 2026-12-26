@@ -9,7 +9,7 @@ export function tower(x,y,z,r,h,roof,rc=RF,c=ST){cyl(c,x,y-14,z,r*1.12,r,h+14,12
  for(let i=0;i<12;i+=2){const a=(i+.5)/12*6.283;box(c,x+Math.cos(a)*r*1.05,y+h+3.2,z+Math.sin(a)*r*1.05,1.5,1.6,1.1,-a+1.571)}
  for(let k=8;k<h-3;k+=11)for(let i=0;i<4;i++){const a=i*1.571+k*.4;box(BLK,x+Math.cos(a)*r*1.01,y+k,z+Math.sin(a)*r*1.01,.7,2.4,.7,-a+1.571,(i+k)%3?3:4)}
  if(roof)cyl(rc,x,y+h+3.2,z,r*1.12,0,r*2.3,12,1);post(x,z,r*1.13)}
-function gateway(x,z,r,h,c=ST,w=11){const C=Math.cos(r),S=Math.sin(r),y=hy(x,z);for(const s of[-1,1]){const u=s*(w/2+4.2);tower(x+u*C,y,z-u*S,4.4,h*1.25,1,RF,c)}
+let gateRoof=RF;function gateway(x,z,r,h,c=ST,w=11){const C=Math.cos(r),S=Math.sin(r),y=hy(x,z);for(const s of[-1,1]){const u=s*(w/2+4.2);tower(x+u*C,y,z-u*S,4.4,h*1.25,1,gateRoof,c)}
  box(c,x,y+h*.62,z,w+1,h*.42,5,r);box(DK,x,y+h*1.04,z,w+1,1,6,r);for(let i=-2;i<=2;i++)box(c,x+i*2.3*C,y+h*1.04+1,z-i*2.3*S,1.2,1.5,5.6,r);
  for(const s of[-1,1])for(const k of[0,1]){const u=s*(w/2-.6-k*.9);box(c,x+u*C,y+h*(.62-.12*(2-k)),z-u*S,1.2+k,h*.13*(2-k),5,r)}
  for(const s of[-1,1]){const u=s*(w/2-.3),a=r+s*1.25;box(WD,x+u*C+Math.sin(r)*3.6,y,z-u*S+Math.cos(r)*3.6,.5,h*.6,4.6,r+s*.35,2)}}
@@ -25,7 +25,7 @@ export function wall(x1,z1,x2,z2,h,t,gates=[],ruin=0,c=ST){const[L,r]=W2(x1,z1,x
 let F;const frame=(px,py,cx,cz,a=0)=>F={px,py,cx,cz,a,c:Math.cos(a),s:Math.sin(a)};const X_=1.17,Y_=1.2;
 const P=(X,Y)=>{const u=(X-F.px)*X_,v=(Y-F.py)*Y_;return[F.cx+u*F.c-v*F.s,F.cz+u*F.s+v*F.c]};
 const top=(x,z,r)=>{let y=-99;for(let a=0;a<9;a++)y=Math.max(y,hy(x+(a%3-1)*r,z+((a/3|0)-1)*r));return y};
-const RC=[0,RF,SL,0,0x75568a,0xe0d6c0,0xd0ad54,0xbc4630,0x9cc0d2,SL];
+const RC=[0,RF,SL,0,0x75568a,0xe0d6c0,0xd0ad54,0xbc4630,0x9cc0d2,SL,0xe6ecef,0x4f8a86,0xd2a24e];
 function blk([X,Y,w,d,rot,h,rf],ruin=0){const[x,z]=P(X,Y);w*=X_;d*=Y_;const r=-(rot*Math.PI/180+F.a),C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],c=ruin?RU:rf==3?FREE:ST;
  if(ruin){const e=[[-1,-1],[1,-1],[1,1],[-1,1]].map(k=>q(k[0]*(w/2-2),k[1]*(d/2-2)));for(let i=0;i<4;i++)wall(...e[i],...e[(i+1)%4],h*(.35+R()*.6),4,[],1,c);
   e.forEach(p=>{const H=h*(.3+R()*.8);cyl(c,p[0],hy(...p)-8,p[1],4.6,4,H+8,9,0,0);cyl(BLK,p[0],hy(...p)+H-1,p[1],3.4,3.4,.3,9,3);post(p[0],p[1],4.6)});rubble(x,z,Math.min(26,w*d/150),Math.min(w,d)*.55,c);if(R()<.6){const u=q((R()-.5)*w*.4,0);box(WDK,u[0],hy(...u)+1,u[1],w*.5,1,1,r+R(),2)}return}
@@ -53,9 +53,9 @@ export function capital(w){const c=w.cap;frame(1010,600,wx(795),wz(1187));c.wall
  const m=P(1010,590);for(let i=0;i<14;i++){const a=i/14*6.283,x=m[0]+Math.cos(a)*30+70,z=m[1]+Math.sin(a)*16-20;stall(x,z,-a)}}
 function stall(x,z,r){if(sea(x,z)<4||blocked(x,z,2.6))return;const y=hy(x,z),c=[0xb5483a,0x3f6f7a,0xc9983c,0x6d7c44][R()*4|0],C=Math.cos(r),S=Math.sin(r);for(const a of[-1,1])for(const b of[-1,1])box(WD,x+a*1.6*C+b*1.1*S,y,z-a*1.6*S+b*1.1*C,.16,2.4,.16,r,2);gable(c,x,y+2.4,z,3.9,.8,3,r,c,3);box(WD,x,y,z,3,1,1.2,r,2);for(let i=0;i<4;i++)box([0xc46a34,0x8a9a3c,0xd8b04a,0xa03a30][i],x+(i-1.5)*.7*C,y+1,z-(i-1.5)*.7*S,.5,.3,.8,r,3)}
 // free-standing castles
-export function castle(px,py,s,o={}){const x=wx(px),z=wz(py),r=o.r||0,C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],e=[[-s,-s*.85],[s,-s*.85],[s,s*.85],[-s,s*.85]].map(k=>q(...k)),g=q(0,s*.85),h=o.h||18,rc=o.rc||RF;
+export function castle(px,py,s,o={}){const x=wx(px),z=wz(py),r=o.r||0,C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],e=[[-s,-s*.85],[s,-s*.85],[s,s*.85],[-s,s*.85]].map(k=>q(...k)),g=q(0,s*.85),h=o.h||18,rc=o.rc||RF;gateRoof=rc;
  for(let i=0;i<4;i++){wall(...e[i],...e[(i+1)%4],h,5,[g]);tower(e[i][0],hy(...e[i]),e[i][1],7,h*1.75,o.roof!==0,rc)}for(const k of[[0,-s*.85],[-s,0],[s,0]]){const p=q(...k);tower(p[0],hy(...p),p[1],5,h*1.35,0)}
- frame(0,0,...q(0,-s*.25),-r);const K=blk([0,0,s*.8/X_,s*.62/Y_,0,h*(o.keep||2.3),rc==SL?2:1]);flags.push([K[0],K[1],K[2],1.3]);
+ frame(0,0,...q(0,-s*.25),-r);const K=blk([0,0,s*.8/X_,s*.62/Y_,0,h*(o.keep||2.3),o.rf||(rc==SL?2:1)]);gateRoof=RF;flags.push([K[0],K[1],K[2],1.3]);
  for(const k of[-1,1]){const p=q(k*s*.68,s*.2);hall(p[0],p[1],s*.6,9,r+1.571)}for(let i=0;i<5;i++){const p=q((R()-.5)*s*.8,s*(.4+R()*.25));if(Math.abs(p[0]-g[0])+Math.abs(p[1]-g[1])>14)crates(...p,3)}}
 function hall(x,z,w,d,r,roof=0x7a5238,wa=0xb7a88a){const y=top(x,z,d*.5);box(wa,x,y-5,z,w,10,d,r);gable(roof,x,y+5,z,w+1.6,d*.55,d+1.8,r,WD);solid(x,z,w+.6,d+.6,r);const C=Math.cos(r),S=Math.sin(r);for(let u=-w/2+3;u<w/2-1;u+=4.5)for(const s of[-1,1])box(0x2b2a2c,x+u*C+S*s*d/2,y+1.6,z-u*S+C*s*d/2,1.1,1.6,.3,r,4);for(const s of[-1,1])box(WDK,x+S*s*d/2,y-.2,z+C*s*d/2,2,3,.45,r,2)}
 function crates(x,z,n){for(let i=0;i<n;i++){const X=x+R()*3.4,Z=z+R()*3.4,k=.8+R()*.6;R()<.35?cyl(WD,X,hy(X,Z)-.1,Z,.5,.5,1.2,8,2):box(WD,X,hy(X,Z)-.1,Z,k,k,k,R(),2)}}
@@ -93,3 +93,12 @@ export function boat(x,z,r,k=1,y=0){const C=Math.cos(r),S=Math.sin(r),q=(u,Y,v)=
 function tubeQ(a,b,c,d,s){face(a,b,c,d,0x5a3c24,2);face(d,c,b,a,0x3c2818,2)}
 function triBoth(a,b,c,h){face(a,b,c,c,h,3);face(c,b,a,a,h,3)}
 export {rubble,crates,stall,hall};
+
+// one landmark per town, in the style of its region: 0 parish church, 1 stave church, 2 domed hall, 3 bell tower of 三女島
+export function marks(D){for(const[x,z,r,k]of D){const y=top(x,z,5),C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C];post(x,z,k==3?4:7);
+ if(k==0){const n=q(0,-3),t=q(0,7);box(0xcfc2a4,n[0],y-4,n[1],8,11,13,r);gable(0x6a4434,n[0],y+7,n[1],14,5.4,9,r+1.571,0xcfc2a4);box(0xcfc2a4,t[0],y-4,t[1],5.4,20,5.4,r);box(0x9a8c72,t[0],y+15.6,t[1],6,.7,6,r);hip(0x566a78,t[0],y+16.3,t[1],5.8,10,5.8,r);for(const s of[-1,1])for(let i=0;i<4;i++){const p=q(s*4,-8+i*3.2);box(0x2b2a2c,p[0],y+2,p[1],.3,3.4,1.1,r,4)}const d=q(0,9.8);box(0x3a2818,d[0],y,d[1],1.9,3.2,.4,r,2);const b=q(0,9.75);box(0x2b2a2c,b[0],y+11,b[1],1.4,2.2,.3,r,3);cyl(0xc9a24a,t[0],y+26,t[1],.12,.05,2.4,5,3)}
+ else if(k==1){const w=0x4d3524,e=0x3a291b;let Y=y;box(0x77706a,x,y-4,z,14,4.6,14,r);[[13,3,3.2],[9.4,3.4,3.4],[6,3.2,3],[3.4,2.6,6]].forEach(([a,h,g],i)=>{box(i%2?w:e,x,Y,z,a*.82,h+.6,a*.82,r,2);hip(i<3?0x3d3a3a:0xe6ecef,x,Y+h,z,a+1.6,g,a+1.6,r);if(i<3)hip(0xe6ecef,x,Y+h+.25,z,a+1.2,g,a+1.2,r);for(const s of[-1,1])if(i>0&&i<3){const p=q(0,s*(a/2+.7));tube(e,[[p[0],Y+h+g*.7,p[1]],[p[0]+S*s*1,Y+h+g*.7+1.4,p[1]+C*s*1],[p[0]+S*s*1.7,Y+h+g*.7+1.2,p[1]+C*s*1.7]],.2,.07,4,2)}Y+=h+g*.42});const d=q(0,5.4);box(0x241811,d[0],y,d[1],1.8,3,.5,r,2);for(const s of[-2.6,2.6]){const p=q(s,5.4);box(0x2b2a2c,p[0],y+1.3,p[1],.8,1.2,.3,r,4)}}
+ else if(k==2){box(0xdcc096,x,y-4,z,14,10,14,r,3);box(0xc9a877,x,y+6,z,14.6,.6,14.6,r,3);cyl(0xdcc096,x,y+6.4,z,5.6,5.4,2,18,3);dome(0x3f8286,x,y+8.4,z,5.5,20,3,1.15);cyl(0xc9a24a,x,y+14.6,z,.3,.03,2.6,6,3);for(const a of[-1,1])for(const b of[-1,1]){const p=q(a*7,b*7);cyl(0xe6d2ae,p[0],y-4,p[1],1.2,.95,18,10,3);cyl(0xc9a877,p[0],y+13.6,p[1],1.5,1.5,.5,10,3);dome(0x3f8286,p[0],y+14.1,p[1],1.15,10,3,1.4)}for(const s of[-1,1]){const p=q(0,s*7);box(0x3f8286,p[0],y,p[1],3.4,5,.3,r,3);box(0x2a1c12,p[0],y,p[1],2.2,3.8,.5,r,3)}for(const s of[-1,1])for(const u of[-4.6,4.6]){const p=q(u,s*7);box(0x2b2a2c,p[0],y+2,p[1],1,2.2,.3,r,4)}}
+ else{cyl(0xd9d4c8,x,y-4,z,3.6,2.6,17,14);cyl(0xe9e5da,x,y+13,z,3.1,3.1,.6,14,3);for(let i=0;i<6;i++){const a=i*1.047;cyl(0xe9e5da,x+Math.cos(a)*2.3,y+13.6,z+Math.sin(a)*2.3,.3,.3,3,6,3)}cyl(0xb98a3a,x,y+14.6,z,.9,.35,1.3,10,3);cyl(0x6f7478,x,y+16.6,z,3.5,.2,4.6,14,1);for(let i=0;i<9;i++){const a=i*.698,X=x+Math.cos(a)*9,Z=z+Math.sin(a)*9,h=2.2+i%3;box(0x9a958b,X,hy(X,Z)-.6,Z,1.1,h,.7,-a,0,.8,.8);post(X,Z,.8)}}}}
+export function well(x,z){const y=hy(x,z);cyl(0x9a917f,x,y-1,z,1.5,1.5,2,12,0,0);cyl(0x1b2a30,x,y+.5,z,1.2,1.2,.1,12,3);for(const s of[-1,1])box(WD,x+s*1.4,y,z,.2,3.2,.2,0,2);gable(0x7a5238,x,y+3.1,z,3.8,1,2.6,0,WD);post(x,z,1.6)}
+export function lighthouse(x,z){const y=top(x,z,4);cyl(0x9a917f,x,y-6,z,6,5.4,8,14);for(let i=0;i<5;i++)cyl(i%2?0xb04a38:0xf0ece0,x,y+2+i*4.4,z,4-i*.42,3.6-i*.42,4.4,14,3);cyl(DK,x,y+24,z,3,3,.6,14);cyl(0xffd98a,x,y+24.6,z,1.5,1.5,2.4,10,5);for(let i=0;i<6;i++){const a=i*1.047;box(WDK,x+Math.cos(a)*1.9,y+24.6,z+Math.sin(a)*1.9,.16,2.4,.16,0,3)}cyl(0xb04a38,x,y+27,z,2.4,.1,2,12,3);post(x,z,5.6)}
