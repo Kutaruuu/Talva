@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>relay test</title><pre id="o">starting</pre>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+const o=document.getElementById('o'),hosts=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],L=[];
+for(const h of hosts){window.TALVA_RELAYS=[h];const a=await import('./js/net.js?a='+h),b=await import('./js/net.js?b='+h);for(const[n,m]of[['A',a],['B',b]]){m.me.name='relay-test-'+n;m.me.on=true;m.start(()=>{});let k=0;setInterval(()=>m.tell({x:9000+k++*.2,y:900,z:9000,yaw:0},0,performance.now()),250)}L.push([h,a,b])}
+setInterval(()=>o.textContent=L.map(([h,a,b])=>h+'  online '+a.online()+'/'+b.online()+'  A sees '+[...a.peers.values()].map(p=>p.name)+'  B sees '+[...b.peers.values()].map(p=>p.name)).join('\n'),500);
+</script>
