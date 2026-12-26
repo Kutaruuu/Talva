@@ -1,7 +1,7 @@
 // Other visitors. Positions travel through public MQTT relays over WebSocket, so the page itself needs no server.
 import * as T from 'three';
 import {Buf,into,box,cyl,blob,tube} from './core.js';
-const HOSTS=window.TALVA_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOM='talva-kutaruuu/v1/p/',ID=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+const HOSTS=window.TALVA_RELAYS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOM='talva-kutaruuu/v1/p/',ID=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
 export const peers=new Map();export const me={id:ID,name:'',on:false};
 const enc=new TextEncoder(),dec=new TextDecoder(),str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},pkt=(h,b)=>{let n=b.length;const l=[];do{let d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);return new Uint8Array([h,...l,...b])};
 const conns=[];let onchange=()=>{};
