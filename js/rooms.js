@@ -1,8 +1,8 @@
 // Hollow keeps: shells with real doorways, and interiors that are only built while someone is near them.
 import * as T from 'three';
 import {Buf,intoHard,soft,box,cyl,gable,blob,mat,lamps,onRoad,rng,hy,annu,tube,pads} from './core.js';
-const DK=0x9a8c72,WD=0x6a4a2e,WDK=0x4a3422,PL=0xc9b48c,FL=0x7d5c3c,IN=0xb9ab8e,RED=0x8e2f2a,GOLD=0xc9a24a;
-export const rooms=[];
+const DK=0x75716a,WD=0x6a4a2e,WDK=0x4a3422,PL=0xb5aa92,FL=0x7d5c3c,IN=0xaaa396,RED=0x8e2f2a,GOLD=0xc9a24a;
+export const rooms=[],onMade={f:null};
 export function torch(x,y,z,inn=0){soft(()=>{box(0x3a2c20,x,y-.9,z,.14,1,.14,0,2);cyl(0x2c241c,x,y-.05,z,.12,.22,.28,6,3);cyl(0xffb04a,x,y+.2,z,.17,.02,.6,5,5)});lamps.push([x,y+.5,z,inn])}
 export const ring=(c,x,y,z,w,h,d,t,r,m=0)=>{const C=Math.cos(r),S=Math.sin(r);for(const s of[-1,1]){const v=s*(d/2-t/2),u=s*(w/2-t/2);box(c,x+v*S,y,z+v*C,w,h,t,r,m);box(c,x+u*C,y,z-u*S,t,h,d-2*t,r,m)}};
 const DW=4.6,DH=5.6,TH=1.3;
@@ -152,7 +152,7 @@ function shrine(k,x,z,Y,h,q,da,who,R){const c=col3[k],n=12,A=(a,d)=>[x+Math.cos(
  if(k==0){const y=Y+h*.52;soft(()=>{blob(0x4a4038,x,y,z,2.6,.9,5);blob(0xffc860,x+.6,y-.8,z+.5,1.9,.9,2,5);for(let i=0;i<9;i++){const a=i*.7,s=.3+i%3*.3;tube([0xffd070,0xffe9b0,0xf0a040][i%3],[[x+Math.cos(a)*1.6*s,y+1,z+Math.sin(a)*1.6*s],[x-3-i%3,y+h*.2,z+2+i%4*.6],[x-6.5-i%3*1.2,y+h*.4,z+4.6+i%4]],.32,.03,4,5)}for(let i=0;i<70;i++){const a=i*2.4,d=q*Math.sqrt((i+.5)/70)*.9,p=A(a,d);blob(0xffe9b0,p[0],Y+h-2.5-(i*7%11)*.8,p[1],.12+.05*(i%3),1,i,5,.1)}});cyl(0x3a3040,x,Y,z,3.4,2.6,1.4,10,0);soft(()=>{for(let i=0;i<7;i++)blob(0x6a5a50,x+Math.cos(i)*1.4,Y+1.5,z+Math.sin(i*1.7)*1.4,.5,.8,i)});lamps.push([x,y-3,z,1])}
  else if(k==1){for(let i=0;i<3;i++)cyl([0x6a5148,0x7a5c50,0x5a433c][i],x,Y+i*.6,z,5.4-i*1.1,5-i*1.1,.6,12,0);cyl(0x2f2826,x,Y+1.8,z,1.6,3.4,2.4,12,0);soft(()=>{for(let i=0;i<9;i++){const a=i*.7,d=i?1.3+(i%2)*.8:0;cyl([0xffb040,0xff7a2a,0xffd880][i%3],x+Math.cos(a)*d,Y+3.8,z+Math.sin(a)*d,1.1-(i%3)*.2,.04,i?h*.16+(i%4)*1.3:h*.36,6,5,1,Math.cos(a)*.6,Math.sin(a)*.6)}});for(let i=0;i<6;i++){const p=A(da+.52+i*1.047,q*.36);cyl(0x2f2826,p[0],Y,p[1],.35,.6,1.5,7,0);soft(()=>cyl(0xff9a3a,p[0],Y+1.5,p[1],.42,.04,1.3,5,5))}lamps.push([x,Y+9,z,1],[x,Y+15,z,1])}
  else{cyl(0xcfdfe4,x,Y,z,7.2,7.2,.9,24,0);soft(()=>{cyl(0x3f8fae,x,Y+.9,z,6.7,6.7,.06,24,3);for(let i=0;i<14;i++){const a=i*2.4,d=3+i%4,p=[x+Math.cos(a)*d,z+Math.sin(a)*d];cyl(0x5c8a4a,p[0],Y+.98,p[1],.6,.6,.04,7,3);if(i%2)blob(0xf2d4e4,p[0],Y+1.15,p[1],.26,.8,i)}for(let i=0;i<10;i++){const a=i*.628;tube(i%2?0x9cc0d2:0xf2f6f8,[[x,Y+h-1.4,z],[...[A(a,q*.45)[0],Y+h-7.5,A(a,q*.45)[1]]],[A(a,q-1.4)[0],Y+h*.8,A(a,q-1.4)[1]]],.34,.34,3,3)}});robe(c,x,Y+.9,z,9,da,2);lamps.push([x+4,Y+7,z,1],[x-4,Y+7,z,1])}}
-function make(S,o,k){const b=new Buf(9000),sp=[];intoHard(b,()=>{if(k<0){for(let j=0;j<o.n;j++)o.build(()=>.5,j,0,sp)}else{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11+k*97);R();o.build(R,k,1,sp)}});M??=mat();const m=new T.Mesh(b.geo(),M);m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;S.add(m);if(k<0)o.sh=m;else{o.m[k]=m;o.sp[k]=sp}}
+function make(S,o,k){const b=new Buf(9000),sp=[];intoHard(b,()=>{if(k<0){for(let j=0;j<o.n;j++)o.build(()=>.5,j,0,sp)}else{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11+k*97);R();o.build(R,k,1,sp)}});M??=mat();const m=new T.Mesh(b.geo(),M);m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;S.add(m);onMade.f?.(m);if(k<0)o.sh=m;else{o.m[k]=m;o.sp[k]=sp}}
 // floors and stairs of a keep are one piece, shown whole; furniture comes storey by storey. Everything is made ahead, as you approach
 export function openRooms(S,p,all){let left=all?999:1,next=null,bd=1e9;for(const o of rooms){o.m??=[];o.sp??=[];const d=Math.hypot(p.x-o.x,p.z-o.z)-o.r;if(all){if(d<1){if(!o.sh)make(S,o,-1);for(let k=0;k<o.n;k++)if(!o.m[k])make(S,o,k)}continue}
   if(d>110){if(o.on){o.on=false;if(o.sh)o.sh.visible=false;for(const m of o.m)if(m)m.visible=false}continue}

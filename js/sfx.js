@@ -1,0 +1,33 @@
+// Every sound is made on the spot from noise and tones, so there is nothing to download.
+let A=null,out=null,NB=null,vol=.7;
+export const volume=v=>{vol=v;if(out)out.gain.value=v};
+export function wake(){if(A){if(A.state=='suspended')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}out=A.createGain();out.gain.value=vol;const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=6;out.connect(c);c.connect(A.destination);const n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b}
+const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+function noise(t,d,p,type,f0,f1,q=.7,a=.002){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);env(g,t,a,p,d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+a+d+.05)}
+function tone(t,d,p,type,f0,f1,a=.002){const s=A.createOscillator(),g=A.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+d);env(g,t,a,p,d);s.connect(g);g.connect(out);s.start(t);s.stop(t+a+d+.05)}
+const L={
+ shotgun(t,k){noise(t,.05,1.5*k,'highpass',1800,900);noise(t,.42,1.6*k,'lowpass',2600,120);tone(t,.24,1.5*k,'sine',150,36);noise(t+.05,.9,.32*k,'lowpass',900,90)},
+ pump(t,k){noise(t,.05,.5*k,'bandpass',1500,900,3);noise(t+.03,.09,.3*k,'bandpass',700,400,2);noise(t+.2,.05,.6*k,'bandpass',2200,1200,3);tone(t+.2,.04,.18*k,'square',320,160)},
+ ak(t,k){noise(t,.03,1*k,'highpass',2400,1400);noise(t,.16,1.05*k,'lowpass',3400,260);tone(t,.1,.8*k,'triangle',210,55);noise(t+.03,.34,.16*k,'lowpass',1000,160)},
+ gl(t,k){tone(t,.18,1.2*k,'sine',240,60);noise(t,.14,.7*k,'lowpass',900,200)},
+ empty(t,k){noise(t,.03,.35*k,'bandpass',2600,2000,5)},
+ mag(t,k){noise(t,.05,.5*k,'bandpass',900,600,3);noise(t+.12,.03,.3*k,'bandpass',2600,1500,4)},
+ rack(t,k){noise(t,.06,.5*k,'bandpass',1500,2400,3);noise(t+.11,.05,.6*k,'bandpass',2300,1000,3)},
+ squish(t,k){noise(t,.16,.7*k,'lowpass',900,160,2);tone(t,.12,.4*k,'sawtooth',120,40);noise(t+.05,.2,.35*k,'bandpass',500,220,4)},
+ hit(t,k){tone(t,.045,.22*k,'square',1250,980)},head(t,k){tone(t,.05,.25*k,'square',1750,1500);noise(t,.1,.5*k,'lowpass',1400,200)},
+ hiss(t,k){noise(t,.6,.35*k,'highpass',2600,4200,.7,.08)},
+ groan(t,k){const f=70+Math.random()*50;tone(t,.7,.3*k,'sawtooth',f*1.3,f*.8,.12);noise(t,.6,.12*k,'bandpass',420,260,3,.1)},
+ bite(t,k){noise(t,.1,.7*k,'lowpass',1300,300);tone(t,.16,.4*k,'sawtooth',190,70)},
+ hurt(t,k){tone(t,.2,.8*k,'sine',95,45);noise(t,.1,.35*k,'lowpass',600,200)},heart(t,k){tone(t,.11,.7*k,'sine',62,42);tone(t+.16,.11,.5*k,'sine',56,38)},
+ scream(t,k){const f=520+Math.random()*320;tone(t,.4,.2*k,'sawtooth',f,f*1.35,.03)},
+ boom(t,k){noise(t,1.1,1.7*k,'lowpass',1500,50);tone(t,.7,1.7*k,'sine',95,24);noise(t,.07,1*k,'highpass',1200,600)},
+ step(t,k){tone(t,.8,1.9*k,'sine',52,20);noise(t,.9,1.1*k,'lowpass',340,50);noise(t+.1,1.3,.4*k,'bandpass',900,200,1)},
+ roar(t,k){for(const f of[58,83,117])tone(t,2.6,.5*k,'sawtooth',f*1.5,f*.6,.25);noise(t,2.4,.7*k,'bandpass',500,150,1.2,.2)},
+ siren(t,k){for(let i=0;i<3;i++){tone(t+i*1.5,.75,.2*k,'triangle',430,860,.05);tone(t+.75+i*1.5,.75,.2*k,'triangle',860,430,.02)}},
+ fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
+ nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
+ unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
+const last={};
+// k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k))}catch{}}
+export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

@@ -1,6 +1,6 @@
 // Tops for the capital's keeps. The drawn footprint, battlements and roof colours stay; what rises above differs by castle.
 import {box,cyl,hip,gable,soft} from './core.js';
-const ST=0xd3c6aa,DK=0x9a8c72,BK=0x25262a;
+const ST=0xa39f95,DK=0x75716a,BK=0x25262a;
 export const spire=(x,y,z,r,h,rc,c=ST,k=2.6)=>{cyl(c,x,y,z,r,r*.97,h,10);cyl(DK,x,y+h,z,r,r*1.22,r*.5,10);cyl(c,x,y+h+r*.5,z,r*1.22,r*1.22,r*.45,10);cyl(rc,x,y+h+r*.95,z,r*1.32,r*.6,r*k*.42,10,1);cyl(rc,x,y+h+r*(.95+k*.42),z,r*.6,0,r*k*.72,10,1);soft(()=>{for(let i=0;i<4;i++)for(let t=4;t<h-2;t+=9){const a=i*1.571+.4;box(BK,x+Math.cos(a)*r,y+t,z+Math.sin(a)*r,.8,2.8,.5,-a+1.571,(i+t)%3?3:4)}})};
 const slit=(x,y,z,w,h,r,k)=>soft(()=>{box(DK,x,y-.3,z,w+.9,h+.8,.4,r,3);box(BK,x,y,z,w,h,.7,r,k%3?3:4);box(BK,x,y+h-.1,z,w,w*.8,.7,r,k%3?3:4,.1,1)});
 // kind: 0 great hall, 1 square donjon, 2 twin towers, 3 round drum, 4 small steep roof with a turret
@@ -14,7 +14,7 @@ export function tops(x,z,w,d,r,y,h,rc,kind){const C=Math.cos(r),S=Math.sin(r),q=
  else if(kind==3){const R1=m*.25;cyl(ST,x,T,z,R1*1.35,R1*1.3,m*.14,16);cyl(DK,x,T+m*.14,z,R1*1.36,R1*1.36,.8,16);cyl(ST,x,T+m*.14,z,R1,R1*.96,m*.36,16);soft(()=>{for(let i=0;i<8;i++){const a=i*.785;box(BK,x+Math.cos(a)*R1*.97,T+m*.24,z+Math.sin(a)*R1*.97,1.7,m*.14,.7,-a+1.571,i%3?3:4)}});cyl(DK,x,T+m*.5,z,R1,R1*1.15,1.6,16);for(let i=0;i<12;i++){const a=i*.5236;box(ST,x+Math.cos(a)*R1*1.1,T+m*.5+1.6,z+Math.sin(a)*R1*1.1,R1*.28,2,1,-a+1.571)}cyl(rc,x,T+m*.5+1.6,z,R1,R1*.42,m*.2,16,1);cyl(ST,x,T+m*.7+1.6,z,R1*.36,R1*.34,m*.1,10);cyl(rc,x,T+m*.8+1.6,z,R1*.5,0,m*.3,10,1);for(let i=0;i<4;i++){const p=q((i%2?1:-1)*w*.33,(i>1?1:-1)*d*.33);box(ST,p[0],T,p[1],2.4,m*.2,2.4,r);cyl(ST,p[0],T+m*.2,p[1],1.5,0,5,4)}}
  else{box(ST,x,T,z,w*.66,m*.14,d*.66,r);hip(rc,x,T+m*.14,z,w*.7,m*.5,d*.7,r);const p=q(w*.24,-d*.24);spire(p[0],T-1,p[1],m*.06+1,m*.52,rc)}}
 // ---- gothic tops, kept calmer than the first try: tiers, a few slender spires, dark roofs with a hint of each castle's colour
-const GS=0xb9b09b,GD=0x8d846f;
+const GS=0x969186,GD=0x6e6a62;
 export const needle=(x,y,z,r,h,roof,k=3.6,c=GS)=>{cyl(c,x,y,z,r*1.06,r,h,8);if(h>16)cyl(GD,x,y+h*.55,z,r*1.1,r*1.1,.7,8);soft(()=>{for(let i=0;i<4;i++)for(let t=5;t<h-3;t+=11){const a=i*1.571+.393;box(BK,x+Math.cos(a)*r*.95,y+t,z+Math.sin(a)*r*.95,r*.2+.3,3.4,.5,-a+1.571,(i+t)%3?3:4)}});cyl(GD,x,y+h,z,r*1.02,r*1.26,r*.6,8);cyl(c,x,y+h+r*.6,z,r*1.26,r*1.26,r*.4,8);cyl(roof,x,y+h+r,z,r*1.32,r*.62,r*k*.32,8,1);cyl(roof,x,y+h+r+r*k*.32,z,r*.62,0,r*k*.9,8,1);cyl(0x9a8650,x,y+h+r*(1+k*1.2),z,r*.05+.08,.03,r*.6,4,3)};
 export const lancet=(x,y,z,w,h,r,m=4)=>soft(()=>{box(GD,x,y-.4,z,w+1,h+.6,.5,r,3);box(BK,x,y,z,w,h,.8,r,m);box(GD,x,y+h,z,w+1,w*.9,.5,r,3,.12,1);box(BK,x,y+h-.1,z,w,w*.7,.8,r,m,.1,1)});
 // kind 0 central tower, 1 long nave with a tower at one end, 2 pair of towers joined by a nave, 3 round lantern tower

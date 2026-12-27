@@ -4,7 +4,7 @@ export const N=2560,C=3,O=-3750,V=390,SZ=N*C;
 export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> world metres
 export const small=matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const G={H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0}}};
+export const G={now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
 export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 export async function loadHeights(prog){
  const r=await fetch('height.png'),b=await r.blob();prog();
@@ -31,6 +31,13 @@ const near=(x,z)=>cells.get(key(Math.floor(x/CS),Math.floor(z/CS)));
 function topAt(o,x,z,e){const dx=x-o.x,dz=z-o.z;if(o.r!==undefined){const d=Math.hypot(dx,dz);return d>o.r+e?null:o.y1+(o.k?o.k*Math.max(0,1-d/o.r):0)}
  const u=Math.abs(dx*o.c-dz*o.s),v=Math.abs(dx*o.s+dz*o.c);return u>o.w+e||v>o.d+e?null:o.y1+(o.k?o.k*Math.max(0,1-v/o.d):0)}
 export const STEP=.65;
+// is this point inside something solid
+export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y)return o}return null}
+// how far a shot flies before it meets the ground or a wall
+export function rayHit(x,y,z,dx,dy,dz,max){for(let d=.3;d<max;){const X=x+dx*d,Y=y+dy*d,Z=z+dz*d,g=Y-hy(X,Z);if(g<0)return d;if(inside(X,Y,Z))return d;d+=d<40?.35:d<160?.7:1.6}return max}
+// things that get knocked down: f(o) returns null to keep a hitbox, 0 to remove it, or a new top. Everything can be put back
+const downed=[];export function fell(x,z,R,f){const seen=new Set();for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((z-R)/CS);j<=Math.floor((z+R)/CS);j++){const k=key(i,j),L=cells.get(k);if(!L)continue;let cut=false;for(const o of L){if(!seen.has(o)){seen.add(o);const v=f(o);if(v===0){o.gone=1;downed.push([o])}else if(v!=null&&v<o.y1){downed.push([o,o.y1,o.k]);o.y1=v;o.k=0}}if(o.gone)cut=true}if(cut)cells.set(k,L.filter(o=>!o.gone))}}
+export function unfell(){for(let i=downed.length;i--;){const[o,y1,k]=downed[i];if(y1===undefined){delete o.gone;const r=o.r!==undefined?o.r+1:Math.hypot(o.w*2,o.d*2)/2+1;add(o,r)}else{o.y1=y1;o.k=k}}downed.length=0}
 export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g)g=t}return g}
 export function ceiling(x,z,y){let c=1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null)c=o.y0;return c}
 export function push(p,R,y,H=1.75){let hit=false;const L=near(p.x,p.z);if(L)for(const o of L){if(o.f)continue;const dx=p.x-o.x,dz=p.z-o.z;if(y!==undefined){if(o.y0>y+H-.05||o.y1+o.k<=y+STEP)continue;if(o.k){const t=topAt(o,p.x,p.z,R);if(t===null||t<=y+STEP)continue}}
@@ -53,7 +60,7 @@ export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++)
 export function onRoad(x,z,m=0){const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=RC.get(RK(a,b));if(L)for(const[X,Z,r]of L)if(Math.hypot(X-x,Z-z)<r+m)return true}return false}
 export const lamps=[];                                     // [x,y,z,indoors] every torch, lamp and hearth
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
-export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;
+export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=m;vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
@@ -61,7 +68,7 @@ export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;
  #endif
  vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying float vM;varying vec3 vP,vN;uniform float night;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}`)
+ varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}`)
  .replace('#include <color_fragment>',`#include <color_fragment>
  {float D=length(vP-cameraPosition),F=smoothstep(420.,90.,D);vec3 n=normalize(vN);vec2 t=normalize(vec2(-n.z,n.x)+1e-4);float u=dot(vP.xz,t),v=vP.y;
  if(vM<.5){if(abs(n.y)>.7){u=vP.x;v=vP.z;}float r=floor(v/.62);vec2 b=vec2(u/1.35+.5*mod(r,2.),v/.62);vec2 f=fract(b);float e=min(min(f.x,1.-f.x)*2.1,min(f.y,1.-f.y));
@@ -69,7 +76,8 @@ export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;
  else if(vM<1.5){float r=floor(v/.55);vec2 f=vec2(fract(u/.8+.5*mod(r,2.)),fract(v/.55));diffuseColor.rgb*=mix(1.,(.8+.3*hs(vec2(floor(u/.8+.5*mod(r,2.)),r)))*mix(.7,1.05,f.y),F);}
  else if(vM<2.5){float b=u/.45;if(abs(n.y)>.7)b=vP.x/.45;diffuseColor.rgb*=mix(1.,(.82+.3*hs(vec2(floor(b),3.)))*mix(.7,1.,smoothstep(0.,.14,fract(b))),F);}}`)
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- if(vM>3.5)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
+ float bn_=burn.w*smoothstep(burn.z,burn.z*.55,length(vP.xz-burn.xy));diffuseColor.rgb*=mix(vec3(1.),vec3(.2,.18,.17),bn_);
+ if(vM>3.5&&bn_<.35)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
 export const mat=()=>patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide}));
 // ---- fast mesh writer
 const tc=new T.Color(),cc=new Map(),rgb=h=>{let c=cc.get(h);if(!c){tc.set(h);cc.set(h,c=[tc.r*255|0,tc.g*255|0,tc.b*255|0])}return c};
@@ -87,8 +95,9 @@ export const intoHard=(b,f)=>{one=b;const o=hard;hard=2;f();hard=o;one=null;retu
 const phys=()=>hard===2||(hard&&!one);
 const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/700),j=Math.floor(z/700),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*700;b.z=(j+.5)*700}return b};
 export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far}
+export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
-export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;scene.add(m);statics.push({m,x:b.x,z:b.z,R:640});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
 export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3))solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
  for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m)}
 export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++)post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n)}else post(x+dx/2,z+dz/2,R*.98,y,y+h)}const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
