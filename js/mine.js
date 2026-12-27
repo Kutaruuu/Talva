@@ -68,9 +68,9 @@ function*walls(){const B=MINE.base,ox=X-346,oy=B-150,oz=Z-170,A1=(i,k)=>{const a
     // point the face into the open, so that light and colour can tell floor from ceiling
     const w=v==(ax!=1)?[q[3],q[2],q[1],q[0]]:q,ny=ax==1?(v?-1:1):0,c=[0,1,2].map(a=>(q[0][a]+q[2][a])/2),[h,m]=colr(c,ny);if((i+j+k)&1)b.quad(...w,h,m);else b.quad(w[1],w[2],w[3],w[0],h,m)}}yield;if(b.n){yield*put(b);yield}}}
 // ---- what is in it
-export function mine(S){S0=S;MINE.y=hy(X,Z);MINE.base=MINE.y-54;M=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});const R=rng(77),B=MINE.base,depth=54;R();const off=(x,z)=>{let b=1e9;for(let n=0;n<TU.length;n++){const q=TD[n],t=segT(q,x-X,z-Z),p=tunP(n,t);b=Math.min(b,Math.hypot(x-p[0],z-p[1]))}return b};
+export function mine(S,site){S0=S;MINE.y=hy(X,Z);MINE.base=MINE.y-54;const PS=site();M=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});const R=rng(77),B=MINE.base,depth=54;R();const off=(x,z)=>{let b=1e9;for(let n=0;n<TU.length;n++){const q=TD[n],t=segT(q,x-X,z-Z),p=tunP(n,t);b=Math.min(b,Math.hypot(x-p[0],z-p[1]))}return b};
  // places: on the floor of a chamber, on its wall (with the way out of the rock), on its ceiling
- const onFloor=(k,a,b,clear=0)=>{const q=RM[k];for(let i=0;i<14;i++){const t=R()*6.283,d=q[2]*(a+(b-a)*R()),x=X+q[0]+Math.cos(t)*d,z=Z+q[1]+Math.sin(t)*d,y0=B+q[4]+4;if(sdf(x,y0-2,z)>-1.1||Math.hypot(x-X,z-Z)<21||clear&&off(x,z)<clear)continue;const y=caveFloor(x,y0+2,z);if(y>B+q[4]-6)return[x,y,z]}return null},
+ const onFloor=(k,a,b,clear=0)=>{const q=RM[k];for(let i=0;i<14;i++){const t=R()*6.283,d=q[2]*(a+(b-a)*R()),x=X+q[0]+Math.cos(t)*d,z=Z+q[1]+Math.sin(t)*d,y0=B+q[4]+4;if(k==26&&Math.hypot(x-PS[0],z-PS[2])<9.5||sdf(x,y0-2,z)>-1.1||Math.hypot(x-X,z-Z)<21||clear&&off(x,z)<clear)continue;const y=caveFloor(x,y0+2,z);if(y>B+q[4]-6)return[x,y,z]}return null},
  onWall=(k,h0,h1)=>{const q=RM[k],t=R()*6.283,y=B+q[4]+h0+(h1-h0)*R(),cx=X+q[0],cz=Z+q[1];if(sdf(cx,y,cz)>0)return null;let d=q[2]*.3;while(d<q[2]*1.9&&sdf(cx+Math.cos(t)*d,y,cz+Math.sin(t)*d)<-.25)d+=.6;const x=cx+Math.cos(t)*d,z=cz+Math.sin(t)*d,e=.8,g=[sdf(x+e,y,z)-sdf(x-e,y,z),sdf(x,y+e,z)-sdf(x,y-e,z),sdf(x,y,z+e)-sdf(x,y,z-e)],l=Math.hypot(...g)||1;return[x,y,z,-g[0]/l,-g[1]/l,-g[2]/l]},
  onRoof=(k,a=.85)=>{const q=RM[k],t=R()*6.283,d=q[2]*a*Math.sqrt(R()),x=X+q[0]+Math.cos(t)*d,z=Z+q[1]+Math.sin(t)*d;if(Math.hypot(x-X,z-Z)<24)return null;let y=B+q[4]+4;if(sdf(x,y,z)>-1)return null;while(sdf(x,y,z)<-.4&&y<B+q[4]+70)y+=1;return y>B+q[4]+7?[x,y,z]:null};
  // light first: lamps on posts in the workings, whatever glows further down
@@ -129,7 +129,7 @@ export function mine(S){S0=S;MINE.y=hy(X,Z);MINE.base=MINE.y-54;M=new T.MeshBasi
  G([X+62,0,Z+99],()=>{
   {const x=X+62,z=Z+99,y=caveFloor(x,B+4,z);for(const s of[-1,1])box(0x6b7a80,x+s*1.7,y-.4,z,2.8,6.6,1.3,s*.06,0,.75,.8);for(let i=0;i<6;i++)box(0x4fd0e6,x,y+.4+i*.9,z,.16,.7,1.34,0,6);cyl(0x5a5148,x,y-.2,z,4.6,4.2,.5,12)}});
  for(const l of L)if(l[7]||l[6]>13)lamps.push([l[0],l[1],l[2],1]);
- lightGrid();work=(function*(){for(const b of bufs.values()){const m=yield*put(b);for(const v of VN)if(v.b==b){v.m=m;v.b=null;if(v.hp<=0)hide(v)}yield}yield*walls()})()}
+ L.push([PS[0]+Math.cos(PS[3])*5,PS[1]+3.4,PS[2]+Math.sin(PS[3])*5,1,.72,.36,24,0],[PS[0],PS[1]+8,PS[2],.35,.9,.82,18,0]);lightGrid();work=(function*(){for(const b of bufs.values()){const m=yield*put(b);for(const v of VN)if(v.b==b){v.m=m;v.b=null;if(v.hp<=0)hide(v)}yield}yield*walls()})()}
 // build the rock little by little; all at once if someone is about to see it. Hidden while nobody is down there
 export function mineTick(cam,inside){if(work){const d=Math.hypot(cam.x-X,cam.z-Z),now=inside||d<70&&cam.y<MINE.y+60,t=performance.now(),lim=now?1e9:d<500?7:3;while(!(cave.ready=work.next().done)&&performance.now()-t<lim);if(cave.ready)work=null}
  const near=inside||Math.hypot(cam.x-X,cam.z-Z)<170&&cam.y<MINE.y+260;for(const m of chunks){if(!near){m.visible=false;continue}const b=m.geometry.boundingSphere,d=Math.hypot(b.center.x-cam.x,b.center.y-cam.y,b.center.z-cam.z)-b.radius;m.visible=inside?d<190:Math.hypot(b.center.x-X,b.center.z-Z)-b.radius<30}}

@@ -6,7 +6,7 @@ const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueA
 function noise(t,d,p,type,f0,f1,q=.7,a=.002){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);env(g,t,a,p,d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+a+d+.05)}
 function tone(t,d,p,type,f0,f1,a=.002){const s=A.createOscillator(),g=A.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+d);env(g,t,a,p,d);s.connect(g);g.connect(out);s.start(t);s.stop(t+a+d+.05)}
 const L={
- shotgun(t,k){noise(t,.05,1.5*k,'highpass',1800,900);noise(t,.42,1.6*k,'lowpass',2600,120);tone(t,.24,1.5*k,'sine',150,36);noise(t+.05,.9,.32*k,'lowpass',900,90)},
+ shotgun(t,k){noise(t,.02,2.3*k,'highpass',2800,1700);noise(t,.08,2*k,'bandpass',1300,450,.6);noise(t,.5,2.6*k,'lowpass',2600,80);tone(t,.36,2.4*k,'sine',135,29);tone(t,.12,1.1*k,'triangle',230,50);noise(t+.12,1,.45*k,'lowpass',800,80,.7,.03)},
  pump(t,k){noise(t,.05,.5*k,'bandpass',1500,900,3);noise(t+.03,.09,.3*k,'bandpass',700,400,2);noise(t+.2,.05,.6*k,'bandpass',2200,1200,3);tone(t+.2,.04,.18*k,'square',320,160)},
  pistol(t,k){noise(t,.028,1*k,'highpass',2100,1300);noise(t,.15,.95*k,'lowpass',2900,240);tone(t,.09,.75*k,'triangle',260,70);noise(t+.03,.24,.13*k,'lowpass',900,170)},
  acid(t,k){noise(t,.5,.45*k,'bandpass',1800,500,3,.02);noise(t+.1,.7,.3*k,'highpass',3200,2400,.7,.1)},
@@ -18,7 +18,10 @@ const L={
  ignite(t,k){noise(t,.3,.6*k,'bandpass',500,1900,1.2,.04);tone(t,.05,.2*k,'square',1900,900)},
  vent(t,k){noise(t,.8,.6*k,'highpass',3600,1700,.7,.03)},
  whir(t,k){tone(t,.55,.22*k,'sawtooth',70,250,.3);noise(t,.5,.2*k,'bandpass',500,1600,3,.3)},
- war(t,k){noise(t,.04,1.3*k,'highpass',1500,800);noise(t,.3,1.5*k,'lowpass',2000,120);tone(t,.2,1.5*k,'sine',125,34);noise(t+.12,.04,.4*k,'bandpass',1700,900,4)},
+ // a hard crack, a chest full of air, and the cave giving it back twice
+ war(t,k){noise(t,.018,2.4*k,'highpass',3200,2200);noise(t,.07,2.3*k,'bandpass',1500,500,.6);noise(t,.38,2.6*k,'lowpass',2400,70);tone(t,.34,2.6*k,'sine',118,27);tone(t,.13,1.3*k,'triangle',210,48);noise(t+.13,.42,.55*k,'lowpass',900,110,.7,.02);noise(t+.3,.7,.3*k,'lowpass',520,70,.7,.05)},
+ clack(t,k){noise(t,.03,.8*k,'bandpass',2400,1500,3);noise(t+.07,.04,1*k,'bandpass',1500,800,2.5);tone(t+.07,.06,.35*k,'square',260,120)},
+ thud(t,k){noise(t,.09,1.1*k,'lowpass',1100,140,1.2);tone(t,.12,1*k,'sine',150,45);noise(t+.02,.12,.6*k,'bandpass',650,240,3)},
  rif(t,k){noise(t,.025,1*k,'highpass',2800,1700);noise(t,.13,1*k,'lowpass',3800,300);tone(t,.09,.7*k,'triangle',280,70);tone(t,.05,.12*k,'sine',1900,1300)},
  gat(t,k){noise(t,.02,1*k,'highpass',2200,1200);noise(t,.11,1.05*k,'lowpass',2600,200);tone(t,.07,.9*k,'triangle',170,50)},
  swing(t,k){noise(t+.06,.2,.55*k,'bandpass',500,1700,1.4,.07)},
@@ -50,8 +53,8 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={rif:.4,gat:.34,war:.46,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={rif:.4,gat:.34,war:.62,clack:.6,thud:.6,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.6,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'||n=='war'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

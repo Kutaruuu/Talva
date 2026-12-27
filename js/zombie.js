@@ -27,7 +27,7 @@ export function zombie(S,X){                                    // X: everything
  // more of them walk the streets than still have to be killed, so nobody has to search for the last three
  const want=()=>s.phase==1?Math.min(CAP,left()+Math.min(small?34:80,20+since()*1.2)):s.phase==2&&since()>8?Math.min(small?14:36,6+(since()-8)*.8):0;s.spreading=()=>s.phase==1&&quota()<s.total();s.quota=quota;
  s.boss=()=>s.phase==2?Math.max(0,s.bossMax-totals()[1]):0;
- s.board=()=>[{n:X.net.me.name||'你',p:s.p,k:s.k,x:s.dn,me:1,dead:s.dead},...[...s.ledger].map(([id,o])=>({n:o.n,p:o.p,k:o.k,x:o.x||0,h:o.h,gone:!X.net.peers.has(id)}))].sort((a,b)=>b.p-a.p);
+ s.board=()=>[{n:X.net.me.name||'你',p:s.p,k:s.k,x:s.dn,me:1,dead:s.dead},...[...s.ledger].map(([id,o])=>({id,n:o.n,p:o.p,k:o.k,x:o.x||0,h:o.h,gone:!X.net.peers.has(id)}))].sort((a,b)=>b.p-a.p);
  // ---- bodies
  const TY=[{sp:[4.4,6.4],hp:100},{sp:[8,10],hp:80},{sp:[4.4,5.4],hp:620,s:1.55}];
  const prog=()=>s.phase==1?Math.min(1,totals()[0]/s.total()):s.phase==2?.7:0;function make(o){const r=R(),k=pickKind(prog(),L)||(r<.045+prog()*.03?2:r<.3+Math.min(.24,since()/500)?1:0),t=TY[k]||KIND[k];if(k>2)o={...o,c:t.c,wide:t.wide,s:1,hat:k==4?35:o.hat};return{x:0,y:0,z:0,a:R()*TAU,h:R(),hat:o.hat??35,dress:0,c:o.c??0x5a4a3c,s:(o.s||1)*(t.s||1),wide:o.wide,sp:k==1?1.5:.85+R()*.3,act:22,zed:1,mask:0,hp:t.hp,k,v:t.sp[0]+R()*(t.sp[1]-t.sp[0]),w:R(),st:0,sx:0,sz:0,sw:1.5+R()*2,cool:0,role:'z',lh:{},...o,...(k>2?{s:t.s}:{}),kid:0,cap:undefined}}
@@ -65,7 +65,7 @@ export function zombie(S,X){                                    // X: everything
    let pw=1,k=0,end=max;for(const[bd,p,part,an]of hits){if(k>=pr)break;k++;end=bd;const f=sp.fall&&bd>sp.fall[0]?Math.max(.1,1-(bd-sp.fall[0])/sp.fall[1]):1,pt=[o[0]+u[0]*bd,o[1]+u[1]*bd,o[2]+u[2]*bd],n=dm*f*pw;pw*=.82;tot+=n;if(an){tag=Math.max(tag,PR.hurt(p,part,n,u,pt)?3:1);continue}if(!p.zed&&p.hp===undefined)p.hp=70;wound(p,part,n,u,pt);const e=hitS.get(p)||[0,0];e[0]++;if(part=='h')e[1]=1;hitS.set(p,e);tag=Math.max(tag,part=='h'?2:1)}
    if(k<pr)end=max;if(i<(sp.pel>1?7:3)&&R()<.8)gore.trail(o[0]+u[0]*1.2,o[1]+u[1]*1.2-.08,o[2]+u[2]*1.2,...u,Math.min(90,Math.max(1,end-1)));
    if(end>=max&&max<sp.range){if(WR.chip(o[0]+u[0]*max,o[1]+u[1]*max,o[2]+u[2]*max,u,dm))share(o[0]+u[0]*max,o[1]+u[1]*max,o[2]+u[2]*max,1.35);const pt=[o[0]+u[0]*max,o[1]+u[1]*max,o[2]+u[2]*max];gore.puff(...pt,0x9a9084,.28,2,1,.8,.5);if(R()<.5)gore.part('rock',...pt,-u[0]*2+(R()-.5)*3,1.5+R()*2,-u[2]*2+(R()-.5)*3,0x8d877b,.05+R()*.07)}}
-  for(const[p,[n,h]]of hitS)if(p.hp<=0){tag=3;if(p.zed)kill(p,dir,h,n>4);else killNpc(p,dir,n>4)}if(tot)X.hud.dmg?.(tot);if(tag){X.hud.hit(tag);play(tag>1?'head':'hit',.8)}};
+  for(const[p,[n,h]]of hitS)if(p.hp<=0){tag=3;if(p.zed)kill(p,dir,h,n>4);else killNpc(p,dir,n>4)}if(sp.heavy&&tag)play('thud',.8);if(tot)X.hud.dmg?.(tot);if(tag){X.hud.hit(tag);play(tag>1?'head':'hit',.8)}};
  s.nades=[];const nm=new T.Mesh(new T.SphereGeometry(.09,8,6),new T.MeshStandardMaterial({color:0x4a5a34})),NM=[0,1,2,3,4,5].map(()=>{const m=nm.clone();m.visible=false;S.add(m);return m});
  // show an explosion and let it tear at the buildings; the same for your own, the others' and the giant's
  const burstAt=(x,y,z,r)=>{gore.blast(x,y+.4,z,r*.82);const n=WR.boom(x,y+.7,z,r,{n:r>9?120:70});if(r>9&&y-hy(x,z)<4)WR.dig(x,z,r*.6,1.7);at('boom',Math.hypot(x-P.x,z-P.z),260);if(n>14)at('crash',Math.hypot(x-P.x,z-P.z),160,.6);X.shake(Math.max(0,(r>9?2.6:1.9)*(1-Math.hypot(x-P.x,y-P.y,z-P.z)/(r*7))))};s.burstAt=burstAt;
