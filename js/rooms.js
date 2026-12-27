@@ -23,10 +23,10 @@ export function keep(x,z,w,d,r,y,h,c,doors,flat,theme){
  if(flat)floor(n,y+h+.05);else box(DK,x,y+h-.4,z,iw+.4,.5,id+.4,r);
  const dr=doors.map(k=>k<2?q(0,(k?1:-1)*(id/2)):q((k==3?1:-1)*iw/2,0));
  const legs=[];for(let k=0;k<(flat?n:n-1);k++){const o=(k%2)*2.9+1.45,e=run/2+.9;legs.push([f(-e,6.1),f(-e,o),f(e,o),f(e,6.1)])}
- rooms.push({x,z,y,h,r:Math.hypot(w,d)/2,dbg:[L,run,sk,doors.join('')].join(),legs,top:flat?y+h:y+(n-1)*H,build(R){const last=flat?n:n-1,lv=k=>k?k==n?y+h+.05:y+k*H:y+.3;
-  for(let k=1;k<n;k++)floor(k,lv(k));
-  for(let k=0;k<last;k++){const o=(k%2)*2.9,y0=lv(k),st=(lv(k+1)-y0)/ns;for(let i=0;i<ns;i++)bx(i%2?0xa58a62:PL,-run/2+(i+.5)*.75,y0+(i+1)*st-.5,o+1.4,.77,.5,2.5,2)}
-  for(let k=0;k<n;k++){const Y=lv(k),nr=(a,b,m)=>k==0&&dr.some(e=>{const p=f(a,b);return Math.hypot(p[0]-e[0],p[1]-e[1])<m});
+ rooms.push({x,z,y,h,r:Math.hypot(w,d)/2,dbg:[L,run,sk,doors.join('')].join(),legs,top:flat?y+h:y+(n-1)*H,n,H,build(R,K){const last=flat?n:n-1,lv=k=>k?k==n?y+h+.05:y+k*H:y+.3;
+  if(K)floor(K,lv(K));
+  for(let k=K;k<Math.min(last,K+1);k++){const o=(k%2)*2.9,y0=lv(k),st=(lv(k+1)-y0)/ns;for(let i=0;i<ns;i++)bx(i%2?0xa58a62:PL,-run/2+(i+.5)*.75,y0+(i+1)*st-.5,o+1.4,.77,.5,2.5,2)}
+  for(let k=K;k<=K;k++){const Y=lv(k),nr=(a,b,m)=>k==0&&dr.some(e=>{const p=f(a,b);return Math.hypot(p[0]-e[0],p[1]-e[1])<m});
    const LL=L,DD=D,nb=Math.max(1,Math.round(LL/36)),nd=Math.max(1,Math.floor((DD-6.4)/24+.4)),dl=(DD-6.4)/nd,ff=f;
    for(let ia=0;ia<nb;ia++)for(let ib=0;ib<nd;ib++){const L=LL/nb,D=dl+6.4,ao=(ia+.5)*L-LL/2,bo=ib*dl,f=(a,b)=>ff(a+ao,b+bo),bx=(c,a,Y,b,l,hh,e,m=0)=>{const p=f(a,b);box(c,p[0],Y,p[1],sk<2?l:e,hh,sk<2?e:l,r,m)};
    const wall=ib==nd-1,main=ia==nb>>1&&wall;if(k&&ia){for(const s of[-1,1])bx(0xcbbd9f,-L/2,Y,(6.4+D)/2+s*(dl/4+.9),.4,H-.4,dl/2-1.8);bx(0xcbbd9f,-L/2,Y+3.2,(6.4+D)/2,.4,H-3.6,3.6)}
@@ -63,10 +63,10 @@ export function round(x,z,r,y,h,c,theme,top=h){let da=0,bd=1e9;for(let i=0;i<48;
  for(let i=0;i<n;i++){const a=da+i*st,X=x+Math.cos(a)*(r-.65),Z=z+Math.sin(a)*(r-.65),R=-a+1.5708;if(ds.includes(i)){box(c,X,y+5.6,Z,pw,h-5.6,TH,R);box(DK,x+Math.cos(a)*(r+.1),y+5.5,z+Math.sin(a)*(r+.1),pw+1,1,1.2,R);for(const s of[-1,1])torch(x+Math.cos(a+s*st*.75)*(r+.5),y+3.6,z+Math.sin(a+s*st*.75)*(r+.5))}else box(c,X,y-2,Z,pw,h+2,TH,R)}
  cyl(IN,x,y-1,z,r-1,r-1,1.3,24,0);cyl(DK,x,y+h-.4,z,r-.3,r-.3,.5,24,0);
  const ri=r-1.4,H=7,m=r<34?Math.max(1,Math.floor((top-1)/H)):1,rs=ri-1.7;
- rooms.push({x,z,y,h,r,build(R){const lv=k=>k?y+k*H:y+.3,N=28,hv=m>1?ri-3.5:ri;
-  for(let k=1;k<m;k++)cyl(FL,x,lv(k)-.4,z,hv,hv,.4,28,2);
-  const dA=ds.map(i=>da+i*st),a0=da+st*1.2;for(let i=0;i<N*(m-1);i++){const a=a0+(i+.5)/N*6.283,t=y+.3+(i+1)*(H*(m-1)-.3)/(N*(m-1));box(i%2?0xa58a62:PL,x+Math.cos(a)*rs,t-.4,z+Math.sin(a)*rs,6.283*(rs+1.6)/N+.1,.4,3.3,-a+1.5708,2)}
-  for(let k=0;k<m;k++){const Y=lv(k),A=(c,a,d,t,w,hh,e,mm=2)=>box(c,x+Math.cos(a)*d,Y+t,z+Math.sin(a)*d,w,hh,e,-a+1.5708,mm),nl=r>34?6:hv>14?3:1;
+ rooms.push({x,z,y,h,r,n:m,H,build(R,K){const lv=k=>k?y+k*H:y+.3,N=28,hv=m>1?ri-3.5:ri;
+  if(K)cyl(FL,x,lv(K)-.4,z,hv,hv,.4,28,2);
+  const dA=ds.map(i=>da+i*st),a0=da+st*1.2;for(let i=N*K;i<Math.min(N*(m-1),N*(K+1));i++){const a=a0+(i+.5)/N*6.283,t=y+.3+(i+1)*(H*(m-1)-.3)/(N*(m-1));box(i%2?0xa58a62:PL,x+Math.cos(a)*rs,t-.4,z+Math.sin(a)*rs,6.283*(rs+1.6)/N+.1,.4,3.3,-a+1.5708,2)}
+  for(let k=K;k<=K;k++){const Y=lv(k),A=(c,a,d,t,w,hh,e,mm=2)=>box(c,x+Math.cos(a)*d,Y+t,z+Math.sin(a)*d,w,hh,e,-a+1.5708,mm),nl=r>34?6:hv>14?3:1;
    for(let i=0;i<nl;i++){const a=i/nl*6.283+.4,d=nl>1?hv*.55:0;soft(()=>cyl(0xffc25a,x+Math.cos(a)*d,Y+4.6,z+Math.sin(a)*d,.5,.1,.5,8,5));lamps.push([x+Math.cos(a)*d,Y+4.2,z+Math.sin(a)*d,1])}
    if(k==0&&theme=='temple'){for(let i=0;i<16;i++){const a=da+(i+.5)/16*6.283;cyl(DK,x+Math.cos(a)*ri*.72,Y,z+Math.sin(a)*ri*.72,1.5,1.5,.6,12);cyl(0xf0e8d6,x+Math.cos(a)*ri*.72,Y+.6,z+Math.sin(a)*ri*.72,1,.85,h-2.2,12,3)}cyl(0xe6dcc6,x,Y,z,Math.min(13,ri*.4),Math.min(13,ri*.4),.5,24,3);cyl(0xe6dcc6,x,Y+.5,z,Math.min(11,ri*.33),Math.min(11,ri*.33),.5,24,3);
     const g=r>34?3:1;for(let i=0;i<g;i++){const a=da+3.14+i*2.094,d=g>1?5.5:0,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,q=[0xd0ad54,0xbc4630,0x9cc0d2][i];box(0xcfc2a2,X,Y+1,Z,3,1.4,3,-a+1.57);cyl(q,X,Y+2.4,Z,1.1,.6,4,10,3);cyl(q,X,Y+5.4,Z,.95,.5,1.2,10,3);blob(0xf0e8d6,X,Y+7.3,Z,.75,1.1,i+1);soft(()=>cyl(q,X,Y+8.1,Z,1.1,1.1,.12,14,5))}
@@ -76,6 +76,6 @@ export function round(x,z,r,y,h,c,theme,top=h){let da=0,bd=1e9;for(let i=0;i<48;
    else{const t=(k+Math.floor(R()*3))%3;if(t==0){cyl(WD,x,Y+.7,z,2.6,2.6,.16,14,2);cyl(WDK,x,Y,z,.6,.5,.7,8,2);for(let i=0;i<8;i++){const a=i*.785;A(WDK,a,3.6,0,.8,.5,.8)}}for(let i=0;i<8;i++){const a=da+(i+.5)*.785,d=hv-1.6;if(k==0&&dA.some(q=>Math.cos(q-a)>.93))continue;if(t==1){A(WDK,a,d,0,3.6,3,.8);soft(()=>{for(let j=0;j<4;j++)A([0x7a2f2a,0x2f4a62,0x5d6b3a,0xa8803c][(i+j)%4],a,d-.38,.3+j*.68,3.2,.45,.12,3)})}else if(t==2){A(WD,a,d-.4,0,2,.55,2.8);A(i%2?RED:0x33506b,a,d-.4,.55,1.9,.25,2.6,3)}else A(i%2?WD:0x7a5636,a,d,0,1.6,1,1.2)}}}}})
 }
 let M=null;
-export function openRooms(S,p){for(const o of rooms){const d=Math.hypot(p.x-o.x,p.z-o.z)-o.r;if(!o.m&&d<60&&p.y<o.y+o.h+60){M??=mat();const n=o.done;const b=new Buf(9000);intoHard(b,()=>{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11);R();o.build(R)});
-   o.m=new T.Mesh(b.geo(),M);o.m.receiveShadow=true;o.m.castShadow=false;S.add(o.m);return true}
-  else if(o.m)o.m.visible=d<140}return false}
+function make(S,o,k){const b=new Buf(9000);intoHard(b,()=>{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11+k*97);R();o.build(R,k)});M??=mat();const m=new T.Mesh(b.geo(),M);m.receiveShadow=true;m.matrixAutoUpdate=false;S.add(m);o.m[k]=m}
+export function openRooms(S,p,all){let did=false;for(const o of rooms){o.m??=[];const d=Math.hypot(p.x-o.x,p.z-o.z)-o.r;if(all){if(d<1)for(let k=0;k<o.n;k++)if(!o.m[k])make(S,o,k);continue}
+  const c=Math.max(0,Math.min(o.n-1,Math.floor((p.y+.8-o.y)/o.H))),near=d<4&&p.y>o.y-3&&p.y<o.y+o.h+4;for(let k=0;k<o.n;k++){const v=near?Math.abs(k-c)<2:k==0&&d<26&&p.y<o.y+14;if(v&&!o.m[k]&&!did){make(S,o,k);did=true}if(o.m[k])o.m[k].visible=v}}return did}

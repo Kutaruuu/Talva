@@ -118,7 +118,7 @@ export function life(S,w,flags){const M=mat(),r=rng(99),up=[],mk=(f,n)=>{const g
  const FL=[new T.MeshStandardMaterial({color:0xc4513a,side:2}),new T.MeshStandardMaterial({color:0x1c1a1a,side:2})],fg=new T.PlaneGeometry(9,5.4,6,1).translate(4.5,0,0),fm=flags.map(([x,y,z,k=1,b=0])=>{const p=new T.Mesh(new T.CylinderGeometry(.22*k,.3*k,14*k,6),new T.MeshStandardMaterial({color:0x33271c}));p.position.set(x,y+5*k,z);const f=new T.Mesh(fg,FL[b]);f.scale.setScalar(k);f.position.set(x,y+9*k,z);S.add(p,f);return f});
  up.push((t,d,c)=>fm.forEach((f,i)=>f.rotation.y=Math.sin(t*1.7+i)*.3-.4));
  // windmills
- const mills=[];for(const[x,z,R,c,k]of w.towns){if(k||c<13||mills.length>15)continue;for(let i=0;i<14;i++){const a=r()*6.28,X=x+Math.cos(a)*R*1.35,Z=z+Math.sin(a)*R*1.35,y=hy(X,Z);if(sea(X,Z)<25||blocked(X,Z,7)||Math.abs(hy(X+6,Z)-y)>2.4)continue;
+ const mills=[];for(const[x,z,R,c,k]of w.towns){if(k||c<13||mills.length>15)continue;for(let i=0;i<14;i++){const a=r()*6.28,X=x+Math.cos(a)*R*1.35,Z=z+Math.sin(a)*R*1.35,y=hy(X,Z);if(Math.hypot(X+1734,Z+390)<150||sea(X,Z)<25||blocked(X,Z,7)||Math.abs(hy(X+6,Z)-y)>2.4)continue;
    cyl(0xcdbf9f,X,y-3,Z,4.6,3.2,16,10);cyl(0x6b4a30,X,y+13,Z,3.9,.2,4,10,1);for(const s of[4,9])box(0x2b2a2c,X,y+s,Z+3.9-s*.08,1,1.4,.5,0,4);const B=into(new Buf(300),()=>{for(let q=0;q<4;q++){const b=q*1.571,C=Math.cos(b),E=Math.sin(b),f=(u,v,z)=>[u*C-v*E,u*E+v*C,z];tube(0x4a3422,[f(0,0,0),f(9.5,0,0)],.18,.12,4,2);const P=[f(2,.1,.05),f(9.4,.1,.05),f(9.4,1.9,.3),f(2,1.9,.3)];one2(P)}function one2(P){boxq(P)}}).geo();const m=new T.Mesh(B,M);m.position.set(X,y+12.5,Z+4.1);m.castShadow=true;S.add(m);mills.push(m);break}}
  up.push(t=>mills.forEach((m,i)=>m.rotation.z=t*.7+i));
  // smoke
