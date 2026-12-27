@@ -91,9 +91,9 @@ export function patch(m,whole){m.userData.dm=!whole;m.onBeforeCompile=s=>{Object
  if(vM>3.5&&bn_<.35&&rm_<.5)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
 // a pixel in a missing block: look a little further along the line of sight. If that meets the edge of the hole we are looking at
 // the broken thickness of the wall, otherwise there is nothing there. Around the hole the wall is blackened and cracked.
-const HOLE=`if(dO.x+wv.z>.4){float cd=distance(vP,cameraPosition);if(dq(vP)>.5){vec3 v=(vP-cameraPosition)/cd,n=normalize(vN);if(dot(n,v)>0.)n=-n;float c=max(.16,-dot(v,n)),L=min(4.2,1.05/c);bool h=false;if(cd<420.)for(int i=1;i<=6;i++){vec3 q=v*L*float(i)/6.;q+=vP-n*dot(q,n);if(dq(q)<.5){h=true;break;}}
+const HOLE=`if(dO.x+wv.z>.4){float cd=distance(vP,cameraPosition);float g_=dq(vP);if(g_>1.5)discard;if(g_>.5){vec3 v=(vP-cameraPosition)/cd,n=normalize(vN);if(dot(n,v)>0.)n=-n;float c=max(.16,-dot(v,n)),L=min(3.4,1.05/c);bool h=false;if(cd<420.)for(int i=1;i<=6;i++){vec3 q=v*L*float(i)/6.;q+=vP-n*dot(q,n);if(dq(q)<.5){h=true;break;}}
   if(!h)discard;rm_=1.;rn_=normalize(n*dot(v,n)-v+n*.25);float k=hs(floor(vP.xz*1.7)+floor(vP.y*1.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),.5)*(.5+.4*k);}
-  else if(cd<230.){vec3 n=normalize(vN);vec3 t=normalize(vec3(-n.z,0.,n.x)+vec3(1e-4,0.,0.));float e=dq(vP+t*1.5)+dq(vP-t*1.5)+dq(vP+vec3(0.,1.5,0.))+dq(vP-vec3(0.,1.5,0.));diffuseColor.rgb*=1.-.13*e-.12*step(.5,e)*hs(floor(vP.xz*2.3)+floor(vP.y*2.1));}}`;
+  else if(cd<230.){vec3 n=normalize(vN);vec3 t=normalize(vec3(-n.z,0.,n.x)+vec3(1e-4,0.,0.));float e=min(1.,dq(vP+t*1.5))+min(1.,dq(vP-t*1.5))+min(1.,dq(vP+vec3(0.,1.5,0.)))+min(1.,dq(vP-vec3(0.,1.5,0.)));diffuseColor.rgb*=1.-.13*e-.12*step(.5,e)*hs(floor(vP.xz*2.3)+floor(vP.y*2.1));}}`;
 export const depths=S=>S.traverse(o=>{if(o.isMesh&&o.castShadow&&o.material?.userData?.dm)o.customDepthMaterial=depthM});
 export const mat=()=>patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide}));
 // ---- fast mesh writer

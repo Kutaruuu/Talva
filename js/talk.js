@@ -3,6 +3,7 @@ import {hy,sea,col,dead,wx,wz} from './core.js';
 import {PLACES} from './places.js';
 import {known,RANK,PAIRS} from './lore.js';
 import {GOODS} from './lines.js';
+import {GEN,ROLEGEN,LOCGEN,SELLGEN,CRYGEN,DUOGEN,free,take,make} from './chatter.js';
 const PL=PLACES.filter(p=>p.k=='place'&&p.r<4).map(p=>({n:p.n.replace(/（.*）/,''),x:wx(p.px),z:wz(p.py),zone:p.zone||150,r:p.r})),D=(p,x,z)=>Math.hypot(p.x-x,p.z-z),at=n=>PL.find(p=>p.n==n);
 // ---- where am I
 export function region(x,z,o={}){if(o.mine)return'mine';if(x>15000)return'under';if(Math.hypot(x+1008,z-420)<26)return'view';const q=(n,r)=>{const p=at(n);return p&&D(p,x,z)<r};
@@ -77,10 +78,15 @@ const DIR=['東','東南','南','西南','西','西北','北','東北'];
 function ctx(p){const I=who(p),near=PL.map(q=>[D(q,p.x,p.z),q]).filter(q=>q[0]>(q[1].zone>60?210:75)&&q[0]<620&&dead(q[1].x,q[1].z)<.35).sort((a,b)=>a[0]-b[0]).slice(0,4),q=near.length&&p.g!='mine'?any(near):null,f=q&&{n:q[1].n,d:DIR[Math.round(Math.atan2(q[1].z-p.z,q[1].x-p.x)/.7854+8)%8],t:q[0]<180?'幾步路':q[0]<330?'一小段路':'好一段路'};const o={any,name:I.name,job:I.job,num:I.num,w:WHERE[p.g],f,kin:any(KIN),food:any(FOOD),food2:any(FOOD),hobby:any(HOBBY),ani:any(ANI),item:any(ITEM),other:any([any(SUR)+any(GIV),any(FULL),any(KIN)])};return o}
 // nothing is repeated until a good many other things have been said
 const RECENT=[],fresh=(L,p)=>{const S=p.said??=new Set();let a=L.filter(s=>!RECENT.includes(s)&&!S.has(s));if(!a.length)a=L.filter(s=>!S.has(s));if(!a.length)a=L;const s=any(a);RECENT.push(s);if(RECENT.length>260)RECENT.shift();S.add(s);return s};
-const tpl=(p,T=TPL)=>{const c=ctx(p);for(let i=0;i<12;i++){const s=fresh(T,p)(c);if(s)return s}return'今天天氣不錯。'};
+const base=p=>{const I=who(p);return{w:WHERE[p.g]||'這裡',num:I.num,get per(){return any([any(SUR)+any(GIV),any(SUR)+any(GIV),any(FULL)])},get per2(){return any(FULL)}}};
+// a made-up line: by place, by trade, or about anything at all
+const madeUp=p=>{const kid=p.kid||p.role=='kid',R=ROLEGEN[kid?'kid':p.role],G=LOCGEN[p.g],q=Math.random(),L=kid?R:R&&q<.42?R:G&&q<.68?G:GEN;return make(p,L,base(p))||make(p,GEN,base(p))};
+const tpl=(p,T=TPL)=>{const c=ctx(p);for(let i=0;i<24;i++){const s=T[Math.random()*T.length|0](c);if(s&&free(s,p))return take(s,p)}return madeUp(p)};
+// a written line, if one is left that nobody has used; otherwise something made up
+const own1=(L,p)=>{const a=L.filter(s=>free(s,p));return a.length&&Math.random()<.4+.6*a.length/L.length?take(any(a),p):madeUp(p)};
 const hourOf=h=>h<5||h>=19.5?'night':h<8.5?'dawn':h<14.5&&h>=11?'noon':h>=16.8?'dusk':null;
 // a line that suits this person, this spot and this hour
-function own(p,h){const g=p.g,t=hourOf(h),L=[];const add=(w,f)=>L.push([w,f]);const J=JOB[p.kid?'kid':p.role];if(p.kid){add(8,()=>fresh(JOB.kid,p));if(LOCAL[g]&&g!='mine')add(1,()=>tpl(p));}else{if(LOCAL[g])add(p.inn?2:4,()=>fresh(LOCAL[g],p));if(J)add(p.role=='folk'?2.4:4.5,()=>fresh(J,p));if(g=='view'&&SUN[t])add(4,()=>fresh(SUN[t],p));else if(t&&!p.inn&&g!='mine'&&g!='under')add(1,()=>fresh(HOUR[t],p));{const q=DO[p.doing];if(q)add(3.5,()=>fresh(q,p))}if(p.shop)add(4,()=>fresh(MARKET,p));if(p.inn)add(1.4,()=>fresh(INDOOR,p));if(p.role!='dwarf'&&g!='mine')add(g=='under'||g=='view'?1.2:p.role=='folk'||p.role=='court'?4:1.6,()=>tpl(p))}let s=0;for(const l of L)s+=l[0];let r=Math.random()*s;for(const l of L)if((r-=l[0])<0)return l[1]();return tpl(p)}
+function own(p,h){const g=p.g,t=hourOf(h),L=[];const add=(w,f)=>L.push([w,f]);const J=JOB[p.kid?'kid':p.role];if(p.kid){add(8,()=>own1(JOB.kid,p));add(4,()=>madeUp(p));}else{add(2.2,()=>madeUp(p));if(LOCAL[g])add(p.inn?2:4,()=>own1(LOCAL[g],p));if(J)add(p.role=='folk'?2.4:4.5,()=>own1(J,p));if(g=='view'&&SUN[t])add(4,()=>own1(SUN[t],p));else if(t&&!p.inn&&g!='mine'&&g!='under')add(1,()=>own1(HOUR[t],p));{const q=DO[p.doing];if(q)add(3.5,()=>own1(q,p))}if(p.shop)add(4,()=>own1(MARKET,p));if(p.inn)add(1.4,()=>own1(INDOOR,p));if(p.role!='dwarf'&&g!='mine')add(g=='under'||g=='view'?1.2:p.role=='folk'||p.role=='court'?4:1.6,()=>tpl(p))}let s=0;for(const l of L)s+=l[0];let r=Math.random()*s;for(const l of L)if((r-=l[0])<0)return l[1]();return tpl(p)}
 // ---- someone they know
 const place=(p,ch)=>{const S=[p.g];const h=ch.home.some(n=>{const q=at(n)||PLACES.find(q=>q.n==n);if(!q)return false;const x=q.x??wx(q.px),z=q.z??wz(q.py);return Math.hypot(x-p.x,z-p.z)<(q.zone||60)+(q.zone>60?60:25)});if(h)S.push('home');if(p.g=='minetop')S.push('mine');if(p.g=='koko')S.push('snow');return[S,h]};
 function recog(p,ch,all){const[S,h]=place(p,ch),L=ch.L,R=RANK[ch.r],role=p.kid?'kid':p.role,fill=s=>s.replaceAll('{c}',ch.c),pool=[];const put=(a,w)=>{if(a)for(let i=0;i<w;i++)pool.push(...a)};
@@ -92,18 +98,18 @@ export const idOf=me=>known(me)?.id;
 export function answer(p,me,hour,peers=[]){who(p);const isle=p.g=='isle',c0=known(me),ch=isle&&c0&&!OFISLE.has(c0.id)?null:c0,n=p.n=(p.n||0)+1;if(isle&&c0&&!ch&&!p.snub){p.snub=1;if(Math.random()<.35)return fresh(SNUB(c0.c),p)}if(LASTN!=me)LASTN=me;
  for(const q of peers){const o=known(q);if(ch&&o&&!p.pp&&Math.random()<.45&&(p.pp=1)){const P=PAIRS.find(P=>P[0]==ch.id&&P[1]==o.id||P[1]==ch.id&&P[0]==o.id);if(P)return fresh(P[2],p)}if(o&&!ch&&!isle&&!p.pr&&Math.random()<.3&&(p.pr=1))return fresh([`站在你旁邊的，是${o.c}吧？！`,`你認識${o.c}？可以幫我介紹一下嗎？`,`跟你一起來的那位……是${o.c}？`],p)}
  if(ch){if(p.met!=ch.id){p.met=ch.id;p.kn=0}const k=p.kn||0,w=ch.id=='sweet';if(Math.random()<(k<1?1:k<2?.62:w?.16:.045)){p.kn=k+1;return recog(p,ch)}}
- if(p.role=='sell'){const G=GOODS[p.goods];return fresh([...G.say,...SELL,...(LOCAL[p.g]||[]).slice(0,3)],p)}
- if(n==1&&!p.kid&&Math.random()<.5&&!['guard','watch','faith'].includes(p.role))return tpl(p,INTRO);
- if(n==2&&me&&!ch&&Math.random()<.4)return any(HELLO(me));
- if(n>7&&Math.random()<.35)return fresh(BYE,p);
- if(n>2&&Math.random()<.16){const s=tpl(p,AGAIN);return s.endsWith('，')?s+own(p,hour):s}
+ if(p.role=='sell'){const G=GOODS[p.goods];const L=[...G.say.map(s=>s),...SELL].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,SELLGEN,base(p),G.n)||madeUp(p)}
+ if(n==1&&!p.kid&&Math.random()<.26&&!['guard','watch','faith'].includes(p.role))return tpl(p,INTRO);
+ if(n==2&&me&&!ch&&Math.random()<.4){const L=HELLO(me).filter(s=>free(s,p));if(L.length)return take(any(L),p)}
+ if(n>7&&Math.random()<.35)return own1(BYE,p);
+ if(n>2&&Math.random()<.1){const s=tpl(p,AGAIN);return s.endsWith('，')?s+own(p,hour):s}
  return own(p,hour)}
 const SELL=['謝謝光臨，慢走！','今天第一個客人就是你，好兆頭。','這是最後一份了……其實後面還有一箱。','不甜不用錢！啊，這個本來就不是甜的。','拿好，別急著走，再看看嘛。','我從天沒亮就開始準備了。','老客人都說，吃一次會想念一個月。','找你錢。啊，你沒付錢？算了，送你。','隔壁攤的比較貴，還比較小。','你眼光真好，我也最喜歡這個。'],
  CRY=['來喔來喔，走過路過不要錯過！','今天特價！……昨天也是特價！','看看不用錢！','最後十份！','隔壁沒有的，這裡有！','老闆不在家，便宜賣！','買兩個送一個微笑！','剛到的貨，還沒擺整齊！','客人，這邊這邊！','試吃！試吃！'];
-export const cry=p=>{who(p);return fresh([...GOODS[p.goods].cry,...CRY],p)};
+export const cry=p=>{who(p);const L=[...GOODS[p.goods].cry,...CRY].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,CRYGEN,base(p),GOODS[p.goods].n)||madeUp(p)};
 export const mutter=(p,hour)=>{who(p);return own(p,hour)};
 // a talk between two people standing together, or null
-export function duo(p){who(p);const g=[p.g,p.shop?'market':0,p.inn?'court':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&!RECENT.includes(d));const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;RECENT.push(d);return d[1]}
+export function duo(p){who(p);const g=[p.g,p.shop?'market':0,p.inn?'court':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(!L.length||Math.random()<.45){const s=make(p,DUOGEN,base(p));if(s)return s}const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
 export const hail=(p,me)=>{const c=known(me);if(!c)return null;who(p);if(p.g=='isle'&&!OFISLE.has(c.id))return null;return fresh((RANK[c.r].hail).map(s=>s.replaceAll('{c}',c.c)),p)};
 export const rankOf=me=>known(me)?.r;
 export const title=p=>{const I=who(p);return I.name};

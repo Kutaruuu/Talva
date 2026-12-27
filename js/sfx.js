@@ -12,6 +12,9 @@ const L={
  gl(t,k){tone(t,.18,1.2*k,'sine',240,60);noise(t,.14,.7*k,'lowpass',900,200)},
  empty(t,k){noise(t,.03,.35*k,'bandpass',2600,2000,5)},
  mag(t,k){noise(t,.05,.5*k,'bandpass',900,600,3);noise(t+.12,.03,.3*k,'bandpass',2600,1500,4)},
+ slap(t,k){noise(t,.05,.7*k,'bandpass',1300,700,2);tone(t,.05,.25*k,'triangle',240,110);noise(t+.02,.04,.35*k,'bandpass',3000,1800,4)},
+ shell(t,k){noise(t,.035,.45*k,'bandpass',1900,1200,4);noise(t+.05,.04,.3*k,'bandpass',900,600,3)},
+ spin(t,k){for(let i=0;i<7;i++)noise(t+i*(.03+i*.006),.018,.34*k,'bandpass',2600-i*120,1900,6)},
  rack(t,k){noise(t,.06,.5*k,'bandpass',1500,2400,3);noise(t+.11,.05,.6*k,'bandpass',2300,1000,3)},
  squish(t,k){noise(t,.16,.7*k,'lowpass',900,160,2);tone(t,.12,.4*k,'sawtooth',120,40);noise(t+.05,.2,.35*k,'bandpass',500,220,4)},
  hit(t,k){tone(t,.045,.22*k,'square',1250,980)},head(t,k){tone(t,.05,.25*k,'square',1750,1500);noise(t,.1,.5*k,'lowpass',1400,200)},
@@ -31,7 +34,7 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={ak:.42,shotgun:.45,pump:.6,gl:.7,mag:.6,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={ak:.42,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
 export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
