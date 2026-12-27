@@ -10,6 +10,11 @@ export const RM=[[0,0,34,24,0],[88,22,27,19,0],[-78,46,30,22,0],[-28,-92,29,20,0
  [-298,204,30,24,-88],[-236,292,34,28,-102],[-112,316,50,40,-118],[14,322,31,25,-128],[118,300,38,32,-140]],                       // 22-26 深度七, down to the molten bottom
  TU=[[0,1],[0,2],[0,3],[3,4],[4,1],[1,5],[2,6],[6,3],[5,7],[7,2],[4,8],[8,1],[3,9],[9,6],[2,10],[10,7],[8,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[18,20],[15,21],[17,22],[22,23],[23,24],[24,25],[25,26]];
 export const DEEPEST=-88;
+// veins that can be broken out with the pickaxe. A vein that is used up shrinks into the rock until the world is reset
+const VN=[],hide=v=>{const a=v.m?.geometry.attributes.position;if(!a)return;v.old=a.array.slice(v.n0*3,v.n1*3);for(let i=v.n0;i<v.n1;i++)a.setXYZ(i,v.x,v.y,v.z);a.needsUpdate=true};
+export const strike=(x,y,z)=>{let b=null,bd=1e9;for(const v of VN){const d=Math.hypot(x-v.x,y-v.y,z-v.z)-v.w*1.15;if(v.hp>0&&d<1.2&&d<bd){bd=d;b=v}}if(!b)return null;b.hp--;if(b.hp<=0)hide(b);return b};
+export const regrow=()=>{for(const v of VN){if(v.hp<=0&&v.old){v.m.geometry.attributes.position.array.set(v.old,v.n0*3);v.m.geometry.attributes.position.needsUpdate=true}v.hp=3;v.old=null}};export const veins=VN;
+export const caveLight=k=>{if(M)M.color.setScalar(k)};
 // what kind of cave each chamber is. 0 old workings 1 crystal 2 salt 3 fungus 4 glowing plants 5 hive 6 ice 7 radioactive 8 magma
 export const KIND=[0,0,0,0,2,1,1,1,2,2,1,3,3,3,4,4,5,5,6,6,6,4,7,7,8,8,8];
 const sm=(d,e,k)=>{const h=Math.max(k-Math.abs(d-e),0)/k;return Math.min(d,e)-h*h*k*.25};
@@ -79,7 +84,7 @@ export function mine(S){S0=S;MINE.y=hy(X,Z);MINE.base=MINE.y-54;M=new T.MeshBasi
  // a cluster of crystals standing out of the rock along a direction
  const shard=(p,nx,ny,nz,s,c,n=6)=>{for(let i=0;i<n;i++){const a=R()*6.283,o=R()*s*.5,l=s*(.55+R()*.9)*(i?1:1.5),k=.42,ux=nx+(R()-.5)*k*2,uy=ny+(R()-.5)*k*2,uz=nz+(R()-.5)*k*2,m=Math.hypot(ux,uy,uz)||1,x=p[0]+Math.cos(a)*o*(1-Math.abs(nx)),z=p[2]+Math.sin(a)*o*(1-Math.abs(nz)),y=p[1]+(Math.abs(ny)>.6?0:(R()-.5)*o*2);tube(c[i%c.length],[[x-ux/m*.6,y-uy/m*.6,z-uz/m*.6],[x+ux/m*l*.72,y+uy/m*l*.72,z+uz/m*l*.72],[x+ux/m*l,y+uy/m*l,z+uz/m*l]],s*(.1+R()*.09),.02,5,i%3==0?5:3)}};
  const CRY=[[0x35b6cc,0x7ad8e8],[0x8f5cd8,0x5a7cf0,0xb08cf8],[0xe0483a,0xf08a72,0xf4c0b0],[0xf0c040,0xd8e060],[0x3fe0c8,0xffa040],[0x7dff3a,0xa8ff70],[0xbfe8ff,0x8cc8f0],[0xd8ff3a,0xf4ff90],[0xff7a1e,0xffb040]];
- for(const[p,w,c]of ORES)G(p,()=>{const[x,y,z,a,b,d]=p,ux=Math.hypot(a,d)>.1?-d/Math.hypot(a,d):1,uz=Math.hypot(a,d)>.1?a/Math.hypot(a,d):0;for(let i=0;i<5+w*3;i++){const s=(R()+R()-1)*w*1.1,h=(R()+R()-1)*w*.8,e=(1-Math.abs(s)/w)*.35;blob(c,x+ux*s+a*e,y+h+b*e,z+uz*s+d*e,.2+R()*R()*.75,.8+R()*.5,i,i%3?3:5,.5)}});
+ for(const[p,w,c]of ORES){const b9=at(p[0],p[2]),n9=b9.n;G(p,()=>{const[x,y,z,a,b,d]=p,ux=Math.hypot(a,d)>.1?-d/Math.hypot(a,d):1,uz=Math.hypot(a,d)>.1?a/Math.hypot(a,d):0;for(let i=0;i<5+w*3;i++){const s=(R()+R()-1)*w*1.1,h=(R()+R()-1)*w*.8,e=(1-Math.abs(s)/w)*.35;blob(c,x+ux*s+a*e,y+h+b*e,z+uz*s+d*e,.2+R()*R()*.75,.8+R()*.5,i,i%3?3:5,.5)}});VN.push({x:p[0],y:p[1],z:p[2],w,c,b:b9,n0:n9,n1:b9.n,hp:3,m:null})}
  for(let k=1;k<RM.length;k++){if(k==20)continue;const kd=KIND[k],q=RM[k],c=CRY[kd],n=[3,9,9,3,4,2,9,9,5][kd]+(q[2]>30?4:0);for(let i=0;i<n;i++){const p=onWall(k,1,q[3]*.75);if(!p||off(p[0]+p[3]*3,p[2]+p[5]*3)<4&&p[1]<B+q[4]+9)continue;const s=(kd==1||kd==2||kd==6?2.6:1.7)+R()*R()*(kd==0?2:5);G(p,()=>shard(p,p[3],p[4],p[5],s,c,5+(s>4)*3));if(i%2)lit(p[0]+p[3]*s,p[1]+p[4]*s,p[2]+p[5]*s,c[0],6+s*1.4)}for(let i=0;i<n*.7;i++){const p=onFloor(k,.45,.95,5);if(p){const s=1.4+R()*2.6;G(p,()=>shard(p,(R()-.5)*.5,1,(R()-.5)*.5,s,c,5));if(i%3==0)lit(p[0],p[1]+s,p[2],c[0],7)}}}
  // teeth of rock from floor and roof, and rubble
  for(let k=1;k<RM.length;k++){if(k==20)continue;const Q=PAL[KIND[k]],n=RM[k][2]*.75|0;for(let i=0;i<n;i++){const p=onRoof(k);if(p)G(p,()=>{const h=1.5+R()*R()*(KIND[k]==6?9:6);cyl(i%3?Q[1]:Q[0],p[0],p[1]-h+.7,p[2],.05,.35+h*.13,h,5);if(i%4==0)cyl(Q[2],p[0]+.8,p[1]-h*.5+.6,p[2]+.4,.04,.3,h*.5,5)});const f=onFloor(k,.5,1,4.5);if(f)G(f,()=>i%3==0?cyl(Q[0],f[0],f[1]-.4,f[2],.5+R()*.7,.05,1.6+R()*3.4,5):blob(i%2?Q[1]:Q[3],f[0],f[1]+.25,f[2],.5+R()*R()*2.2,.75,i,0,.35))}}
@@ -124,7 +129,7 @@ export function mine(S){S0=S;MINE.y=hy(X,Z);MINE.base=MINE.y-54;M=new T.MeshBasi
  G([X+62,0,Z+99],()=>{
   {const x=X+62,z=Z+99,y=caveFloor(x,B+4,z);for(const s of[-1,1])box(0x6b7a80,x+s*1.7,y-.4,z,2.8,6.6,1.3,s*.06,0,.75,.8);for(let i=0;i<6;i++)box(0x4fd0e6,x,y+.4+i*.9,z,.16,.7,1.34,0,6);cyl(0x5a5148,x,y-.2,z,4.6,4.2,.5,12)}});
  for(const l of L)if(l[7]||l[6]>13)lamps.push([l[0],l[1],l[2],1]);
- lightGrid();work=(function*(){for(const b of bufs.values()){yield*put(b);yield}yield*walls()})()}
+ lightGrid();work=(function*(){for(const b of bufs.values()){const m=yield*put(b);for(const v of VN)if(v.b==b){v.m=m;v.b=null;if(v.hp<=0)hide(v)}yield}yield*walls()})()}
 // build the rock little by little; all at once if someone is about to see it. Hidden while nobody is down there
 export function mineTick(cam,inside){if(work){const d=Math.hypot(cam.x-X,cam.z-Z),now=inside||d<70&&cam.y<MINE.y+60,t=performance.now(),lim=now?1e9:d<500?7:3;while(!(cave.ready=work.next().done)&&performance.now()-t<lim);if(cave.ready)work=null}
  const near=inside||Math.hypot(cam.x-X,cam.z-Z)<170&&cam.y<MINE.y+260;for(const m of chunks){if(!near){m.visible=false;continue}const b=m.geometry.boundingSphere,d=Math.hypot(b.center.x-cam.x,b.center.y-cam.y,b.center.z-cam.z)-b.radius;m.visible=inside?d<190:Math.hypot(b.center.x-X,b.center.z-Z)-b.radius<30}}

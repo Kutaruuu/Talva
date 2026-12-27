@@ -14,6 +14,18 @@ const L={
  shriek(t,k){for(const f of[640,910,1270])tone(t,1.3,.2*k,'sawtooth',f,f*1.5,.12);noise(t,1.3,.35*k,'bandpass',1500,3200,2,.15)},
  ak(t,k){noise(t,.03,1*k,'highpass',2400,1400);noise(t,.16,1.05*k,'lowpass',3400,260);tone(t,.1,.8*k,'triangle',210,55);noise(t+.03,.34,.16*k,'lowpass',1000,160)},
  gl(t,k){tone(t,.18,1.2*k,'sine',240,60);noise(t,.14,.7*k,'lowpass',900,200)},
+ flame(t,k){noise(t,.2,.5*k,'lowpass',700,300,.8,.05);noise(t,.16,.3*k,'bandpass',1500,900,.8,.04)},
+ ignite(t,k){noise(t,.3,.6*k,'bandpass',500,1900,1.2,.04);tone(t,.05,.2*k,'square',1900,900)},
+ vent(t,k){noise(t,.8,.6*k,'highpass',3600,1700,.7,.03)},
+ whir(t,k){tone(t,.55,.22*k,'sawtooth',70,250,.3);noise(t,.5,.2*k,'bandpass',500,1600,3,.3)},
+ war(t,k){noise(t,.04,1.3*k,'highpass',1500,800);noise(t,.3,1.5*k,'lowpass',2000,120);tone(t,.2,1.5*k,'sine',125,34);noise(t+.12,.04,.4*k,'bandpass',1700,900,4)},
+ rif(t,k){noise(t,.025,1*k,'highpass',2800,1700);noise(t,.13,1*k,'lowpass',3800,300);tone(t,.09,.7*k,'triangle',280,70);tone(t,.05,.12*k,'sine',1900,1300)},
+ gat(t,k){noise(t,.02,1*k,'highpass',2200,1200);noise(t,.11,1.05*k,'lowpass',2600,200);tone(t,.07,.9*k,'triangle',170,50)},
+ swing(t,k){noise(t+.06,.2,.55*k,'bandpass',500,1700,1.4,.07)},
+ clang(t,k){noise(t,.04,.8*k,'bandpass',2600,1700,3);tone(t,.3,.22*k,'triangle',1480,1400);tone(t,.2,.14*k,'triangle',2310,2250);noise(t+.02,.2,.5*k,'lowpass',900,200)},
+ ore(t,k){[880,1175,1568].forEach((f,i)=>tone(t+i*.06,.2,.16*k,'triangle',f,f));noise(t,.25,.7*k,'lowpass',1500,200)},
+ buzz(t,k){tone(t,.5,.16*k,'sawtooth',150,170,.1);tone(t,.5,.12*k,'sawtooth',157,164,.1)},
+ spitout(t,k){noise(t,.16,.7*k,'bandpass',900,300,2);tone(t,.14,.35*k,'sawtooth',210,90)},
  empty(t,k){noise(t,.03,.35*k,'bandpass',2600,2000,5)},
  mag(t,k){noise(t,.05,.5*k,'bandpass',900,600,3);noise(t+.12,.03,.3*k,'bandpass',2600,1500,4)},
  slap(t,k){noise(t,.05,.7*k,'bandpass',1300,700,2);tone(t,.05,.25*k,'triangle',240,110);noise(t+.02,.04,.35*k,'bandpass',3000,1800,4)},
@@ -38,8 +50,8 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={ak:.42,pistol:.42,shriek:.6,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={rif:.4,gat:.34,war:.46,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='pistol'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

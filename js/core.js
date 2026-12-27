@@ -3,9 +3,10 @@ import * as T from 'three';
 import {D as DM,FU,glsl,gone,depthM} from './field.js';
 export const N=2560,C=3,O=-3750,V=390,SZ=N*C;
 export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> world metres
-export const small=matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
+const pick=(()=>{try{return JSON.parse(localStorage.getItem('talva-set')||'{}')}catch{return{}}})();
+export const lite=pick.lite==1,early=pick;export const small=lite||matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const G={now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
+export const G={fx:1,now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
 export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 export async function loadHeights(prog){
  const r=await fetch('height.png'),b=await r.blob();prog();

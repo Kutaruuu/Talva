@@ -1,0 +1,40 @@
+// What the players in the same world tell each other beyond where they stand: the 凱門 they fight together, their shots, and who hit whom.
+// Every creature belongs to whoever stands closest to it: that player's page moves it and is the one it goes for; the others watch it move.
+// Wounds are kept as each player's own running total, so nobody has to be in charge and a lost message does no harm.
+import {MINE,caveFloor,sdf,under} from './mine.js';
+import {glob} from './brood.js';
+import {raySeg} from './hunt.js';
+const now=()=>performance.now();
+export function coop(net,P,LISTS,X){const L=LISTS.flat();L.forEach((p,i)=>{p.i=i;p.life=0});
+ const c={L,shots:0,pitch:()=>P.pitch,ko:[0,0,''],by:''},deep=q=>q.x!==undefined&&q.x<15000&&q.y<MINE.y-9&&under(q.x,q.y,q.z),here=()=>[...net.peers.values()].filter(deep),dirty=new Map(),epoch=()=>(net.world.r[0]+net.world.n[0]*7)%9973;let mates=[],mt=0,rot=0,out=[],hs=0;
+ c.mates=()=>mates;
+ // ---- creatures
+ const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
+ c.mine=p=>{if(!mates.length)return true;const me=P.fly||!P.cave?1e6:dist(p,P);for(const q of mates){if(q.s==2)continue;if(me>=dist(p,q)+(net.me.id<q.id?3:-3))return false}return true};
+ // true when somebody else moves this one
+ c.puppet=(p,d,s)=>{const n=p.net;if(!n||now()-n.at>1500||c.mine(p)){p.rem=0;return false}p.rem=1;const k=Math.min(1,d*7),dx=n.x-p.x,dz=n.z-p.z,D=Math.hypot(dx,dz);if(D>14){p.x=n.x;p.z=n.z;p.y=n.y}else{p.x+=dx*k;p.z+=dz*k}const e=Math.atan2(Math.sin(n.a-p.a),Math.cos(n.a-p.a));p.a+=e*k;p.y+=(caveFloor(p.x,p.y+3,p.z)-p.y)*Math.min(1,d*10);p.lift=(p.lift||0)+(n.l-(p.lift||0))*k;p.act=D>.12||s.fly?1:0;p.v=Math.min(7,D*7)/(p.s>2?2.6:1);p.Y=p.y;p.sink=-(p.lift||0);p.hunt=n.h;return true};
+ c.touch=p=>{if(p.i!==undefined)dirty.set(p.i,now())};
+ c.shot2=(p,h,arc)=>{p.ev=((p.ev||0)+1)%10;p.ek=arc?2:1};
+ function hear(q,o){if(o.v!==epoch())return;
+  for(const[i,x,y,z,a,l,mask,ev]of o.m||[]){const p=L[i];if(!p||p.dead>0)continue;p.net={x:MINE.x+x/10,y:MINE.y+y/2,z:MINE.z+z/10,a:a/10,l:l/10,h:ev>=100?1:0,at:now()};if(p.rem)p.mask|=mask&63;const e=ev%100;if(p.le===undefined)p.le=e;if(e!=p.le){p.le=e;if(p.rem&&e%10)glob(p,e%10==2?2.2*p.s:.5,q,e%10==2?13:19,e%10==2,.4)}}
+  for(const[i,life,n]of o.i||[]){const p=L[i];if(!p||life<p.life)continue;if(life>p.life){X.revive(p);p.life=life}if(p.dead>0)continue;if(n<0){X.fall(p);continue}const was=p.pd?.[q.id]||0;if(n>was){(p.pd??={})[q.id]=n;X.wound(p,n-was)}}}
+ // ---- the wire: everything is checked before use
+ const num=(v,m)=>typeof v=='number'&&isFinite(v)&&Math.abs(v)<m,arr=(a,n,k,m)=>Array.isArray(a)&&a.length<=n&&a.every(q=>Array.isArray(q)&&q.length==k&&q.every(v=>num(v,m)));
+ net.me.hear=(q,o)=>{if(arr(o.m||[],16,8,1e5)&&arr(o.i||[],14,3,1e7)&&num(o.v,1e4))hear(q,o);if(Array.isArray(o.o)&&o.o.length==2&&num(o.o[0],1e4)&&num(o.o[1],2)){q.o=o.o}
+  if(Array.isArray(o.e)&&o.e.length<=6)for(const h of o.e){if(!Array.isArray(h)||h.length!=5||!num(h[1],1e9)||!num(h[2],1e3)||!num(h[3],2)||!num(h[4],2))continue;const old=q.hs??h[1]-1;if(h[1]<=old)continue;q.hs=h[1];if(h[0]===net.me.id&&net.world.f[0]>0)X.hit(Math.max(0,Math.min(120,h[2])),h[3],h[4],q)}
+  if(Array.isArray(o.u)&&o.u.length==3&&num(o.u[0],1e4)&&num(o.u[1],4)){if(q.ko===undefined)q.ko=o.u[0]<2?0:o.u[0];if(o.u[0]!=q.ko){q.ko=o.u[0];X.down(q,o.u[1],o.u[2]===net.me.id?net.me.name:net.peers.get(o.u[2])?.name||'')}}};
+ net.me.ex=()=>{const o={},t=now();if(c.shots)o.o=[c.shots%1000,+P.pitch.toFixed(2)];if(c.ko[0])o.u=c.ko;out=out.filter(h=>t-h[5]<1600);if(out.length)o.e=out.slice(-5).map(h=>h.slice(0,5));
+  if(P.cave&&mates.length){o.v=epoch();const C=L.filter(p=>!(p.dead>0)&&!p.rem&&dist(p,P)<62&&c.mine(p)).sort((a,b)=>(b.hunt||0)-(a.hunt||0)||a.i-b.i),N=11,S0=C.length>N?rot%C.length:0,M=[];for(let k=0;k<Math.min(N,C.length);k++){const p=k<5?C[k]:C[(S0+k)%C.length];if(!M.includes(p))M.push(p)}rot+=6;if(M.length)o.m=M.map(p=>[p.i,Math.round((p.x-MINE.x)*10),Math.round((p.y-MINE.y)*2),Math.round((p.z-MINE.z)*10),Math.round(Math.atan2(Math.sin(p.a),Math.cos(p.a))*10),Math.round((p.lift||0)*10),p.mask||0,(p.hunt?100:0)+(p.ev||0)*10+(p.ek||0)]);
+   // wounds and deaths: the fresh ones first, then everything that is not as it was, in turns
+   const F=[...dirty].filter(([,a])=>t-a<2500).map(q=>q[0]),old=[...dirty.keys()].filter(i=>!F.includes(i)),I=F.slice(-7);for(let k=0;k<Math.min(3,old.length);k++)I.push(old[(rot/6*3+k)%old.length|0]);if(I.length)o.i=[...new Set(I)].map(i=>{const p=L[i];return[i,p.life,p.dead>0?-1:Math.ceil(p.dm||0)]})}
+  return o};
+ c.revived=p=>{p.life++;p.dm=0;p.pd=null;p.net=null;dirty.delete(p.i)};
+ c.reset=()=>{for(const p of L){p.life=0;p.dm=0;p.pd=p.net=null;p.rem=0}dirty.clear()};
+ c.tick=()=>{if(now()-mt<250)return;mt=now();mates=here()};
+ net.me.hot2=()=>P.cave&&mates.length>0||out.length>0&&now()-out.at(-1)[5]<700||c.busy>now();
+ // ---- teammates in the line of fire
+ const alive=p=>p.x!==undefined&&(p.x>15000)==!!P.ug&&!(p.g&&!p.g[6]),free=(o,d,l)=>{if(P.cave){for(let t=.6;t<l-.5;t+=.6)if(sdf(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t)>0)return false;return true}return X.ray(o,d,l)>=l-.7};
+ const give=(p,n,dx,dz)=>{n=Math.round(n);if(n<1)return;const q=out.find(h=>h[0]==p.id&&now()-h[5]<150);if(q){q[2]=Math.min(240,q[2]+n);return}out.push([p.id,(hs=Math.max(hs+1,Date.now()%1e9)),Math.min(240,n),+dx.toFixed(2),+dz.toFixed(2),now()]);X.mark()};
+ c.ray=(o,d,s)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const[a,l]=raySeg(o,d,[p.x,p.y+.3,p.z],[p.x,p.y+1.65,p.z]),w=s.flame?.5+l*.12:.38+(s.pel>1?s.spread*l:0);if(a>w||l>s.range||l<.2||!free(o,d,l))continue;const h=Math.hypot(d[0],d[2])||1;give(p,(s.dmg*(s.pel>1?s.pel*Math.min(1,.4/(.2+s.spread*l)):1))*.5*Math.max(.3,1-l/s.range*.6),d[0]/h,d[2]/h)}};
+ c.blast=(x,y,z,r,n)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const D=Math.hypot(p.x-x,p.y+1-y,p.z-z);if(D<r)give(p,n*.45*(1-D/(r*1.1)),(p.x-x)/(D||1),(p.z-z)/(D||1))}};
+ return c}
