@@ -1,6 +1,6 @@
 // Shared state: the height grid, colliders and the custom building material.
 import * as T from 'three';
-import {D as DM,FU,glsl,gone,depthM} from './field.js';
+import {D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
 export const N=2560,C=3,O=-3750,V=390,SZ=N*C;
 export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> world metres
 const pick=(()=>{try{return JSON.parse(localStorage.getItem('talva-set')||'{}')}catch{return{}}})();
@@ -39,14 +39,14 @@ const DD0=()=>DM.on||DM.wave>0;
 // how deep a point lies inside a collider, seen from above
 const deepIn=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;return o.r!==undefined?o.r-Math.hypot(dx,dz):Math.min(o.w-Math.abs(dx*o.c-dz*o.s),o.d-Math.abs(dx*o.s+dz*o.c))};
 // is this point inside something solid
-export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y){if(DD0()&&!o.free&&(deepIn(o,x,z)>1.3||gone(x,y,z)))continue;return o}}return null}
+export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y){if(DD0()&&!o.free&&(deepIn(o,x,z)>1.3||gone(x,y,z,o.nw)))continue;return o}}return null}
 // how far a shot flies before it meets the ground or a wall
 export function rayHit(x,y,z,dx,dy,dz,max){for(let d=.3;d<max;){const X=x+dx*d,Y=y+dy*d,Z=z+dz*d,g=Y-hy(X,Z);if(g<0)return d;if(inside(X,Y,Z))return d;d+=d<40?.35:d<160?.7:1.6}return max}
-export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g){if(DD0()&&!o.free&&gone(x,t-.25,z))continue;g=t}}return g}
-export function ceiling(x,z,y){let c=1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null&&!(DD0()&&!o.free&&gone(x,o.y0+.2,z)))c=o.y0;return c}
+export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g){if(DD0()&&!o.free&&gone(x,t-.25,z,o.nw))continue;g=t}}return g}
+export function ceiling(x,z,y){let c=1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null&&!(DD0()&&!o.free&&gone(x,o.y0+.2,z,o.nw)))c=o.y0;return c}
 // walls that have been shot open: the hole lets you through, and past it there is a room, not solid stone
 function broken(o,p,R,y){const dx=p.x-o.x,dz=p.z-o.z;let X,Z,e,nx,nz;if(o.r!==undefined){const d=Math.hypot(dx,dz)||1e-6;e=o.r-d;nx=dx/d;nz=dz/d;X=o.x+nx*o.r;Z=o.z+nz*o.r}else{let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.w-Math.abs(u),b=o.d-Math.abs(v);e=Math.min(a,b);let U=Math.max(-o.w,Math.min(o.w,u)),W=Math.max(-o.d,Math.min(o.d,v)),nu=0,nv=0;if(e>0){if(a<b){U=o.w*(u<0?-1:1);nu=u<0?-1:1}else{W=o.d*(v<0?-1:1);nv=v<0?-1:1}}X=o.x+U*o.c+W*o.s;Z=o.z-U*o.s+W*o.c;nx=nu*o.c+nv*o.s;nz=-nu*o.s+nv*o.c}
- if(gone(X,y+.75,Z)&&gone(X,y+1.45,Z))return true;if(e<.38)return false;if(Math.min(o.w??o.r,o.d??o.r)<1.6)return true;const m=R+.35-e;if(m>0){p.x-=nx*m;p.z-=nz*m}return true}
+ if(gone(X,y+.75,Z,o.nw)&&gone(X,y+1.45,Z,o.nw))return true;if(e<.38)return false;if(Math.min(o.w??o.r,o.d??o.r)<1.6)return true;const m=R+.35-e;if(m>0){p.x-=nx*m;p.z-=nz*m}return true}
 export function push(p,R,y,H=1.75){let hit=false;const L=near(p.x,p.z),dm=y!==undefined&&DD0();if(L)for(const o of L){if(o.f)continue;const dx=p.x-o.x,dz=p.z-o.z;if(y!==undefined){if(o.y0>y+H-.05||o.y1+o.k<=y+STEP)continue;if(o.k){const t=topAt(o,p.x,p.z,R);if(t===null||t<=y+STEP)continue}}
   if(o.r!==undefined){const d=Math.hypot(dx,dz),m=o.r+R;if(d<m){if(dm&&!o.free&&broken(o,p,R,y))continue;const k=d>.001?m/d:1;p.x=o.x+(d>.001?dx*k:m);p.z=o.z+dz*k;hit=true}}
   else{const u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c,a=o.w+R-Math.abs(u),b=o.d+R-Math.abs(v);if(a>0&&b>0){if(dm&&!o.free&&broken(o,p,R,y))continue;let U=u,W=v;if(a<b)U=(o.w+R)*(u<0?-1:1);else W=(o.d+R)*(v<0?-1:1);p.x=o.x+U*o.c+W*o.s;p.z=o.z-U*o.s+W*o.c;hit=true}}}return hit}
@@ -67,7 +67,7 @@ export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++)
 export function onRoad(x,z,m=0){const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=RC.get(RK(a,b));if(L)for(const[X,Z,r]of L)if(Math.hypot(X-x,Z-z)<r+m)return true}return false}
 export const lamps=[];                                     // [x,y,z,indoors] every torch, lamp and hearth
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
-export function patch(m,whole){m.customProgramCacheKey=()=>'p'+(+whole||0);m.userData.dm=!whole;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
+export function patch(m,whole){const nw=whole==3,ck='p'+(+whole||0);if(nw)whole=0;m.customProgramCacheKey=()=>ck;m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=m;vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
@@ -76,7 +76,7 @@ export function patch(m,whole){m.customProgramCacheKey=()=>'p'+(+whole||0);m.use
  ${whole==2?'vP=q_.xyz;vN=normalize(n_);':'vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);'}`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
- ${whole?'':glsl}
+ ${whole?'':nw?glslOf(true):glsl}
  float rm_=0.;vec3 rn_;`)
  .replace('#include <color_fragment>',`#include <color_fragment>
  ${whole?'':HOLE}
@@ -84,11 +84,12 @@ export function patch(m,whole){m.customProgramCacheKey=()=>'p'+(+whole||0);m.use
  if(rm_>.5);else if(vM<.5){if(abs(n.y)>.7){u=vP.x;v=vP.z;}float r=floor(v/.62);vec2 b=vec2(u/1.35+.5*mod(r,2.),v/.62);vec2 f=fract(b);float e=min(min(f.x,1.-f.x)*2.1,min(f.y,1.-f.y));
   diffuseColor.rgb*=mix(1.,(.86+.24*hs(floor(b)))*mix(.66,1.,smoothstep(.02,.1,e)),F);diffuseColor.rgb*=.9+.2*hs(floor(vP.xz/7.)+floor(v/6.));}
  else if(vM<1.5){float r=floor(v/.55);vec2 f=vec2(fract(u/.8+.5*mod(r,2.)),fract(v/.55));diffuseColor.rgb*=mix(1.,(.8+.3*hs(vec2(floor(u/.8+.5*mod(r,2.)),r)))*mix(.7,1.05,f.y),F);}
- else if(vM<2.5){float b=u/.45;if(abs(n.y)>.7)b=vP.x/.45;diffuseColor.rgb*=mix(1.,(.82+.3*hs(vec2(floor(b),3.)))*mix(.7,1.,smoothstep(0.,.14,fract(b))),F);}}`)
+ else if(vM<2.5){float b=u/.45;if(abs(n.y)>.7)b=vP.x/.45;diffuseColor.rgb*=mix(1.,(.82+.3*hs(vec2(floor(b),3.)))*mix(.7,1.,smoothstep(0.,.14,fract(b))),F);}
+  ${nw?`else if(vM<3.5){vec2 q=abs(n.y)>.6?vP.xz:vec2(u,v);float a=0.;for(int i=0;i<3;i++){float k=i==0?31.:i==1?11.:3.6;vec2 c=q/k;c.x+=.37*floor(c.y)*float(i+1);vec2 f=fract(c);float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*k;diffuseColor.rgb*=.8+.4*hs(floor(c)+float(i)*7.);a=max(a,1.-smoothstep(.06,.3+.02*k,e));}diffuseColor.rgb*=1.-.5*a*smoothstep(900.,60.,D);}`:''}}`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  if(rm_>.5)normal=normalize((viewMatrix*vec4(rn_,0.)).xyz);`)
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- float bd_=length(vP.xz-burn.xy),bn_=min(burn.w,1.)*(1.-smoothstep(burn.z*1.9,burn.z*3.6,bd_));${whole?'':'if(burn.w>0.&&burn.w<1.5){bn_*=step(bd_,wv.z);totalEmissiveRadiance+=vec3(1.,.4,.08)*exp(-abs(bd_-wv.z)/20.)*1.5;}'}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(.17,.148,.142),bn_*.93);
+ float bd_=length(vP.xz-burn.xy),bn_=${nw?'0.*':''}min(burn.w,1.)*(1.-smoothstep(burn.z*1.9,burn.z*3.6,bd_));${whole?'':'if(burn.w>0.&&burn.w<1.5){bn_*=step(bd_,wv.z);totalEmissiveRadiance+=vec3(1.,.4,.08)*exp(-abs(bd_-wv.z)/20.)*1.5;}'}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(.17,.148,.142),bn_*.93);
  if(vM>3.5&&bn_<.35&&rm_<.5)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
 // a pixel in a missing block: look a little further along the line of sight. If that meets the edge of the hole we are looking at
 // the broken thickness of the wall, otherwise there is nothing there. Around the hole the wall is blackened and cracked.
