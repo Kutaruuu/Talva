@@ -1,9 +1,10 @@
 // 輝煌城遺址: capital of the 泰爾瓦帝國. A blast at its heart threw everything outward, and centuries of growth have crept back in.
 import {hy,sea,rng,box,cyl,tube,blob,soft,blocked,onRoad} from './core.js';
 const A=0x5a535c,B=0x47414b,K=0x312d35,G1=0x5d6b3a,G2=0x73803f;
-export function talva([X,Z,R0],smokes){const R=rng(9137);R();
+export function talva([X,Z,R0],smokes,sc=1,most=96){                          // sc, most: the same ruins thrown wider, for a bigger blast
+ const R=rng(9137);R();
  const wob=a=>1/(1+.17*Math.sin(a*2+.8)+.10*Math.sin(a*3+2.1)+.07*Math.sin(a*5+.4)),P=(a,d,s=0)=>[X+Math.cos(a)*d-Math.sin(a)*s,Z+Math.sin(a)*d+Math.cos(a)*s],Y=p=>hy(p[0],p[1]);
- const ok=(p,m=3)=>!onRoad(p[0],p[1],m)&&sea(p[0],p[1])>6,live=d=>Math.max(0,Math.min(1,(d-120)/210));
+ const ok=(p,m=3)=>!onRoad(p[0],p[1],m)&&sea(p[0],p[1])>6,live=d=>Math.max(0,Math.min(1,(d/sc-120)/210));
  const c3=()=>[A,B,K,B][R()*4|0];
  // ivy and moss, thicker the further from the crater
  const moss=(x,y,z,s,d)=>{if(R()<live(d)*.75)soft(()=>{for(let i=0;i<3;i++)blob(i%2?G1:G2,x+(R()-.5)*s,y+R()*s*.5,z+(R()-.5)*s,s*(.16+R()*.16),.6,i+R()*9|0,3,.35)})};
@@ -32,10 +33,11 @@ export function talva([X,Z,R0],smokes){const R=rng(9137);R();
   (f,s)=>{const w=12+s*7;for(let i=0;i<6;i++)f.b(i%2?A:B,0,-3+i*1.1,-i*1.8,w-i*1.6,1.3,2,0);run(f,-w/2,-12,w/2,-12,9+s*6,1.6,1,.8);for(const e of[-1,1])f.c(A,e*(w/2+1),-1,1,1.1,.9,3+R()*7,9)}];                                                                                      // amphitheatre steps
  // scatter them in loose clusters: sparse and flattened near the crater, fuller outside, some beyond the edge
  const put=[],far=(p,r)=>put.every(o=>Math.hypot(o[0]-p[0],o[1]-p[1])>r+o[2]);let last=-1,n=0;
- for(let i=0;i<900&&n<96;i++){const a=R()*6.283,d=(95+Math.pow(R(),.75)*285)*wob(a),p=P(a,d),v=live(d);if(R()>.25+v*.75)continue;if(!ok(p,12)||!far(p,10)||blocked(p[0],p[1],7))continue;let k=R()*kinds.length|0;if(k==last)k=(k+5)%kinds.length;last=k;put.push([p[0],p[1],10]);n++;kinds[k](at(p,a+(R()-.5)*.9),R()*(.35+v*.65));moss(p[0],Y(p)+.6,p[1],7,d);moss(p[0]+4,Y(p)+2,p[1]-3,5,d)}
+ for(let i=0;i<900*sc*sc&&n<most;i++){const a=R()*6.283,d=((sc>1?125:95)+Math.pow(R(),.75)*(sc>1?245:285))*sc*wob(a),p=P(a,d),v=live(d);if(R()>.25+v*.75)continue;if(!ok(p,12)||!far(p,10)||blocked(p[0],p[1],7))continue;let k=R()*kinds.length|0;if(k==last)k=(k+5)%kinds.length;last=k;put.push([p[0],p[1],10]);n++;kinds[k](at(p,a+(R()-.5)*.9),R()*(.35+v*.65));moss(p[0],Y(p)+.6,p[1],7,d);moss(p[0]+4,Y(p)+2,p[1]-3,5,d)}
  // what is left of the outer wall: scattered stretches and gate stumps, never a ring
- for(let i=0;i<15;i++){const a=i*.419+R()*.25,d=(318+R()*30)*wob(a),p=P(a,d);if(!ok(p,14)||blocked(p[0],p[1],5))continue;const f=at(p,a+(R()-.5)*.3),L=12+R()*26;run(f,-L/2,0,L/2,R()*4-2,8+R()*11,5.5,0,.86);if(i%3==0){f.c(K,L/2+4,-5,0,7.5,7,7,10);f.c(A,L/2+4,2,0,6.2,5.8,5+R()*12,10,0,1.5)}moss(p[0],Y(p)+3,p[1],10,d)}
- for(let i=0;i<330;i++){const a=R()*6.283,d=(60+Math.pow(R(),.8)*330)*wob(a),k=.7+R()*R()*3.6;flung(P(a,d),k*2.2,k*1.2,k*.9,a)}
+ for(let i=0;i<15;i++){const a=i*.419+R()*.25,d=(318+R()*30)*wob(a)*sc,p=P(a,d);if(!ok(p,14)||blocked(p[0],p[1],5))continue;const f=at(p,a+(R()-.5)*.3),L=12+R()*26;run(f,-L/2,0,L/2,R()*4-2,8+R()*11,5.5,0,.86);if(i%3==0){f.c(K,L/2+4,-5,0,7.5,7,7,10);f.c(A,L/2+4,2,0,6.2,5.8,5+R()*12,10,0,1.5)}moss(p[0],Y(p)+3,p[1],10,d)}
+ for(let i=0;i<330*(sc>1?2:1);i++){const a=R()*6.283,d=(60+Math.pow(R(),.8)*330)*wob(a)*sc,k=.7+R()*R()*3.6;flung(P(a,d),k*2.2,k*1.2,k*.9,a)}
+ if(sc>1)return;
  // the crater
  for(let i=0;i<34;i++){const a=i/34*6.283+R()*.14,d=112+R()*30,p=P(a,d),s=3+R()*10;cyl(i%3?K:0x1f1c21,p[0],Y(p)-3,p[1],s*.36,0,s+3,5,0,0,Math.cos(a)*s*.7,Math.sin(a)*s*.7)}
  for(let i=0;i<26;i++){const a=R()*6.283,p=P(a,Math.sqrt(R())*84),k=1.2+R()*3.6;blob(i%3?0x221f24:K,p[0],Y(p)+k*.1,p[1],k,.6,i,0,.4)}

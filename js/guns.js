@@ -14,6 +14,7 @@ export const SPEC={
  deep:{m:'shotgun',n:'霰彈槍',rate:.86,pel:11,spread:.062,dmg:24,kick:.085,snd:'shotgun',pump:1,range:46,shake:1},
  ak:{m:'ak',n:'AK-47',rate:.1,auto:1,pel:1,spread:.009,dmg:34,kick:.0125,snd:'ak',mag:30,rel:2.1,range:420,shake:.32},
  pump:{m:'shotgun',n:'霰彈槍',rate:.82,pel:11,spread:.056,dmg:30,kick:.08,snd:'shotgun',pump:1,mag:8,rel:2.5,range:70,shake:1},
+ mega:{m:'gl',n:'榴彈發射器．改',rate:.5,pel:0,nade:1,big:1,vel:105,dmg:270,kick:.05,snd:'gl',mag:8,rel:2.3,range:500,shake:.9},
  gl:{m:'gl',n:'榴彈發射器',rate:.55,pel:0,nade:1,dmg:170,kick:.07,snd:'gl',mag:6,rel:2.9,range:300,shake:.8}};
 export function armory(cam){const root=new T.Group();cam.add(root);root.visible=false;root.scale.setScalar(.78);const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.15,side:T.DoubleSide,emissive:0x2a2622}),MG={},fl=new T.Mesh(into(new Buf(120),()=>soft(()=>{for(let i=0;i<6;i++){const a=i*1.047;tube(0xfff0b0,[[0,0,0],[Math.cos(a)*.1,Math.sin(a)*.1,-.05-(i%2)*.06]],.03,.002,4,3)}tube(0xffffff,[[0,0,0],[0,0,-.26]],.045,.004,5,3)})).geo(),new T.MeshBasicMaterial({vertexColors:true,color:0xffc060,side:2,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fl.visible=false;root.add(fl);const li=new T.PointLight(0xffc070,0,26,1.4);
  const g={root,li,id:null,cd:0,ammo:{},rel:0,kick:0,back:0,pump:9,flash:0,shake:0,down:false,edge:false,bob:0,swap:0,climb:0,big:false,

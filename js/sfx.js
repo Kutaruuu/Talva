@@ -1,7 +1,7 @@
 // Every sound is made on the spot from noise and tones, so there is nothing to download.
 let A=null,out=null,NB=null,vol=.7;
-export const volume=v=>{vol=v;if(out)out.gain.value=v};
-export function wake(){if(A){if(A.state=='suspended')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}out=A.createGain();out.gain.value=vol;const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=6;out.connect(c);c.connect(A.destination);const n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b}
+export const volume=v=>{vol=v;if(out)out.gain.value=v*.62};
+export function wake(){if(A){if(A.state=='suspended')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}out=A.createGain();out.gain.value=vol*.62;const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=6;out.connect(c);c.connect(A.destination);const n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b}
 const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 function noise(t,d,p,type,f0,f1,q=.7,a=.002){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);env(g,t,a,p,d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+a+d+.05)}
 function tone(t,d,p,type,f0,f1,a=.002){const s=A.createOscillator(),g=A.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+d);env(g,t,a,p,d);s.connect(g);g.connect(out);s.start(t);s.stop(t+a+d+.05)}
@@ -24,10 +24,15 @@ const L={
  step(t,k){tone(t,.8,1.9*k,'sine',52,20);noise(t,.9,1.1*k,'lowpass',340,50);noise(t+.1,1.3,.4*k,'bandpass',900,200,1)},
  roar(t,k){for(const f of[58,83,117])tone(t,2.6,.5*k,'sawtooth',f*1.5,f*.6,.25);noise(t,2.4,.7*k,'bandpass',500,150,1.2,.2)},
  siren(t,k){for(let i=0;i<3;i++){tone(t+i*1.5,.75,.2*k,'triangle',430,860,.05);tone(t+.75+i*1.5,.75,.2*k,'triangle',860,430,.02)}},
+ crash(t,k){noise(t,1.3,1.2*k,'lowpass',900,90);for(let i=0;i<5;i++)noise(t+.1+i*.13+Math.random()*.08,.16,.5*k,'bandpass',700-i*60,260,1.5);tone(t,.5,.7*k,'sine',70,28)},
+ whoosh(t,k){noise(t,.9,.9*k,'bandpass',300,1400,1.2,.25);tone(t,.7,.5*k,'sawtooth',70,150,.15)},
+ beam(t,k){tone(t,.3,.28*k,'sawtooth',210,190,.03);tone(t,.3,.2*k,'square',424,380,.03);noise(t,.3,.3*k,'bandpass',2400,1800,3,.03)},
+ charge(t,k){tone(t,1.1,.5*k,'sawtooth',60,320,.5);noise(t,1.1,.5*k,'bandpass',300,2200,2,.6)},
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
+const SOFT={ak:.42,shotgun:.45,pump:.6,gl:.7,mag:.6,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

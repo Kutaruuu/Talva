@@ -1,5 +1,6 @@
 // Shared state: the height grid, colliders and the custom building material.
 import * as T from 'three';
+import {D as DM,FU,glsl,gone,depthM} from './field.js';
 export const N=2560,C=3,O=-3750,V=390,SZ=N*C;
 export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> world metres
 export const small=matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
@@ -21,7 +22,7 @@ export const col=(x,z)=>{const i=Math.max(0,Math.min(1023,(x-O)/SZ*1024|0)),j=Ma
 // ---- colliders in a spatial hash. Each has a bottom y0 and a top y1, so you can walk under, over and on top of things.
 // k is a sloping top (cone or gable). Boxes: w,d half sizes, c,s rotation. Posts: r. Slabs (f) are floors: they carry you but never push sideways.
 const cells=new Map(),CS=16,key=(i,j)=>i*8192+j;
-const add=(o,r)=>{o.id=0;for(let i=Math.floor((o.x-r)/CS);i<=Math.floor((o.x+r)/CS);i++)for(let j=Math.floor((o.z-r)/CS);j<=Math.floor((o.z+r)/CS);j++){const k=key(i,j),L=cells.get(k);L?L.push(o):cells.set(k,[o])}return o};
+const add=(o,r)=>{o.id=0;if(G.rec){o.free=1;G.rec.push(o)}for(let i=Math.floor((o.x-r)/CS);i<=Math.floor((o.x+r)/CS);i++)for(let j=Math.floor((o.z-r)/CS);j<=Math.floor((o.z+r)/CS);j++){const k=key(i,j),L=cells.get(k);L?L.push(o):cells.set(k,[o])}return o};
 export const solid=(x,z,w,d,r,y0=-99,y1=999,k=0)=>add({x,z,w:w/2,d:d/2,c:Math.cos(r),s:Math.sin(r),y0,y1,k},Math.hypot(w,d)/2+1);
 export const post=(x,z,r,y0=-99,y1=999,k=0)=>add({x,z,r,y0,y1,k},r+1);
 export const slab=(x,z,w,d,r,y,h=.5)=>add({x,z,w:w/2,d:d/2,c:Math.cos(r),s:Math.sin(r),y0:y-h,y1:y,k:0,f:1},Math.hypot(w,d)/2+1);
@@ -31,18 +32,23 @@ const near=(x,z)=>cells.get(key(Math.floor(x/CS),Math.floor(z/CS)));
 function topAt(o,x,z,e){const dx=x-o.x,dz=z-o.z;if(o.r!==undefined){const d=Math.hypot(dx,dz);return d>o.r+e?null:o.y1+(o.k?o.k*Math.max(0,1-d/o.r):0)}
  const u=Math.abs(dx*o.c-dz*o.s),v=Math.abs(dx*o.s+dz*o.c);return u>o.w+e||v>o.d+e?null:o.y1+(o.k?o.k*Math.max(0,1-v/o.d):0)}
 export const STEP=.65;
+export const unadd=L=>{const S=new Set(L);for(const[k,q]of cells)if(q.some(o=>S.has(o)))cells.set(k,q.filter(o=>!S.has(o)))};
+export const around=(x,z,R)=>{const o=new Set();for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((z-R)/CS);j<=Math.floor((z+R)/CS);j++)for(const q of cells.get(key(i,j))||[])o.add(q);return o};
+const DD0=()=>DM.on||DM.wave>0;
+// how deep a point lies inside a collider, seen from above
+const deepIn=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;return o.r!==undefined?o.r-Math.hypot(dx,dz):Math.min(o.w-Math.abs(dx*o.c-dz*o.s),o.d-Math.abs(dx*o.s+dz*o.c))};
 // is this point inside something solid
-export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y)return o}return null}
+export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y){if(DD0()&&!o.free&&(deepIn(o,x,z)>1.3||gone(x,y,z)))continue;return o}}return null}
 // how far a shot flies before it meets the ground or a wall
 export function rayHit(x,y,z,dx,dy,dz,max){for(let d=.3;d<max;){const X=x+dx*d,Y=y+dy*d,Z=z+dz*d,g=Y-hy(X,Z);if(g<0)return d;if(inside(X,Y,Z))return d;d+=d<40?.35:d<160?.7:1.6}return max}
-// things that get knocked down: f(o) returns null to keep a hitbox, 0 to remove it, or a new top. Everything can be put back
-const downed=[];export function fell(x,z,R,f){const seen=new Set();for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((z-R)/CS);j<=Math.floor((z+R)/CS);j++){const k=key(i,j),L=cells.get(k);if(!L)continue;let cut=false;for(const o of L){if(!seen.has(o)){seen.add(o);const v=f(o);if(v===0){o.gone=1;downed.push([o])}else if(v!=null&&v<o.y1){downed.push([o,o.y1,o.k]);o.y1=v;o.k=0}}if(o.gone)cut=true}if(cut)cells.set(k,L.filter(o=>!o.gone))}}
-export function unfell(){for(let i=downed.length;i--;){const[o,y1,k]=downed[i];if(y1===undefined){delete o.gone;const r=o.r!==undefined?o.r+1:Math.hypot(o.w*2,o.d*2)/2+1;add(o,r)}else{o.y1=y1;o.k=k}}downed.length=0}
-export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g)g=t}return g}
-export function ceiling(x,z,y){let c=1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null)c=o.y0;return c}
-export function push(p,R,y,H=1.75){let hit=false;const L=near(p.x,p.z);if(L)for(const o of L){if(o.f)continue;const dx=p.x-o.x,dz=p.z-o.z;if(y!==undefined){if(o.y0>y+H-.05||o.y1+o.k<=y+STEP)continue;if(o.k){const t=topAt(o,p.x,p.z,R);if(t===null||t<=y+STEP)continue}}
-  if(o.r!==undefined){const d=Math.hypot(dx,dz),m=o.r+R;if(d<m){const k=d>.001?m/d:1;p.x=o.x+(d>.001?dx*k:m);p.z=o.z+dz*k;hit=true}}
-  else{const u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c,a=o.w+R-Math.abs(u),b=o.d+R-Math.abs(v);if(a>0&&b>0){let U=u,W=v;if(a<b)U=(o.w+R)*(u<0?-1:1);else W=(o.d+R)*(v<0?-1:1);p.x=o.x+U*o.c+W*o.s;p.z=o.z-U*o.s+W*o.c;hit=true}}}return hit}
+export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g){if(DD0()&&!o.free&&gone(x,t-.25,z))continue;g=t}}return g}
+export function ceiling(x,z,y){let c=1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null&&!(DD0()&&!o.free&&gone(x,o.y0+.2,z)))c=o.y0;return c}
+// walls that have been shot open: the hole lets you through, and past it there is a room, not solid stone
+function broken(o,p,R,y){const dx=p.x-o.x,dz=p.z-o.z;let X,Z,e,nx,nz;if(o.r!==undefined){const d=Math.hypot(dx,dz)||1e-6;e=o.r-d;nx=dx/d;nz=dz/d;X=o.x+nx*o.r;Z=o.z+nz*o.r}else{let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.w-Math.abs(u),b=o.d-Math.abs(v);e=Math.min(a,b);let U=Math.max(-o.w,Math.min(o.w,u)),W=Math.max(-o.d,Math.min(o.d,v)),nu=0,nv=0;if(e>0){if(a<b){U=o.w*(u<0?-1:1);nu=u<0?-1:1}else{W=o.d*(v<0?-1:1);nv=v<0?-1:1}}X=o.x+U*o.c+W*o.s;Z=o.z-U*o.s+W*o.c;nx=nu*o.c+nv*o.s;nz=-nu*o.s+nv*o.c}
+ if(gone(X,y+.75,Z)&&gone(X,y+1.45,Z))return true;if(e<.38)return false;if(Math.min(o.w??o.r,o.d??o.r)<1.6)return true;const m=R+.35-e;if(m>0){p.x-=nx*m;p.z-=nz*m}return true}
+export function push(p,R,y,H=1.75){let hit=false;const L=near(p.x,p.z),dm=y!==undefined&&DD0();if(L)for(const o of L){if(o.f)continue;const dx=p.x-o.x,dz=p.z-o.z;if(y!==undefined){if(o.y0>y+H-.05||o.y1+o.k<=y+STEP)continue;if(o.k){const t=topAt(o,p.x,p.z,R);if(t===null||t<=y+STEP)continue}}
+  if(o.r!==undefined){const d=Math.hypot(dx,dz),m=o.r+R;if(d<m){if(dm&&!o.free&&broken(o,p,R,y))continue;const k=d>.001?m/d:1;p.x=o.x+(d>.001?dx*k:m);p.z=o.z+dz*k;hit=true}}
+  else{const u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c,a=o.w+R-Math.abs(u),b=o.d+R-Math.abs(v);if(a>0&&b>0){if(dm&&!o.free&&broken(o,p,R,y))continue;let U=u,W=v;if(a<b)U=(o.w+R)*(u<0?-1:1);else W=(o.d+R)*(v<0?-1:1);p.x=o.x+U*o.c+W*o.s;p.z=o.z-U*o.s+W*o.c;hit=true}}}return hit}
 export const who=(x,z,R,y=hy(x,z))=>{const o=[];for(const q of near(x,z)||[])if(!q.f){const p={x,z};const s=cells.get(0);const d=q.r!==undefined?Math.hypot(x-q.x,z-q.z)-q.r:Math.max(Math.abs((x-q.x)*q.c-(z-q.z)*q.s)-q.w,Math.abs((x-q.x)*q.s+(z-q.z)*q.c)-q.d);if(d<R&&q.y1+q.k>y+.65&&q.y0<y+1.7)o.push([q.r!==undefined?'post r'+q.r.toFixed(1):'box '+(q.w*2).toFixed(1)+'x'+(q.d*2).toFixed(1),+q.x.toFixed(1),+q.z.toFixed(1),+(q.y0-y).toFixed(1),+(q.y1-y).toFixed(1)].join(' '))}return o};
 // 0 to 1: how far the land has gone dead (西域, 虛神之境). Nobody lives there
 let DD=null;export function setDead(w){const b=atob(w.dead),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);DD={a,b:w.deadbox}}
@@ -60,7 +66,7 @@ export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++)
 export function onRoad(x,z,m=0){const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=RC.get(RK(a,b));if(L)for(const[X,Z,r]of L)if(Math.hypot(X-x,Z-z)<r+m)return true}return false}
 export const lamps=[];                                     // [x,y,z,indoors] every torch, lamp and hearth
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
-export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
+export function patch(m,whole){m.userData.dm=!whole;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=m;vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
@@ -68,16 +74,27 @@ export function patch(m){m.onBeforeCompile=s=>{s.uniforms.night=G.U.night;s.unif
  #endif
  vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}`)
+ varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+ ${whole?'':glsl}
+ float rm_=0.;vec3 rn_;`)
  .replace('#include <color_fragment>',`#include <color_fragment>
+ ${whole?'':HOLE}
  {float D=length(vP-cameraPosition),F=smoothstep(420.,90.,D);vec3 n=normalize(vN);vec2 t=normalize(vec2(-n.z,n.x)+1e-4);float u=dot(vP.xz,t),v=vP.y;
- if(vM<.5){if(abs(n.y)>.7){u=vP.x;v=vP.z;}float r=floor(v/.62);vec2 b=vec2(u/1.35+.5*mod(r,2.),v/.62);vec2 f=fract(b);float e=min(min(f.x,1.-f.x)*2.1,min(f.y,1.-f.y));
+ if(rm_>.5);else if(vM<.5){if(abs(n.y)>.7){u=vP.x;v=vP.z;}float r=floor(v/.62);vec2 b=vec2(u/1.35+.5*mod(r,2.),v/.62);vec2 f=fract(b);float e=min(min(f.x,1.-f.x)*2.1,min(f.y,1.-f.y));
   diffuseColor.rgb*=mix(1.,(.86+.24*hs(floor(b)))*mix(.66,1.,smoothstep(.02,.1,e)),F);diffuseColor.rgb*=.9+.2*hs(floor(vP.xz/7.)+floor(v/6.));}
  else if(vM<1.5){float r=floor(v/.55);vec2 f=vec2(fract(u/.8+.5*mod(r,2.)),fract(v/.55));diffuseColor.rgb*=mix(1.,(.8+.3*hs(vec2(floor(u/.8+.5*mod(r,2.)),r)))*mix(.7,1.05,f.y),F);}
  else if(vM<2.5){float b=u/.45;if(abs(n.y)>.7)b=vP.x/.45;diffuseColor.rgb*=mix(1.,(.82+.3*hs(vec2(floor(b),3.)))*mix(.7,1.,smoothstep(0.,.14,fract(b))),F);}}`)
+ .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(rm_>.5)normal=normalize((viewMatrix*vec4(rn_,0.)).xyz);`)
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- float bn_=burn.w*smoothstep(burn.z,burn.z*.55,length(vP.xz-burn.xy));diffuseColor.rgb*=mix(vec3(1.),vec3(.2,.18,.17),bn_);
- if(vM>3.5&&bn_<.35)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
+ float bd_=length(vP.xz-burn.xy),bn_=min(burn.w,1.)*(1.-smoothstep(burn.z*1.9,burn.z*3.6,bd_));${whole?'':'if(burn.w>0.&&burn.w<1.5){bn_*=step(bd_,wv.z);totalEmissiveRadiance+=vec3(1.,.4,.08)*exp(-abs(bd_-wv.z)/20.)*1.5;}'}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(.17,.148,.142),bn_*.93);
+ if(vM>3.5&&bn_<.35&&rm_<.5)totalEmissiveRadiance+=vM>5.5?vec3(.1,.75,1.)*(.35+.9*night):vM>4.5?vec3(1.,.3,.05)*(.8+.9*night):vec3(1.,.47,.12)*night*.95;`)};return m}
+// a pixel in a missing block: look a little further along the line of sight. If that meets the edge of the hole we are looking at
+// the broken thickness of the wall, otherwise there is nothing there. Around the hole the wall is blackened and cracked.
+const HOLE=`if(dO.x+wv.z>.4){float cd=distance(vP,cameraPosition);if(dq(vP)>.5){vec3 v=(vP-cameraPosition)/cd,n=normalize(vN);if(dot(n,v)>0.)n=-n;float c=max(.16,-dot(v,n)),L=min(4.2,1.05/c);bool h=false;if(cd<420.)for(int i=1;i<=6;i++){vec3 q=v*L*float(i)/6.;q+=vP-n*dot(q,n);if(dq(q)<.5){h=true;break;}}
+  if(!h)discard;rm_=1.;rn_=normalize(n*dot(v,n)-v+n*.25);float k=hs(floor(vP.xz*1.7)+floor(vP.y*1.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),.5)*(.5+.4*k);}
+  else if(cd<230.){vec3 n=normalize(vN);vec3 t=normalize(vec3(-n.z,0.,n.x)+vec3(1e-4,0.,0.));float e=dq(vP+t*1.5)+dq(vP-t*1.5)+dq(vP+vec3(0.,1.5,0.))+dq(vP-vec3(0.,1.5,0.));diffuseColor.rgb*=1.-.13*e-.12*step(.5,e)*hs(floor(vP.xz*2.3)+floor(vP.y*2.1));}}`;
+export const depths=S=>S.traverse(o=>{if(o.isMesh&&o.castShadow&&o.material?.userData?.dm)o.customDepthMaterial=depthM});
 export const mat=()=>patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide}));
 // ---- fast mesh writer
 const tc=new T.Color(),cc=new Map(),rgb=h=>{let c=cc.get(h);if(!c){tc.set(h);cc.set(h,c=[tc.r*255|0,tc.g*255|0,tc.b*255|0])}return c};

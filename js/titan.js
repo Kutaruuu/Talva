@@ -1,16 +1,16 @@
-// The giant: taller than 星月城. Its walk is worked out from the shared clock, so every player sees it in the same place.
+// The Zombie King, taller than 星月城. One player's machine decides where it goes and what it does; everyone draws the same moves.
 import * as T from 'three';
 import {Buf,into,soft,box,blob,tube,cyl,hy} from './core.js';
 import {raySeg} from './hunt.js';
 const FL=0x6b7a4e,FD=0x55613f,BN=0xcfc4a0,SO=0x8a2f3a,GL=0xd8ff5a,V=T.Vector3,UP=new V(0,1,0),R=Math.random;
-export const CX=-640,CZ=-190,STEPT=2.6,K=1.32;                // K: how much bigger than drawn
+export const CX=-640,CZ=-190,K=1.32;                          // K: how much bigger than drawn
 const MP=0;
 const M=()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=m;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vG>5.5)totalEmissiveRadiance+=diffuseColor.rgb*1.6;else totalEmissiveRadiance+=diffuseColor.rgb*.08;')};return m};
 // limbs run up the y axis from 0 to L
 const limb=(L,a,b,extra)=>into(new Buf(900),()=>soft(()=>{tube(FL,[[0,0,0],[a*.12,L*.3,a*.1],[0,L*.65,-a*.1],[0,L,0]],a,b,9);for(let i=0;i<5;i++)blob([FD,FL,SO][i%3],Math.cos(i*2.2)*a*.7,L*(.12+i*.18),Math.sin(i*2.2)*a*.7,a*(.42+(i%2)*.14),1.2,i,3,.25);for(let i=0;i<3;i++)cyl(BN,Math.cos(i*2)*a*.8,L*(.25+i*.22),Math.sin(i*2)*a*.8,a*.16,0,a*.9,5,3,0,Math.cos(i*2)*a*.6,Math.sin(i*2)*a*.6);extra?.()})).geo();
-const path=t=>[(CX+215*Math.sin(t*.0305)+48*Math.sin(t*.071))/K,(CZ+190*Math.sin(t*.0229)+44*Math.cos(t*.063)-44)/K],hk=(x,z)=>hy(x*K,z*K)/K;
-const side=n=>n%2?1:-1;
-function foot(n){const t=Math.max(0,n)*STEPT,p=path(t),q=path(t+1),a=Math.atan2(q[1]-p[1],q[0]-p[0]),s=side(n)*19;return[p[0]-Math.sin(a)*s,p[1]+Math.cos(a)*s,a]}
+const hk=(x,z)=>hy(x*K,z*K)/K,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=u=>{u=cl(u,0,1);return u*u*(3-2*u)},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// what it can do: how long each move takes, and when the aim is fixed
+export const MOVES={1:{end:1.7,lock:.8,hit:1.1},2:{end:3,lock:1.38,hit:1.6},3:{end:2,lock:1.3,hit:1.3},4:{end:4.4,lock:9,hit:1.1},5:{end:5.2,lock:9,hit:9},6:{end:5.2,lock:9,hit:1.1},7:{end:2.7,lock:0,hit:9}};
 export function titan(S){const g=new T.Group();g.visible=false;g.scale.setScalar(K);S.add(g);const mt=M(),add=(geo,par=g)=>{const m=new T.Mesh(geo,mt);m.castShadow=true;m.frustumCulled=false;par.add(m);return m};
  const body=new T.Group();g.add(body);
  // pelvis at 0, neck at 92
@@ -24,21 +24,33 @@ export function titan(S){const g=new T.Group();g.visible=false;g.scale.setScalar
  const a=new V,b=new V,c=new V,d=new V,k=new V,put=(m,p,q,L)=>{m.position.copy(p);d.subVectors(q,p);const l=d.length();m.quaternion.setFromUnitVectors(UP,d.divideScalar(l||1));m.scale.set(1,l/L,1)};
  // two bones from p to q, bending toward dir
  const ik=(m1,m2,p,q,l1,l2,dir)=>{d.subVectors(q,p);let D=d.length();const M1=(l1+l2)*.995;if(D>M1){q=q.clone().sub(p).multiplyScalar(M1/D).add(p);D=M1}const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));d.subVectors(q,p).divideScalar(D);k.copy(dir).addScaledVector(d,-dir.dot(d)).normalize();const j=new V().copy(p).addScaledVector(d,x).addScaledVector(k,h);put(m1,p,j,l1);put(m2,j,q,l2);return[j,q]};
- const st={g,on:false,x:0,z:0,y:0,a:0,caps:[],step:-1,slam:null,flinch:0};
- st.show=v=>{st.on=v;g.visible=v;if(!v){st.step=-1;st.slam=null}};
- // t: seconds since it rose. ev(kind,x,z): feet and fists landing
- st.tick=(t,d0,ev,aim,fall=0)=>{const rise=Math.min(1,t/7),w=Math.max(0,t-7),n=Math.floor(w/STEPT),f=w/STEPT-n,e=f<.12?0:f>.82?1:(1-Math.cos((f-.12)/.7*Math.PI))/2,F=[];
-  const P0=foot(n-2),P1=foot(n),Q=foot(n-1),mi=side(n)>0?1:0;for(const s of[0,1]){const mv=s==mi,p=mv?[P0[0]+(P1[0]-P0[0])*e,P0[1]+(P1[1]-P0[1])*e]:Q,y=hk(p[0],p[1])+(mv?Math.sin(e*Math.PI)*21:0)+5;F[s]=[new V(p[0],y,p[1]),mv?P0[2]+(P1[2]-P0[2])*e:Q[2],mv?Math.sin(e*Math.PI)*.35:0]}
-  if(n!=st.step){if(st.step>=0&&w>0&&n>0&&!fall)ev('step',Q[0]*K,Q[1]*K);st.step=n}
-  const cx=(F[0][0].x+F[1][0].x)/2,cz=(F[0][0].z+F[1][0].z)/2,p2=path(w+1.5),p1=path(w-1);let ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);st.x=cx*K;st.z=cz*K;st.a=ang;const gy=(F[0][0].y+F[1][0].y)/2-10,sway=Math.sin(w/STEPT*Math.PI)*4,drop=(1-rise)**1.6*250+fall*fall*150;
-  const hipY=gy+106+Math.abs(Math.sin(w/STEPT*Math.PI))*3-drop,fx=Math.cos(ang),fz=Math.sin(ang);st.y=hipY*K;
-  // a blow every eleven seconds: 2.6 s of warning, then the fist
-  const cyc=11,sl=Math.floor((w-6)/cyc),su=(w-6)-sl*cyc;let slam=0;if(sl>=0&&su<4.2&&!fall){if(!st.slam||st.slam.n!=sl){const q=aim(cx*K,cz*K).map(v=>v/K),dx=q[0]-cx,dz=q[1]-cz,D=Math.hypot(dx,dz)||1,m=Math.min(D,92);st.slam={n:sl,x:cx+dx/D*m,z:cz+dz/D*m,hit:false,h:(sl%2)};ev('warn',st.slam.x*K,st.slam.z*K)}slam=su<2.6?su/2.6:su<2.95?1:Math.max(0,1-(su-2.95)/1.25);if(su>2.6&&!st.slam.hit){st.slam.hit=true}if(su>2.92&&!st.slam.done){st.slam.done=true;ev('slam',st.slam.x*K,st.slam.z*K)}}
-  const lean=.1+(slam?slam*(su>2.6?.5:-.1):0)+fall*1.1+st.flinch*.05,roll=sway*.008;st.flinch=Math.max(0,st.flinch-d0*3);body.position.set(cx,hipY,cz);body.rotation.set(0,-ang,-lean,'YZX');body.rotateX(roll);body.updateMatrix();head.rotation.set(Math.sin(t*.7)*.12,Math.sin(t*.43)*.35,-.05+Math.sin(t*.9)*.06+st.flinch*.12);jaw.rotation.z=-(.12+.2*Math.max(0,Math.sin(t*.8))+slam*.35);
+ const st={g,on:false,x:CX,z:CZ,y:0,a:0,caps:[],flinch:0,hot:0,bx:CX,bz:CZ,ba:0,ft:null,mv:null,q:-1,lock:null,mouth:new V(),eye:new V(),look:[0,0],sp:0};
+ st.show=v=>{if(v&&!st.on){st.ft=null;st.mv=null;st.q=-1;st.lock=null;st.sp=0}st.on=v;g.visible=v};
+ // B: {x,z,a} where it should be, aim [x,y,z] who it is after, vel their speed, ty/u the move and how far into it, seq its number
+ st.tick=(t,d,B,ev,fall=0)=>{const rise=Math.min(1,t/6);if(!st.ft){st.bx=B.x;st.bz=B.z;st.ba=B.a;st.ft=[0,1].map(s=>{const o=(s?1:-1)*19*K;return{x:B.x-Math.sin(B.a)*o,z:B.z+Math.cos(B.a)*o,a:B.a}})}
+  const ox=st.bx,oz=st.bz,k0=1-Math.exp(-d*5);if(!fall){st.bx+=(B.x-st.bx)*k0;st.bz+=(B.z-st.bz)*k0;st.ba+=wrap(B.a-st.ba)*k0}if(d>0)st.sp+=(Math.hypot(st.bx-ox,st.bz-oz)/d-st.sp)*Math.min(1,d*4);const ang=st.ba,fx=Math.cos(ang),fz=Math.sin(ang),ty=fall?0:B.ty||0,u=B.u||0,mvD=MOVES[ty];
+  if(B.seq!=st.q){st.q=B.seq;st.did=0;st.lock=null;st.beam=null}const D0=Math.hypot(B.aim[0]-st.bx,B.aim[2]-st.bz);
+  if(mvD&&u<mvD.end){if(u<mvD.lock||!st.lock){const ld=ty==1?.3:ty==2?.22:.0;st.lock=[B.aim[0]+B.vel[0]*ld,B.aim[1],B.aim[2]+B.vel[1]*ld]}if(!(st.did&1)&&u>.12&&ty!=7&&ty!=5){st.did|=1;ev(ty<3?'warn':'charge',st.lock[0],st.lock[2],ty)}}
+  // feet: each stays where it stands until the body has moved on
+  const F=[],rest=s=>{const o=(s?1:-1)*19*K,ld=Math.min(46,st.sp*.42);return[st.bx-fz*o+fx*ld,st.bz+fx*o+fz*ld]};if(!st.mv&&!fall&&rise==1){if(ty==1&&u<.5&&!(st.did&2)){st.did|=2;const e=[0,1].map(s=>Math.hypot(st.ft[s].x-B.aim[0],st.ft[s].z-B.aim[2])),s=e[0]<e[1]?0:1;st.mv={s,t:0,T:Math.max(.5,1.1-u),x:st.ft[s].x,z:st.ft[s].z,st:1}}else{let b=-1,bd=15*K;for(const s of[0,1]){const r=rest(s),e=Math.hypot(r[0]-st.ft[s].x,r[1]-st.ft[s].z);if(e>bd){bd=e;b=s}}if(b>=0&&ty!=2&&ty!=6&&ty!=7)st.mv={s:b,t:0,T:cl(1.05-st.sp*.012,.44,1.05),x:st.ft[b].x,z:st.ft[b].z}}}
+  for(const s of[0,1]){const f=st.ft[s],m=st.mv;let h=0;if(m&&m.s==s){m.t+=d;const e=sm(m.t/m.T),r=m.st?(()=>{const dx=st.lock[0]-st.bx,dz=st.lock[2]-st.bz,l=Math.hypot(dx,dz)||1,k=Math.min(l,78*K);return[st.bx+dx/l*k,st.bz+dz/l*k]})():rest(s),e2=m.st?sm((m.t/m.T-.25)/.6):e;f.x=m.x+(r[0]-m.x)*e2;f.z=m.z+(r[1]-m.z)*e2;f.a+=wrap(ang-f.a)*Math.min(1,d*6);h=m.st?52*(m.t/m.T<.78?sm(m.t/m.T/.5):Math.max(0,1-((m.t/m.T-.78)/.22)**2)):Math.sin(Math.min(1,m.t/m.T)*Math.PI)*21;if(m.t>=m.T){h=0;st.mv=null;ev(m.st?'stomp':'step',f.x,f.z)}}
+   F[s]=[new V(f.x/K,hk(f.x/K,f.z/K)+h+5,f.z/K),f.a,h/21*.3]}
+  const cx=(F[0][0].x+F[1][0].x)/2*.5+st.bx/K*.5,cz=(F[0][0].z+F[1][0].z)/2*.5+st.bz/K*.5;st.x=cx*K;st.z=cz*K;st.a=ang;const gy=(hk(F[0][0].x,F[0][0].z)+hk(F[1][0].x,F[1][0].z))/2,drop=(1-rise)**1.6*250+fall*fall*150;
+  // the pose
+  let slam=0,crouch=0,lean=.1+Math.min(.22,st.sp*.005),far=0;if(ty==2&&u<3){slam=u<1.4?sm(u/1.1):u<1.6?1:Math.max(0,1-(u-1.9)/1.1);far=cl((D0||60)/(150*K),.35,1);const b=u<1.35?0:sm((u-1.35)/.22)*(u>1.9?Math.max(0,1-(u-1.9)/1):1);lean+=u<1.35?-.28*sm(u):b*(.45+.95*far);crouch=b*(16+40*far)}if(ty==5&&u<5.2)lean+=.42*sm(u*2);if(ty==3||ty==4||ty==6)lean+=(u<mvD.hit?-.2*sm(u):.16)*(u<mvD.end?1:0);if(ty==7&&u<2.7){lean-=.42*Math.sin(Math.min(1,u/2.7)*Math.PI);crouch=12*Math.sin(Math.min(1,u/2.7)*Math.PI)}
+  st.flinch=Math.max(0,st.flinch-d*3);st.hot=Math.max(0,st.hot-d*5);mt.emissive.setRGB(st.hot*.5,st.hot*.08,st.hot*.04);lean+=fall*1.1-st.flinch*.07;
+  const wk=st.mv?Math.sin(Math.min(1,st.mv.t/st.mv.T)*Math.PI):0,hipY=gy+106-crouch+wk*4-drop-(st.mv?.st?-4:0),sway=(st.mv?(st.mv.s?-1:1)*wk*3:0);st.y=hipY*K;body.position.set(cx,hipY,cz);body.rotation.set(0,-ang,-lean,'YZX');body.rotateX(sway*.012+(ty==7?Math.sin(t*9)*.05:0));body.updateMatrix();
+  // it looks at whoever it is after
+  {const w=wrap(Math.atan2(B.aim[2]-st.z,B.aim[0]-st.x)-ang),p=Math.atan2(st.y+96*K-B.aim[1],Math.max(30,D0));st.look[0]+=(cl(w,-1.15,1.15)-st.look[0])*Math.min(1,d*4);st.look[1]+=(cl(p-lean,-.5,1)-st.look[1])*Math.min(1,d*4)}
+  const mouthO=ty==3||ty==4?.55:ty==6?.3:0;head.rotation.set(Math.sin(t*.7)*.05,-st.look[0]*(1-fall),-st.look[1]*.8+Math.sin(t*.9)*.04+st.flinch*.14,'YZX');jaw.rotation.z=-(.12+.1*Math.max(0,Math.sin(t*.8))+slam*.35+(u<(mvD?.end||0)?mouthO:0)+(ty==7?.5:0));head.updateMatrix();
+  st.mouth.set(22,7,0).applyMatrix4(head.matrix).applyMatrix4(body.matrix).multiplyScalar(K);st.eye.set(20,12.4,0).applyMatrix4(head.matrix).applyMatrix4(body.matrix).multiplyScalar(K);
+  if(ty==2&&u>=1.6&&!(st.did&4)&&u<3){st.did|=4;ev('slam',st.lock[0],st.lock[2])}
+  if((ty==3||ty==4)&&u<mvD.end){const n=ty==3?1:6,k=Math.floor((u-mvD.hit)/.5)+1;st.shot=st.did&1?st.shot||0:0;if(B.seq!=st.sq){st.sq=B.seq;st.fired=0}while(st.fired<Math.min(n,k)){st.fired++;ev('fire',st.mouth,B.aim,ty,st.fired)}}
+  if(ty==6&&u>1.1&&u<4.8){ev('beam',st.eye,B.aim,d,u)}
   const loc=(x,y,z)=>new V(x,y,z).applyMatrix4(body.matrix),fw=new V(fx,.15,fz);st.caps=[];
   for(const s of[0,1]){const z=s?1:-1,hip=loc(0,-6,z*15),an=F[s][0].clone();an.y+=3-drop*.96;const J=ik(seg['t'+s],seg['s'+s],hip,an,L1,L2,fw);seg['f'+s].position.copy(J[1]);seg['f'+s].rotation.set(0,-F[s][1],-F[s][2],'YZX');st.caps.push([hip,J[0],13,1],[J[0],J[1],10,1]);
-   const sh=loc(0,76,z*36);let hd;if(slam&&st.slam&&st.slam.h==s){const G1=new V(st.slam.x,hk(st.slam.x,st.slam.z)+7,st.slam.z),up=loc(26,150,z*30);hd=su<2.6?loc(18,-2,z*46).lerp(up,Math.min(1,su/1.5)):su<2.95?up.lerp(G1,((su-2.6)/.35)**2):G1.lerp(loc(18,-2,z*46),(su-2.95)/1.25)}else hd=loc(20+Math.sin(w/STEPT*Math.PI+s*Math.PI)*16,-4+Math.sin(t+s)*3,z*46);
-   const E=ik(seg['u'+s],seg['l'+s],sh,hd,A1,A2,new V(-fx,-.3,-fz));seg['h'+s].position.copy(E[1]);seg['h'+s].rotation.set(0,-ang,slam&&st.slam?.h==s?.6:0,'YZX');st.caps.push([sh,E[0],10,1],[E[0],E[1],9,1])}
+   const sh=loc(0,76,z*36);let hd;if(slam&&st.lock){const G1=new V(st.lock[0]/K,hk(st.lock[0]/K,st.lock[2]/K)+7,st.lock[2]/K).addScaledVector(new V(-fz,0,fx),z*7),up=loc(20,150,z*22);hd=u<1.38?loc(18,-2,z*46).lerp(up,sm(u/.9)):u<1.6?up.lerp(G1,((u-1.38)/.22)**2):u<1.95?G1:G1.lerp(loc(18,-2,z*46),sm((u-1.95)/1))}else if(ty==7)hd=loc(24,78+Math.sin(t*7+s)*6,z*30);else if(ty==5)hd=loc(44,40+Math.sin(t*8+s*3)*14,z*30);else hd=loc(20+(st.mv?(st.mv.s==s?-1:1)*wk*20:Math.sin(t+s)*4),-4+Math.sin(t+s)*3,z*46);
+   const E=ik(seg['u'+s],seg['l'+s],sh,hd,A1,A2,new V(-fx,-.3,-fz));seg['h'+s].position.copy(E[1]);seg['h'+s].rotation.set(0,-ang,slam?.6:0,'YZX');st.caps.push([sh,E[0],10,1],[E[0],E[1],9,1])}
   st.caps.push([loc(0,0,0),loc(0,70,0),33,1],[loc(31,50,0),loc(31.5,50.5,0),12,2.4],[loc(12,102,0),loc(12,112,0),18,2]);for(const c of st.caps){c[0]=c[0].clone().multiplyScalar(K);c[1]=c[1].clone().multiplyScalar(K);c[2]*=K}};
  st.ray=(o,u,max)=>{let b=null,bd=max;for(const[p,q,r,m]of st.caps){const h=raySeg(o,u,[p.x,p.y,p.z],[q.x,q.y,q.z]);if(h[0]<r){const e=h[1]-Math.sqrt(Math.max(0,r*r-h[0]*h[0]));if(e<bd-(m>1?-4:0)){bd=Math.max(0,e);b=m}}}return b&&{d:bd,m:b}};
  st.top=()=>head.getWorldPosition(new V).y+30*K;return st}
