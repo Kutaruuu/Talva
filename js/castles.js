@@ -1,5 +1,5 @@
 // The castles outside the capital. Each has its own plan, silhouette, stone and roof.
-import {hy,wx,wz,rng,box,cyl,gable,hip,dome,blob,tube,soft,onRoad,lamps} from './core.js';
+import {hy,wx,wz,rng,box,cyl,gable,hip,dome,blob,tube,soft,onRoad,lamps,pads} from './core.js';
 import {keep,round,ring,torch} from './rooms.js';
 import {wall,tower,roofOf,lampPost,crates,flags,people,smokes} from './build.js';
 import {spire} from './gothic.js';
@@ -57,11 +57,11 @@ function alex(){const o=site(715,1597,90),{y,s}=o,c=0x6a625c,d2=0x4b4541,rc=0x33
 // 卡爾的舊居, tucked among the trees by the mine
 export const KARL=[wx(734.0),wz(1449.3)];
 export function karl(){const[x,z]=KARL,y=hy(x,z),r=.5,C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],b=(c,u,t,v,w,h,d,m=2,rr=0,tx=1,tz=1)=>{const p=q(u,v);box(c,p[0],y+t,p[1],w,h,d,r+rr,m,tx,tz)};
- b(0x6f665b,0,-3,0,11.6,3.3,9.2,0);b(0x7d5c3c,0,.3,0,10.8,.12,8.4);for(let k=0;k<6;k++){const c=k%2?0x6b4c32:0x5a4029,t=.4+k*.55;b(c,0,t,-4.1,11+(k%2)*.4,.55,.4);b(c,-5.3,t,0,.4,.55,8.6);if(k<4){b(c,5.3,t,-2.6,.4,.55,3);b(c,5.3,t,2.6,.4,.55,3);b(c,-3.4,t,4.1,4.2,.55,.4);b(c,3.4,t,4.1,4.2,.55,.4)}else{b(c,5.3,t,0,.4,.55,8.6);b(c,0,t,4.1,11,.55,.4)}}
+ pads.push([x,z,5.6,4.4,C,S,y+.42]);b(0x6f665b,0,-3,0,11.6,3.3,9.2,0);b(0x7d5c3c,0,.3,0,10.8,.12,8.4);for(let k=0;k<6;k++){const c=k%2?0x6b4c32:0x5a4029,t=.4+k*.55;b(c,0,t,-4.1,11+(k%2)*.4,.55,.4);b(c,-5.3,t,0,.4,.55,8.6);if(k<4){b(c,5.3,t,-2.6,.4,.55,3);b(c,5.3,t,2.6,.4,.55,3);b(c,-3.4,t,4.1,4.2,.55,.4);b(c,3.4,t,4.1,4.2,.55,.4)}else{b(c,5.3,t,0,.4,.55,8.6);b(c,0,t,4.1,11,.55,.4)}}
  const g=q(0,0);gable(0x4d4238,g[0],y+3.7,g[1],13,4,10.6,r,0x5a4029,2);for(let i=0;i<4;i++){const p=q(-4+i*2.6,(i%2?1:-1)*2.6);soft(()=>blob(0x6c8148,p[0],y+5.6,p[1],1,.4,i))}b(0x7d7468,-4,-2,-3.4,2,11,2,0);const ch=q(-4,-3.4);smokes.push([ch[0],y+9.4,ch[1],.8]);
  // inside: hearth, bed, bench, two empty stands for the arms, and a pair of beards on the wall
  b(0x5d554b,-4.2,.4,-3.2,2.6,2,1.4,0);soft(()=>{const p=q(-4.1,-2.4);cyl(0xffa03a,p[0],y+.6,p[1],.5,.04,1,5,5)});{const p=q(-4,-2);lamps.push([p[0],y+1.8,p[1],1])}b(0x6a4a2e,3.8,.4,-3,2.6,.6,1.5);b(0x7a2b26,3.8,1,-3,2.5,.2,1.4,3);b(0xe9e2d0,4.7,1.15,-3,.7,.2,1.1,3);b(0x6a4a2e,-.4,1.1,.4,2.4,.14,1.3);for(const s of[-1,1])b(0x4a3422,-.4+s*.9,.4,.4,.2,.75,1);soft(()=>{for(const s of[-1,1]){const p=q(-.4+s*.6,.4);cyl(0xc9a24a,p[0],y+1.24,p[1],.17,.17,.4,8,3);cyl(0xf4efe2,p[0],y+1.62,p[1],.18,.14,.12,8,3)}});
- for(const s of[-1,1]){const p=q(1.4+s*.9,-3.5);cyl(0x8a8175,p[0],y+.4,p[1],.4,.32,1.2,8);soft(()=>{cyl(s<0?0x46a6c8:0xd2583a,p[0],y+1.6,p[1],.24,.24,.06,8,6);const e=q(1.4+s*.9,-3.84);blob(s<0?0x1c1a1a:0xf0ede6,e[0],y+2.9,e[1],.36,1.35,s+4,3,.12)})}
+ for(const s of[-1,1]){const p=q(1.4+s*.9,-3.5);cyl(0x8a8175,p[0],y+.4,p[1],.4,.32,1.2,8);soft(()=>{cyl(s<0?0x46a6c8:0xd2583a,p[0],y+1.6,p[1],.24,.24,.06,8,6);b(0x7a5636,1.4+s*.9,2.1,-3.86,1.05,1.35,.08);b(0x5a3e24,1.4+s*.9,2.16,-3.82,.93,1.23,.06);const h=s<0?0x26221f:0xe8e4da;for(let i=0;i<4;i++)b(h,1.4+s*.9,3.08-i*.22,-3.74+(i%2)*.02,[.56,.6,.46,.24][i],.24,.12,3)})}
  // outside: his tools, a helmet on a marker, woodpile
  for(let i=0;i<12;i++)b(i%2?0x7a5636:0x6a4a2e,-6.4,.1+(i/4|0)*.42,-2+i%4*.95-(i/4|0)*.1,1.6,.4,.44);b(0x5a4a34,6.6,-.3,3.4,.24,3.2,.24);b(0x7a5c38,6.6,1.9,3.4,2.4,1,.16);{const p=q(8.6,-1.6),Y2=hy(...p);blob(0x8a8175,p[0],Y2+.3,p[1],1,.8,3);cyl(0xc9792e,p[0],Y2+1,p[1],.42,.3,.3,10,3);soft(()=>blob(0xffe9a0,p[0]+.36,Y2+1.2,p[1],.12,1,2,5))}{const p=q(7.4,1);tube(0x6a4a2e,[[p[0],y-.1,p[1]],[p[0]+.5,y+1.9,p[1]]],.07,.07,4,2);tube(0x9aa0a4,[[p[0]-.1,y+1.6,p[1]-.5],[p[0]+.5,y+1.95,p[1]],[p[0]-.1,y+1.6,p[1]+.5]],.09,.03,4,3)}const d=q(0,6);lampPost(d[0]+2.6,d[1])}
 export function castles(){koko();nige();juli();jesh();sieg();sann();alex();karl()}

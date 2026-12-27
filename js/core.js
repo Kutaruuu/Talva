@@ -37,8 +37,16 @@ export function push(p,R,y,H=1.75){let hit=false;const L=near(p.x,p.z);if(L)for(
   if(o.r!==undefined){const d=Math.hypot(dx,dz),m=o.r+R;if(d<m){const k=d>.001?m/d:1;p.x=o.x+(d>.001?dx*k:m);p.z=o.z+dz*k;hit=true}}
   else{const u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c,a=o.w+R-Math.abs(u),b=o.d+R-Math.abs(v);if(a>0&&b>0){let U=u,W=v;if(a<b)U=(o.w+R)*(u<0?-1:1);else W=(o.d+R)*(v<0?-1:1);p.x=o.x+U*o.c+W*o.s;p.z=o.z-U*o.s+W*o.c;hit=true}}}return hit}
 export const who=(x,z,R,y=hy(x,z))=>{const o=[];for(const q of near(x,z)||[])if(!q.f){const p={x,z};const s=cells.get(0);const d=q.r!==undefined?Math.hypot(x-q.x,z-q.z)-q.r:Math.max(Math.abs((x-q.x)*q.c-(z-q.z)*q.s)-q.w,Math.abs((x-q.x)*q.s+(z-q.z)*q.c)-q.d);if(d<R&&q.y1+q.k>y+.65&&q.y0<y+1.7)o.push([q.r!==undefined?'post r'+q.r.toFixed(1):'box '+(q.w*2).toFixed(1)+'x'+(q.d*2).toFixed(1),+q.x.toFixed(1),+q.z.toFixed(1),+(q.y0-y).toFixed(1),+(q.y1-y).toFixed(1)].join(' '))}return o};
+// 0 to 1: how far the land has gone dead (西域, 虛神之境). Nobody lives there
+let DD=null;export function setDead(w){const b=atob(w.dead),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);DD={a,b:w.deadbox}}
+export const dead=(x,z)=>{const[x0,z0,x1,z1]=DD.b,i=Math.floor((x-x0)/(x1-x0)*256),j=Math.floor((z-z0)/(z1-z0)*256);return i<0||j<0||i>255||j>255?0:DD.a[j*256+i]/255};
+// floors you can stand on indoors: [x,z,half w,half d,cos,sin,floor] or [x,z,r,0,1,0,floor] for round ones
+export const pads=[];const inPad=(p,x,z,m)=>{const X=x-p[0],Z=z-p[1];return p[3]?Math.abs(X*p[4]-Z*p[5])<p[2]+m&&Math.abs(X*p[5]+Z*p[4])<p[3]+m:X*X+Z*Z<(p[2]+m)**2};
+export const indoors=(x,z)=>pads.some(p=>inPad(p,x,z,0));
+// the ground is cut down wherever it would come up through one of them; returns the grid boxes that changed
+export function carve(){const out=[];for(const p of pads){const R=Math.hypot(p[2],p[3])+4,i0=Math.max(0,Math.floor((p[0]-R-O)/C)),i1=Math.min(N-1,Math.ceil((p[0]+R-O)/C)),j0=Math.max(0,Math.floor((p[1]-R-O)/C)),j1=Math.min(N-1,Math.ceil((p[1]+R-O)/C)),t=((p[6]-.16)/V+.2)/1.6*65535;let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(G.H[j*N+i]>t&&inPad(p,O+(i+.5)*C,O+(j+.5)*C,3)){G.H[j*N+i]=t;hit=true}if(hit)out.push([i0,j0,i1,j1])}return out}
 export const zones=[];                                       // [x,z,r] kept clear: markets, stages, fields
-export const blocked=(x,z,R)=>{const y=hy(x,z);for(const q of zones)if((x-q[0])**2+(z-q[1])**2<(q[2]+R)**2)return true;return push({x,z},R,y-.4,3)};
+export const blocked=(x,z,R)=>{const y=hy(x,z);for(const q of zones)if((x-q[0])**2+(z-q[1])**2<(q[2]+R)**2)return true;if(indoors(x,z))return true;return push({x,z},R,y-.4,3)};
 // ---- roads, so nothing gets placed on them
 const RC=new Map(),RK=(i,j)=>i*4096+j;
 export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/3));for(let k=0;k<=n;k++){const x=a+(c-a)*k/n,z=b+(d-b)*k/n,q=RK(Math.floor(x/20),Math.floor(z/20));RC.has(q)?RC.get(q).push([x,z,W/2]):RC.set(q,[[x,z,W/2]])}}}

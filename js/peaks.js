@@ -1,12 +1,16 @@
 // What makes the mountains worth climbing: crags, scrub, falls, goats, and something at each summit.
 import * as T from 'three';
-import {hy,sea,col,rng,G,Buf,into,box,cyl,gable,tube,blob,soft,post,mat,patch,lamps,small,still} from './core.js';
+import {dead,hy,sea,col,rng,G,Buf,into,box,cyl,gable,tube,blob,soft,post,mat,patch,lamps,small,still} from './core.js';
 import {torch} from './rooms.js';
 import {flags,smokes,crates} from './build.js';
 const O=new T.Object3D(),CC=new T.Color(),WD=0x6a4a2e,WDK=0x4a3422,ST=0xb9ab92,DK=0x857a68;
 export function summits(w){const R=rng(808);R();w.peaks.forEach(([x,z],i)=>{const y=hy(x,z),snow=z<-1300,lo=Math.min(hy(x+4,z),hy(x-4,z),hy(x,z+4),hy(x,z-4)),k=i%8;
  // a levelled footing so nothing floats
  cyl(0x7d7264,x,lo-3,z,6.4,5.6,y-lo+3.2,9);const Y=y+.2;
+ if(dead(x,z)>.1){const q=i%4,D1=0x5a5356,D2=0x443f45,D3=0x6b6468;if(q==0){for(let j=0;j<8;j++){const a=j*.785,h=[4.6,1.1,3.2,.6,5.2,2.1,0,3.6][j];if(h)box([D1,D2,D3][j%3],x+Math.cos(a)*4.3,Y-1,z+Math.sin(a)*4.3,1.4,h+1,1,-a+1.571+(j%3-1)*.2,0,.7,.8)}box(D2,x+1,Y-.2,z-.6,3.4,.8,1.2,.6)}
+  else if(q==1){cyl(D1,x,Y-1,z,3,2.7,4.4,9,0,0);for(let j=0;j<7;j++){const a=j*.9,h=[3.4,5,2.6,.5,0,.8,2][j];if(h)box([D1,D3][j%2],x+Math.cos(a)*2.3,Y+3.3,z+Math.sin(a)*2.3,1.9,h,.9,-a+1.571)}for(let j=0;j<6;j++)box(D2,x+4.4+Math.cos(j*2)*1.6,hy(x+4.4,z+1)-.4,z+1+Math.sin(j*2.4)*2,1.5,1.1,1.1,j)}
+  else if(q==2){box(D2,x,Y-.8,z,5,1.3,4);for(const u of[-1.7,1.7])cyl(D3,x+u,Y+.5,z,.42,.36,u>0?4.2:1.5,7);tube(D3,[[x-1.4,Y+.9,z+1],[x-3.6,Y+.5,z+3]],.36,.34,7,0)}
+  else{for(let j=0;j<3;j++)tube(D2,[[x+j*1.3-1.3,Y-1,z+(j%2)*1.4],[x+j*1.3+1,Y+3+j*1.7,z+(j%2)*1.4+1.2]],.42,.05,4,3);box(D1,x-1,Y-.3,z-1.8,2.6,.9,1.6,.4)}return}
  if(k==0||k==5){for(let j=0;j<6;j++){const r=1.9-j*.27;blob([0x9a9184,0x857b6e,0xaaa194][j%3],x,Y+.3+j*.75,z,r,.55,j+i,0,.16)}const c=[0xb8433a,0x3f6fa8,0xe6dfce,0x4f8a4a,0xd09a34];for(let q=0;q<3;q++){const a=q*2.094+i,X=x+Math.cos(a)*13,Z=z+Math.sin(a)*13,e=hy(X,Z);cyl(WDK,X,e-.6,Z,.14,.1,2.8,5,2);soft(()=>{for(let n=1;n<12;n++){const t=n/12,h=(Y+4.6)*(1-t)+(e+2.1)*t-Math.sin(t*3.14)*1.2;box(c[n%5],x+(X-x)*t,h,z+(Z-z)*t,.7,.62,.05,-a,3)}tube(0x3a2c20,[[x,Y+4.8,z],[(x+X)/2,(Y+e)/2+2.2,(z+Z)/2],[X,e+2.1,Z]],.03,.03,3)})}}
  else if(k==1){cyl(ST,x,Y,z,3,2.6,9,10);cyl(DK,x,Y+9,z,3.3,3.3,.8,10);for(let j=0;j<5;j++){const a=j*1.257;box(ST,x+Math.cos(a)*2.9,Y+9.8,z+Math.sin(a)*2.9,1.2,1.2,.6,-a+1.571)}soft(()=>{cyl(0xff8a2a,x,Y+9.8,z,1.1,.05,2.4,6,5);box(0x241a12,x,Y,z+2.95,1.2,2.2,.2,0,3)});lamps.push([x,Y+11.4,z,0]);smokes.push([x,Y+12,z,1.6])}
  else if(k==2){box(DK,x,Y,z,6,.8,5);for(const u of[-1,1])for(const v of[-1,1])cyl(0x8a3f34,x+u*2,Y+.8,z+v*1.6,.24,.22,3.2,8,3);gable(0x4d5a60,x,Y+4,z,6.4,1.9,5.4,0,ST);box(ST,x,Y+.8,z-1,1.4,1.5,1);soft(()=>box(0xffc870,x,Y+1.2,z-.45,.5,.7,.1,0,4));lamps.push([x,Y+2,z+.4,0]);for(let j=0;j<7;j++){const a=1.571,d=5+j*1.7;box(DK,x,hy(x,z+d)-.5,z+d,2.4,.8,1.2)}}

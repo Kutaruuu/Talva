@@ -1,6 +1,6 @@
 // Terrain chunks, sea, sky, houses, plants and everything that moves.
 import * as T from 'three';
-import {N,C,O,V,SZ,G,hy,sea,col,rng,small,still,mat,patch,Buf,into,box,cyl,gable,hip,dome,blob,tube,solid,post,blocked,push,lamps,onRoad} from './core.js';
+import {N,C,O,V,SZ,G,hy,sea,col,rng,small,still,mat,patch,Buf,into,box,cyl,gable,hip,dome,blob,tube,solid,post,blocked,push,dead,lamps,onRoad} from './core.js';
 import {MINE,over} from './mine.js';
 import {smokes,people,boat} from './build.js';
 const v3=(x,y,z)=>new T.Vector3(x,y,z);
@@ -30,6 +30,7 @@ export function terrain(S,al,nm){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('normal',new T.BufferAttribute(nr,3,true));g.setIndex(ix);g.boundingSphere=new T.Sphere(v3(O+(ci+.5)*K*C,(lo+hi)/2,O+(cj+.5)*K*C),Math.hypot(K*C*.72,(hi-lo)/2+12));return g};
  for(let j=0;j<nC;j++)for(let i=0;i<nC;i++){let on=false;for(let b=0;b<=K&&!on;b+=4)for(let a=0;a<=K;a+=4){const x=Math.min(N-1,i*K+a),y=Math.min(N-1,j*K+b);if(G.SD[y*N+x]>125){on=true;break}}if(!on)continue;
   const m=new T.Mesh(geo(i,j,small?8:4),M);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;root.add(m);ch.push({m,i,j,s:small?8:4,x:O+(i+.5)*K*C,z:O+(j+.5)*K*C})}
+ terrain.redo=B=>{for(const c of ch)if(B.some(b=>b[0]<=(c.i+1)*K+1&&b[2]>=c.i*K-1&&b[1]<=(c.j+1)*K+1&&b[3]>=c.j*K-1)){c.m.geometry.dispose();c.m.geometry=geo(c.i,c.j,c.s)}};
  return(cam,max=2)=>{let k=0;for(const c of ch){const d=Math.hypot(cam.x-c.x,cam.z-c.z,cam.y),s=d<(small?340:560)*VW?1:d<(small?900:1900)*VW?2:d<(small?3000:6500)?4:8;if(s==c.s||(s>c.s&&d<({1:680,2:2200,4:7200}[c.s])*(small?.6:1)))continue;if(k++>=max)return true;const g=geo(c.i,c.j,s);c.m.geometry.dispose();c.m.geometry=g;c.s=s}return k>0}}
 // ---- sea with the Abyss as a hole, and the sky
 const AX=-2400,AZ=-3090,AR=750;
@@ -167,7 +168,7 @@ export function life(S,w,flags){const M=mat(),r=rng(99),up=[],mk=(f,n)=>{const g
  {const L=[];for(let i=0;i<4000&&L.length<16;i++){const x=(r()-.5)*7000,z=(r()-.5)*7000,R=60+r()*200;if(Math.hypot(x+2400,z+3090)<1300)continue;let ok=true;for(let a=0;a<8&&ok;a++)ok=sea(x+Math.cos(a*.785)*R,z+Math.sin(a*.785)*R)<-45;if(ok&&sea(x,z)>-380)L.push([x,z,R,r()*6.28,1+r()*.8])}
   const m=mk(()=>boat(0,0,0,1.35),L.length);m.castShadow=true;up.push(t=>{L.forEach((s,i)=>{const a=s[3]+t*4/s[2];O3.position.set(s[0]+Math.cos(a)*s[2],Math.sin(t+i)*.25,s[1]+Math.sin(a)*s[2]);O3.rotation.set(Math.sin(t*.9+i)*.05,-a-1.571,0);O3.scale.setScalar(s[4]);O3.updateMatrix();m.setMatrixAt(i,O3.matrix)});m.instanceMatrix.needsUpdate=true})}
  // carts on the roads
- {const Rr=w.roads.filter(q=>q[0]>=6).map(q=>{const P=q[1],L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,L,T:L[L.length-1]}}).filter(q=>q.T>160),n=34,A=Array.from({length:n},(_,i)=>({q:Rr[i%Rr.length],o:r()*9999,v:2.2+r()*1.4}));
+ {const Rr=w.roads.filter(q=>q[0]>=6&&!q[1].some(p=>dead(p[0],p[1])>.3)).map(q=>{const P=q[1],L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,L,T:L[L.length-1]}}).filter(q=>q.T>160),n=34,A=Array.from({length:n},(_,i)=>({q:Rr[i%Rr.length],o:r()*9999,v:2.2+r()*1.4}));
   const m=mk(()=>{box(0x7a5836,-1.2,.8,0,3.4,.2,1.9,0,2);for(const z of[-1,1])box(0x6a4a2e,-1.2,1,z*.9,3.4,.7,.12,0,2);blob(0xc9b98f,-1.3,1.7,0,1.2,.7,2);for(const x of[-2.2,-.2])for(const z of[-1.1,1.1])for(let i=0;i<8;i++){const a=i*.785,b=a+.785;tube(0x3c2a1a,[[x+Math.cos(a)*.62,.64+Math.sin(a)*.62,z],[x+Math.cos(b)*.62,.64+Math.sin(b)*.62,z]],.08,.08,4,2)}
    const h=0x6d4a30;box(h,2.9,1,0,1.9,.9,.75,0,3);for(const x of[2.2,3.6])for(const z of[-.25,.25])box(0x54371f,x,0,z,.2,1.1,.2,0,3);tube(h,[[3.7,1.6,0],[4.3,2.4,0],[4.9,2.3,0]],.3,.2,5);box(0x3f6f7a,.6,1.3,0,.5,1,.6,0,3);blob(0xd9ae86,.6,2.55,0,.25,1,1)},n);m.castShadow=true;
   up.push(t=>{A.forEach((c,i)=>{const T2=c.q.T;let u=(c.o+t*c.v)%(2*T2),b=u>T2;if(b)u=2*T2-u;const L=c.q.L,P=c.q.P;let k=1;while(k<L.length-1&&L[k]<u)k++;const f=(u-L[k-1])/(L[k]-L[k-1]||1),dx=P[k][0]-P[k-1][0],dz=P[k][1]-P[k-1][1],l=Math.hypot(dx,dz)||1,s=b?-1:1,x=P[k-1][0]+dx*f-dz/l*1.6*s,z=P[k-1][1]+dz*f+dx/l*1.6*s,X=dx/l*s,Z=dz/l*s;O3.position.set(x,hy(x,z)+.05,z);O3.rotation.set(0,Math.atan2(-Z,X),Math.atan2(hy(x+X*2,z+Z*2)-hy(x-X*2,z-Z*2),4),'YZX');O3.scale.setScalar(1);O3.updateMatrix();m.setMatrixAt(i,O3.matrix)});O3.rotation.order='XYZ';m.instanceMatrix.needsUpdate=true})}

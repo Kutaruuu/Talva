@@ -1,6 +1,6 @@
 // Hollow keeps: shells with real doorways, and interiors that are only built while someone is near them.
 import * as T from 'three';
-import {Buf,intoHard,soft,box,cyl,gable,blob,mat,lamps,onRoad,rng,hy,annu,tube} from './core.js';
+import {Buf,intoHard,soft,box,cyl,gable,blob,mat,lamps,onRoad,rng,hy,annu,tube,pads} from './core.js';
 const DK=0x9a8c72,WD=0x6a4a2e,WDK=0x4a3422,PL=0xc9b48c,FL=0x7d5c3c,IN=0xb9ab8e,RED=0x8e2f2a,GOLD=0xc9a24a;
 export const rooms=[];
 export function torch(x,y,z,inn=0){soft(()=>{box(0x3a2c20,x,y-.9,z,.14,1,.14,0,2);cyl(0x2c241c,x,y-.05,z,.12,.22,.28,6,3);cyl(0xffb04a,x,y+.2,z,.17,.02,.6,5,5)});lamps.push([x,y+.5,z,inn])}
@@ -18,6 +18,7 @@ export function keep(x,z,w,d,r,y,h,c,doors,flat,theme,holes=[]){
   for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i],m=(a+b)/2;let Y=y-2;for(const g of O.filter(g=>Math.abs(m-g.t)<g.w/2).sort((a,b)=>a.b-b.b)){B(a,b,Y,g.b-Y);Y=g.e}B(a,b,Y,y+h-Y)}
   if(doors.includes(k)){const p=at(k,0,o+s*.5);box(DK,p[0],y+DH,p[1],DW+2,1,1.6,R);soft(()=>{for(const e of[-1,1]){const j=at(k,e*(DW/2+.3),o+s*.7);box(DK,j[0],y,j[1],.7,DH,.5,R);const f=at(k,e*(DW/2-.12),o-s*(TH/2+1.15));box(WD,f[0],y+.3,f[1],k<2?.2:2.3,DH-.5,k<2?2.3:.2,r,2)}});for(const e of[-1,1]){const j=at(k,e*(DW/2+2),o+s*1.05);torch(j[0],y+3.6,j[1])}{const o1=at(k,0,o+s*3),df=y+.3-hy(o1[0],o1[1]);for(let i=1;i<Math.min(14,df/.45);i++){const p=at(k,0,o+s*(1.4+i*.8));box(DK,p[0],y+.3-i*.45-3,p[1],k<2?DW+2:.82,3,k<2?.82:DW+2,r)}}}}
  const iw=w-2*TH,id=d-2*TH;box(IN,x,y-1,z,iw,1.3,id,r);
+ pads.push([x,z,w/2,d/2,C,S,y+.3]);
  const[n,H]=storeys(h),ns=Math.ceil((H-.3)/.5),run=ns*.75,len=k=>k<2?iw:id,dep=k=>k<2?id:iw,used=new Set([...doors,...holes.map(g=>g.k)]);
  // the stair goes on a wall nothing opens through; failing that it stands off the wall so you can pass behind it
  let S0=0,sk=[2,3,0,1].filter(k=>!used.has(k)&&len(k)>run+7.5).sort((a,b)=>dep(b)-dep(a))[0];if(sk===undefined){sk=[2,3,0,1].filter(k=>len(k)>run+7.5&&dep(k)>18).sort((a,b)=>doors.includes(a)-doors.includes(b)||dep(b)-dep(a))[0];if(sk===undefined)sk=[0,1,2,3].sort((a,b)=>len(b)-len(a)||used.has(a)-used.has(b))[0];else S0=3.6}
@@ -111,7 +112,7 @@ export function plan(x,z,r,y,top){let da=0,bd=1e9;for(let i=0;i<48;i++){const a=
  const pass=(a,j)=>{const f=(((a-da-st*1.2)/6.28319)%1+1)%1;return y+.3+(f+j)*q*(7*(m-1)-.3)/(m-1)};return{da,n,st,m,pass,q,T}}
 export function round(x,z,r,y,h,c,theme,top=h,holes=[],eye=0){const{da,n,st,m:m0,q:tq}=plan(x,z,r,y,top),shr=theme.startsWith('shrine'),hs=holes.filter(g=>g.Y).map(g=>g.Y),m=shr?hs.length?Math.min(m0,1.3+(Math.max(...hs)-y)/7):1:m0,sd=Math.abs(Math.round(x*3+z*7)),LV=Array.from({length:Math.ceil(m0)+1},(_,k)=>!k?0:shr?1:theme=='throne'?(k<4?1:[0,1,2,0][k%4]):theme=='market'?(k<3?1:k==3?2:k%2?0:1):[k<3?1:0,2,k%2][sd%3]),ds=r>30?[0,Math.round(n/3),Math.round(2*n/3)]:[0,n>>1],pw=2*(r-.65)*Math.tan(st/2)+.12;
  for(let i=0;i<n;i++){const a=da+i*st,X=x+Math.cos(a)*(r-.65),Z=z+Math.sin(a)*(r-.65),R=-a+1.5708;if(ds.includes(i)){box(c,X,y+5.6,Z,pw,h-5.6,TH,R);box(DK,x+Math.cos(a)*(r+.1),y+5.5,z+Math.sin(a)*(r+.1),pw+1,1,1.2,R);for(const s of[-1,1])torch(x+Math.cos(a+s*st*.75)*(r+.5),y+3.6,z+Math.sin(a+s*st*.75)*(r+.5))}else{let Y=y-2;for(const g of holes.filter(g=>g.i==i).sort((a,b)=>a.Y-b.Y)){box(c,X,Y,Z,pw,g.Y-Y,TH,R);Y=g.Y+4.4}box(c,X,Y,Z,pw,y+h-Y,TH,R)}}
- cyl(IN,x,y-1,z,r-1,r-1,1.3,24,0);eye?annu(DK,x,y+h-.4,z,eye,r-.3,.5,36,0):cyl(DK,x,y+h-.4,z,r-.3,r-.3,.5,24,0);
+ pads.push([x,z,r,0,1,0,y+.3]);cyl(IN,x,y-1,z,r-1,r-1,1.3,24,0);eye?annu(DK,x,y+h-.4,z,eye,r-.3,.5,36,0):cyl(DK,x,y+h-.4,z,r-.3,r-.3,.5,24,0);
  const ri=r-1.4,H=7,rs=ri-1.7,legs=[];{const a0=da+st*1.2,N=Math.ceil(24*(m-1)/tq);let g=[];for(let i=0;i<=N&&m>1;i++){const a=a0+i/N*6.283*(m-1)/tq;g.push([x+Math.cos(a)*rs,z+Math.sin(a)*rs]);if(g.length==4){legs.push(g);g=[]}}if(g.length){while(g.length<4)g.push(g[g.length-1]);legs.push(g)}}
  const nl=shr?1:m;rooms.push({x,z,y,h,r,n:nl,H,LV,legs,top:y+(m-1)*H,build(R,K,part,sp){const lv=k=>k?y+k*H:y+.3,N=28,hv=m>1?ri-3.5:ri,ris=(()=>{let j=K+1;while(j<nl&&LV[j])j++;return j-K})(),gp=(()=>{let j=K+1;while(j<nl&&LV[j]==1)j++;return j-K})();
   const a0=da+st*1.2,M=N*(m-1);
