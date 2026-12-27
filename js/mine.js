@@ -1,6 +1,6 @@
 // DRG礦脈: an open shaft with a spiral stair, and real caverns underneath, shaped by a distance field that you also collide with.
 import * as T from 'three';
-import {Buf,into,intoHard,box,cyl,blob,tube,hy,wx,wz,rng} from './core.js';
+import {lamps,Buf,into,intoHard,box,cyl,blob,tube,hy,wx,wz,rng} from './core.js';
 const X=wx(715),Z=wz(1465),R0=16.5,WD=0x6a4a2e;export const MINE={x:X,z:Z,r:R0,y:0,base:0};
 // rooms: [dx,dz,radius,height] and the tunnels between them
 const RM=[[0,0,34,24],[88,22,27,19],[-78,46,30,22],[-28,-92,29,20],[62,-74,21,15],[130,86,24,20],[-150,-8,21,16],[60,96,20,15]],TU=[[0,1],[0,2],[0,3],[3,4],[4,1],[1,5],[2,6],[6,3],[5,7],[7,2]];
@@ -22,6 +22,7 @@ export function mine(S,crowd){MINE.y=hy(X,Z);MINE.base=MINE.y-54;const R=rng(77)
  for(const[i,j]of TU)for(const t of[.35,.65]){const a=RM[i],b=RM[j];L.push([X+a[0]+(b[0]-a[0])*t,B+3.2,Z+a[1]+(b[1]-a[1])*t,1,.62,.26,11,1])}
  const GC=[[1,.12,.1,0xe04436],[.1,.75,.95,0x35b6cc],[1,.62,.12,0xf0b03c],[.55,.25,1,0x8f5cd8]],cr=[];
  for(let i=0;i<46;i++){const k=RM[i%RM.length],t=R()*6.28,q=k[2]*(.55+.4*R()),x=X+k[0]+Math.cos(t)*q,z=Z+k[1]+Math.sin(t)*q,g=GC[i%4];if(sdf(x,B+2,z)>-1)continue;const y=caveFloor(x,B+4,z);cr.push([x,y,z,g]);if(i%2)L.push([x,y+2.5,z,g[0],g[1],g[2],9,0])}L.push([X-150,B+4.4,Z-12,1,.7,.4,16,0],[X+62,B+3,Z+97,.2,.8,1,14,0])
+ for(const l of L)if(l[7]||l[6]>13)lamps.push([l[0],l[1],l[2],1]);
  const bake=b=>{for(let i=0;i<b.n;i++){const x=b.p[i*3],y=b.p[i*3+1],z=b.p[i*3+2],nx=b.nr[i*4]/127,ny=b.nr[i*4+1]/127,nz=b.nr[i*4+2]/127;let r=.045,g=.042,q=.055;const up=Math.max(0,1-Math.hypot(x-X,z-Z)/30)*Math.pow(Math.max(0,(y-B)/depth*.8+.2),1.6)*.55;r+=up;g+=up;q+=up*1.05;for(const l of L){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d=dx*dx+dy*dy+dz*dz;if(d>1300)continue;const e=Math.sqrt(d)||1,n=Math.abs((dx*nx+dy*ny+dz*nz)/e)*.75+.25,k=n*l[6]/(d+9)*(1-d/1300);r+=l[3]*k;g+=l[4]*k;q+=l[5]*k}
    if(b.m[i]>3){r=g=q=1}const o=i*4;b.c[o]=Math.min(255,b.c[o]*Math.min(3,r));b.c[o+1]=Math.min(255,b.c[o+1]*Math.min(3,g));b.c[o+2]=Math.min(255,b.c[o+2]*Math.min(3,q))}return b};
  const M=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),put=b=>{const g=bake(b).geo();g.deleteAttribute('m');const m=new T.Mesh(g,M);m.matrixAutoUpdate=false;S.add(m);return m};
@@ -44,8 +45,7 @@ export function mine(S,crowd){MINE.y=hy(X,Z);MINE.base=MINE.y-54;const R=rng(77)
   {const x=X-150,z=Z-12,y=caveFloor(x,B+4,z);cyl(0x5c6268,x,y,z,5.4,5.4,.7,8,3);for(let i=0;i<8;i++){if(i==2)continue;const a=i*.785;box(i%2?0xc9792e:0x6d747a,x+Math.cos(a)*5,y+.7,z+Math.sin(a)*5,4.2,4.6,.4,-a+1.571,3)}cyl(0x5c6268,x,y+5.3,z,5.6,2.4,2.2,8,3);cyl(0xc9792e,x,y+7.5,z,.8,.5,2.4,6,3);for(let i=0;i<4;i++){const a=i*1.571+.785;tube(0x3f4448,[[x+Math.cos(a)*5,y+3,z+Math.sin(a)*5],[x+Math.cos(a)*8,y,z+Math.sin(a)*8]],.35,.3,5,3)}box(0x7a2b26,x,y+.7,z-3.2,4.4,.8,1.5,0,3);box(0x7a2b26,x,y+1.5,z-3.8,4.4,1,.4,0,3);for(const s of[-1,1])box(0x7a2b26,x+s*2.1,y+1.4,z-3.2,.4,.6,1.5,0,3);blob(0x1c1a1a,x-1,y+1.7,z-3.1,.32,1.3,2,3,.1);blob(0xf0ede6,x+1,y+1.7,z-3.1,.32,1.3,3,3,.1);box(0xffc870,x,y+5,z,.8,.2,.8,0,4)}
   // 水痕碑石, split down the middle
   {const x=X+62,z=Z+99,y=caveFloor(x,B+4,z);for(const s of[-1,1])box(0x6b7a80,x+s*1.7,y-.4,z,2.8,6.6,1.3,s*.06,0,.75,.8);for(let i=0;i<6;i++)box(0x4fd0e6,x,y+.4+i*.9,z,.16,.7,1.34,0,6);cyl(0x5a5148,x,y-.2,z,4.6,4.2,.5,12)}
-  // miners at work
-  for(let i=0;i<18;i++){const k=RM[i%RM.length],t=R()*6.28,q=k[2]*(.25+.5*R()),x=X+k[0]+Math.cos(t)*q,z=Z+k[1]+Math.sin(t)*q;if(sdf(x,B+2,z)>-1.5||(i%6==0&&q<19))continue;const y=caveFloor(x,B+4,z),r=R()*6.28,c=[0xb5622e,0x3f6673,0x8b7a42][i%3];box(0x4a3a2c,x,y,z,.5,.6,.5,r,3);cyl(c,x,y+.5,z,.38,.3,.7,7,3);blob(0xe0b58c,x,y+1.4,z,.2,1,1,3,.05);blob(0xa8552a,x+Math.cos(r)*.12,y+1.2,z-Math.sin(r)*.12,.2,1.3,3,3,.1);cyl(0xd9a23a,x,y+1.48,z,.26,.12,.2,8,3);tube(WD,[[x+Math.cos(r)*.4,y+.5,z-Math.sin(r)*.4],[x+Math.cos(r)*.9,y+1.7,z-Math.sin(r)*.9]],.05,.05,4,2)}}));
+}));
 }
 
 // ---- the lift: call it or ride it with E. Its state is a direction and a start time, so every visitor sees it in the same place
