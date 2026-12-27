@@ -1,5 +1,6 @@
 // n name, px/py old map pixels, k kind, t note, up label height, r priority, d fly distance, sr spawn radius, zone arrival radius
 export const PLACES=[
+{"n": "觀景台", "px": 664, "py": 1390, "k": "place", "t": "山頂上的大平台。清晨與傍晚，太陽會從兩座拱門中間升起與落下。", "up": 14, "r": 2.2, "zone": 34, "d": 260, "sr": 9},
 {"n": "星月城", "px": 777.8, "py": 1203.4, "k": "place", "t": "領主星月的居城，王都的中心。", "up": 255, "r": 0.5, "zone": 60, "d": 620, "sr": 70},
 {"n": "苦他城", "px": 783.3, "py": 1077.0, "k": "place", "t": "苦他政要的領地，苦他城之亂的舞台。", "up": 100, "r": 2, "zone": 60, "sr": 60},
 {"n": "亨利古堡", "px": 635.1, "py": 1241.0, "k": "place", "t": "2025年8月遭暴民炸毀，同年11月修復完工。", "up": 85, "r": 2, "zone": 60, "sr": 60},
