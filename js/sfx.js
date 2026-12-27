@@ -20,6 +20,8 @@ const L={
  whir(t,k){tone(t,.55,.22*k,'sawtooth',70,250,.3);noise(t,.5,.2*k,'bandpass',500,1600,3,.3)},
  // a hard crack, a chest full of air, and the cave giving it back twice
  war(t,k){noise(t,.018,2.4*k,'highpass',3200,2200);noise(t,.07,2.3*k,'bandpass',1500,500,.6);noise(t,.38,2.6*k,'lowpass',2400,70);tone(t,.34,2.6*k,'sine',118,27);tone(t,.13,1.3*k,'triangle',210,48);noise(t+.13,.42,.55*k,'lowpass',900,110,.7,.02);noise(t+.3,.7,.3*k,'lowpass',520,70,.7,.05)},
+ rev(t,k){noise(t,.016,2.6*k,'highpass',3600,2400);noise(t,.06,2.2*k,'bandpass',1900,700,.6);noise(t,.3,2.3*k,'lowpass',3000,90);tone(t,.26,2.3*k,'sine',150,34);tone(t,.1,1.2*k,'triangle',300,64);noise(t+.12,.6,.42*k,'lowpass',1100,110,.7,.02);noise(t+.24,.03,.5*k,'bandpass',2600,1700,5)},
+ empties(t,k){for(let i=0;i<6;i++){const q=t+.05+i*.035+Math.random()*.03;tone(q,.07,.16*k,'triangle',2600+Math.random()*900,2300);noise(q,.02,.2*k,'bandpass',4200,3300,5)}},
  clack(t,k){noise(t,.03,.8*k,'bandpass',2400,1500,3);noise(t+.07,.04,1*k,'bandpass',1500,800,2.5);tone(t+.07,.06,.35*k,'square',260,120)},
  thud(t,k){noise(t,.09,1.1*k,'lowpass',1100,140,1.2);tone(t,.12,1*k,'sine',150,45);noise(t+.02,.12,.6*k,'bandpass',650,240,3)},
  rif(t,k){noise(t,.025,1*k,'highpass',2800,1700);noise(t,.13,1*k,'lowpass',3800,300);tone(t,.09,.7*k,'triangle',280,70);tone(t,.05,.12*k,'sine',1900,1300)},
@@ -53,8 +55,8 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={rif:.4,gat:.34,war:.62,clack:.6,thud:.6,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.6,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={rif:.4,gat:.34,war:.62,rev:.62,empties:.6,clack:.6,thud:.6,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.6,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'||n=='war'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'||n=='war'||n=='rev'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);
