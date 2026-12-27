@@ -7,6 +7,23 @@ function noise(t,d,p,type,f0,f1,q=.7,a=.002){const s=A.createBufferSource(),f=A.
 function tone(t,d,p,type,f0,f1,a=.002){const s=A.createOscillator(),g=A.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+d);env(g,t,a,p,d);s.connect(g);g.connect(out);s.start(t);s.stop(t+a+d+.05)}
 const L={
  shotgun(t,k){noise(t,.02,2.3*k,'highpass',2800,1700);noise(t,.08,2*k,'bandpass',1300,450,.6);noise(t,.5,2.6*k,'lowpass',2600,80);tone(t,.36,2.4*k,'sine',135,29);tone(t,.12,1.1*k,'triangle',230,50);noise(t+.12,1,.45*k,'lowpass',800,80,.7,.03)},
+ plas(t,k){tone(t,.13,.5*k,'sawtooth',1500,210);tone(t,.09,.5*k,'square',760,120);noise(t,.05,.5*k,'bandpass',3200,900,1.5)},
+ ray(t,k){tone(t,.12,.32*k,'sawtooth',118,112,.02);tone(t,.12,.3*k,'square',236,229,.02);tone(t,.12,.14*k,'sawtooth',1180,1090,.02);noise(t,.12,.4*k,'bandpass',2600,2000,2,.02)},
+ orb(t,k){tone(t,.7,1.4*k,'sine',420,38);tone(t,.4,.5*k,'sawtooth',900,90);noise(t,.5,1.1*k,'lowpass',2400,120)},
+ ...Object.fromEntries([0,1,2,3,4,5].map(i=>['chg'+i,(t,k)=>{const f=110*2**(i*.38);tone(t,.24,.3*k,'sawtooth',f,f*1.12,.05);tone(t,.24,.3*k,'sine',f*3,f*3.3,.05);noise(t,.2,.12*k,'bandpass',f*8,f*9,4,.05)}])),
+ nova(t,k){noise(t,.12,1.6*k,'highpass',2600,700);tone(t,1.6,2*k,'sine',120,20);tone(t,.9,.7*k,'sawtooth',300,30);noise(t,2.4,1.9*k,'lowpass',1700,40);noise(t+.25,2.4,.8*k,'lowpass',420,40,.7,.3)},
+ s1(t,k){tone(t,.12,.6*k,'sawtooth',1150,150);tone(t,.12,.6*k,'square',560,80);noise(t,.07,.6*k,'bandpass',2200,700,1.2)},
+ s2(t,k){tone(t,.8,.5*k,'sine',820,170,.02);noise(t,.12,.6*k,'bandpass',700,300,2)},
+ s3(t,k){for(let i=0;i<4;i++)noise(t+i*.045,.34,.45*k,'bandpass',700+i*150,2600,1.6,.03);tone(t,.3,.4*k,'sawtooth',240,900)},
+ ebolt(t,k){tone(t,.16,.42*k,'square',980,170);tone(t,.12,.3*k,'triangle',1800,400)},
+ zap(t,k){noise(t,.12,.6*k,'bandpass',3600,1500,4);tone(t,.12,.3*k,'square',1400,1900)},
+ metal(t,k){tone(t,.3,.3*k,'triangle',760,640);tone(t,.22,.2*k,'square',331,240);noise(t,.22,.8*k,'bandpass',1500,400,1.4);noise(t+.1,.2,.4*k,'bandpass',2600,900,4)},
+ warp(t,k){tone(t,.6,.5*k,'sawtooth',90,980,.05);tone(t+.1,.6,.4*k,'sine',240,1500,.05);noise(t,.6,.5*k,'bandpass',500,3600,2,.2)},
+ engine(t,k){noise(t,.5,.3*k,'lowpass',420,360,1,.12);tone(t,.5,.16*k,'sawtooth',74,78,.12)},
+ horn(t,k){for(const f of[46,69,92.5,138])tone(t,3.4,.55*k,'sawtooth',f,f*.94,.18);noise(t,3,.4*k,'lowpass',380,120,1,.3)},
+ roarm(t,k){for(const f of[62,93,131])tone(t,2,.5*k,'square',f*1.6,f*.4,.1);noise(t,2,.9*k,'bandpass',900,140,1.4,.1)},
+ pop(t,k){noise(t,.09,1.6*k,'lowpass',2400,300,1.5);tone(t,.2,1.1*k,'sine',260,60);noise(t+.05,.5,.8*k,'bandpass',900,260,3)},
+ laser(t,k){noise(t,.05,2*k,'highpass',3800,1600);tone(t,.5,1*k,'sawtooth',1900,60);tone(t,.8,1.8*k,'sine',170,24);noise(t+.02,1.3,1.7*k,'lowpass',2200,50);noise(t+.3,1.6,.5*k,'lowpass',420,50,.7,.2)},
  pump(t,k){noise(t,.05,.5*k,'bandpass',1500,900,3);noise(t+.03,.09,.3*k,'bandpass',700,400,2);noise(t+.2,.05,.6*k,'bandpass',2200,1200,3);tone(t+.2,.04,.18*k,'square',320,160)},
  pistol(t,k){noise(t,.028,1*k,'highpass',2100,1300);noise(t,.15,.95*k,'lowpass',2900,240);tone(t,.09,.75*k,'triangle',260,70);noise(t+.03,.24,.13*k,'lowpass',900,170)},
  acid(t,k){noise(t,.5,.45*k,'bandpass',1800,500,3,.02);noise(t+.1,.7,.3*k,'highpass',3200,2400,.7,.1)},
@@ -55,8 +72,8 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={rif:.4,gat:.34,war:.62,rev:.62,empties:.6,clack:.6,thud:.6,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.6,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={laser:.75,plas:.3,ray:.34,orb:.7,nova:.8,s1:.3,s2:.5,s3:.45,ebolt:.32,zap:.4,metal:.5,warp:.6,engine:.4,horn:.75,roarm:.6,pop:.8,rif:.4,gat:.34,war:.62,rev:.62,empties:.6,clack:.6,thud:.6,flame:.4,ignite:.6,vent:.45,whir:.6,swing:.7,clang:.5,ore:.7,buzz:.5,ak:.42,pistol:.42,shriek:.6,shotgun:.6,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'||n=='war'||n=='rev'?.01:n=='flame'?.1:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='rif'||n=='gat'||n=='pistol'||n=='shotgun'||n=='war'||n=='rev'?.01:n=='flame'||n=='ray'?.095:n=='plas'||n=='s1'?.03:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

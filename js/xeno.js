@@ -1,0 +1,92 @@
+// The invaders as shapes: the mothership, the machines that march and fly for it, and the ship you can fly yourself. All of it our own design.
+import * as T from 'three';
+import {Buf,into,soft,box,blob,tube,cyl,hy,small,rng} from './core.js';
+const V=T.Vector3,UP=new V(0,1,0),D1=0x30363d,D2=0x434b54,D3=0x5b656f,D4=0x7b8792,RE=0xff1206,VI=0xa060ff;
+export const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=u=>{u=cl(u);return u*u*(3-2*u)};
+// dark metal; anything drawn with surface 6 shines by itself. With plates: seams and small lights over a very large hull
+export function metal(plates){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.25,side:T.DoubleSide}),u={hot:{value:0},pw:{value:1}};m.userData=u;m.customProgramCacheKey=()=>'xeno'+(plates?1:0);m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vG;varying vec3 vL,vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=m;vL=position;vK=normal;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;varying vec3 vL,vK;uniform float hot,pw;float hh(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}').replace('#include <color_fragment>',`#include <color_fragment>
+ ${plates?`if(vG<5.5){vec2 q=abs(vK.y)>.45?vL.xz:vL.xy;float a=0.;for(int i=0;i<3;i++){float k=i==0?46.:i==1?17.:6.;vec2 c=q/k;c.x+=.37*floor(c.y)*float(i+1);vec2 f=fract(c);float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*k;diffuseColor.rgb*=.86+.28*hh(floor(c)+float(i)*7.);a=max(a,1.-smoothstep(.12,.5+.02*k,e));}diffuseColor.rgb*=1.-.45*a;}`:''}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ if(vG>5.5)totalEmissiveRadiance+=diffuseColor.rgb*1.25*pw;else{totalEmissiveRadiance+=diffuseColor.rgb*.16+vec3(1.,.25,.1)*hot+vec3(.2,.26,.34)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6)*.55;}
+ ${plates?`if(vG<5.5){vec2 q=abs(vK.y)>.45?vL.xz:vL.xy;vec2 c=floor(q/3.1);if(hh(c)>.985&&hh(floor(q/29.))>.35)totalEmissiveRadiance+=vec3(1.,.16,.08)*1.2*pw;}`:''}`)};return m}
+const make=(n,f)=>into(new Buf(n),()=>soft(f)).geo();
+// ---- the mothership: a forked spear a good kilometre long. x runs from stern (-600) to bow (600)
+const lerp=(P,u)=>{for(let i=1;i<P.length;i++)if(u<=P[i][0]){const[a,b]=P[i-1],[c,d]=P[i];return b+(d-b)*sm((u-a)/(c-a))}return P.at(-1)[1]},U=x=>cl((x+600)/1200);
+const wide=x=>270*lerp([[0,.7],[.12,1],[.3,.86],[.6,.5],[.8,.36],[1,.24]],U(x)),fork=x=>x<120?0:50*sm((x-120)/420),top=x=>98*lerp([[0,.5],[.15,1],[.4,.8],[.7,.42],[1,.1]],U(x)),low=x=>64*lerp([[0,.55],[.2,1],[.6,.6],[1,.1]],U(x));
+const yT=(x,v)=>top(x)*(1-Math.pow(v,1.3))+6,yB=(x,v)=>-low(x)*(1-v*v)-4;
+export const MSK=1.6;export const inHull=(x,y,z,m=0)=>{if(x<-600-m||x>600+m)return false;const a=Math.abs(z),w=wide(x);if(a>w+m||a<fork(x)-m)return false;const v=Math.min(1,a/w);return y<yT(x,v)+m&&y>yB(x,v)-m};
+const on=(x,z)=>yT(x,Math.abs(z)/wide(x));
+// 0-2 belong to the giants on the ground; 3-8 are the nodes on the hull; 9 is the heart
+export const NODES={3:[-190,on(-190,-140)+13,-140],4:[-190,on(-190,140)+13,140],5:[-618,12,0],6:[420,on(420,-70)+13,-70],7:[420,on(420,70)+13,70],8:[-430,222,0],9:[-60,-low(-60)-30,0]};
+export function mothership(S){const g=new T.Group(),mt=metal(true);g.visible=false;g.scale.setScalar(MSK);S.add(g);
+ const hull=make(60000,()=>{const N=small?20:34,VS=[0,.16,.34,.54,.76,1],b=(x,s,v,t)=>{const w=wide(x),f=fork(x),z=f+(w-f)*v;return[x,t?yT(x,z/w):yB(x,z/w),s*z]},q=(a,b1,c,d,h,m)=>{QB.quad(a,b1,c,d,h,m)};const QB={quad:(a,b,c,d,h,m)=>FACE(a,b,c,d,h,m)};
+  for(let i=0;i<N;i++){const x0=-600+1200*i/N,x1=-600+1200*(i+1)/N;for(const s of[-1,1]){for(let k=0;k<5;k++){const h=[D3,D2,D3,D2,D1][k];q(b(x0,s,VS[k],1),b(x1,s,VS[k],1),b(x1,s,VS[k+1],1),b(x0,s,VS[k+1],1),i%5==2&&k<4?D4:h,3);q(b(x0,s,VS[k],0),b(x1,s,VS[k],0),b(x1,s,VS[k+1],0),b(x0,s,VS[k+1],0),k==1?D3:D1,3)}
+    q(b(x0,s,1,1),b(x1,s,1,1),b(x1,s,1,0),b(x0,s,1,0),i%3?0x14171a:RE,i%3?3:6);if(fork(x1)>0)q(b(x0,s,0,1),b(x1,s,0,1),b(x1,s,0,0),b(x0,s,0,0),i%2?0x14171a:0xc01c14,i%2?3:6);if(!i)for(let k=0;k<5;k++)q(b(x0,s,VS[k],1),b(x0,s,VS[k+1],1),b(x0,s,VS[k+1],0),b(x0,s,VS[k],0),D1,3)}}
+  const r=rng(91),n=small?180:620;
+  // towers, trenches, gun decks: what makes it look as big as it is
+  for(let i=0;i<n;i++){const x=-580+r()*1130,w=wide(x),f=fork(x),z=(f+8+(w-f-20)*r())*(r()<.5?-1:1),up=r()<.68,h=(3+r()*r()*22)*(1-U(x)*.5),a=8+r()*34,b0=5+r()*16,y=up?on(x,z):-low(x)*(1-(z/w)**2)-4;box([D1,D2,D3,D4][r()*4|0],x,up?y-6:y-h,z,a,h+6,b0,0,3,.8,.8);if(r()<.3)box(RE,x,up?y+h*.55:y-h*.6,z,a*.92,1.1,b0*.96,0,6)}
+  for(let i=0;i<16;i++){const x=-560+i*42,h=22+26*Math.sin(i*.2);box(D4,x,on(x,0)-4,0,30,h,9,0,3,.35,.5);box(RE,x,on(x,0)+h-5,0,12,2,6,0,6)}
+  // the red canyon along the belly, and the hangars
+  for(let i=0;i<13;i++){const x=-420+i*44;box(RE,x,-low(x)-7,0,30,3,15,0,6);for(const s of[-1,1])box(D3,x,-low(x)-13,s*17,38,14,9,0,3,.8,.6)}
+  for(const s of[-1,1])for(const x of[-300,-120,60]){box(0x0c0e10,x,-low(x)*.75-14,s*92,70,12,34,0,3,.9,.8);box(0xff2410,x,-low(x)*.75-15,s*92,56,2,24,0,6)}
+  // the halo over the stern
+  const H=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI;H.push([-430,on(-430,0)-10+Math.sin(a)*150,Math.cos(a)*96])}tube(D3,H,11,11,8);tube(RE,H.map(p=>[p[0]+9,p[1],p[2]*.96]),2.4,2.4,5,6);for(const s of[-1,1])tube(D2,[[-430,60,s*96],[-500,60,s*120],[-590,20,s*140]],13,8,7);tube(D2,[[-430,206,0],[-520,120,0],[-595,40,0]],8,11,7);
+  // engines
+  for(const[y,z,q0]of[[10,0,34],[2,-84,26],[2,84,26],[-4,-150,19],[-4,150,19]]){tube(D2,[[-560,y,z],[-612,y,z]],q0*.86,q0,14);tube(0x6a20ff,[[-606,y,z],[-609,y,z]],q0*.8,.1,14,6);tube(0xd8b8ff,[[-609.5,y,z],[-612,y,z]],q0*.45,.1,12,6)}
+  for(const s of[-1,1])for(let i=0;i<4;i++)tube(D4,[[560+i*3,2,s*(56+i*7)],[640+i*22,-2,s*(54+i*7)]],2.4,.3,5)});
+ const mesh=new T.Mesh(hull,mt);mesh.frustumCulled=false;g.add(mesh);
+ const ball=new T.IcosahedronGeometry(1,2),cage=make(900,()=>{for(let i=0;i<6;i++){const a=i*1.047;tube(D4,[[Math.cos(a)*1.25,-1.1,Math.sin(a)*1.25],[Math.cos(a)*1.42,0,Math.sin(a)*1.42],[Math.cos(a)*.75,1.15,Math.sin(a)*.75]],.13,.07,5)}cyl(D3,0,-1.3,0,1.5,1.3,.35,12,3)}),nodes={};
+ for(const k in NODES){const n=new T.Group(),r=k==9?34:15;n.position.set(...NODES[k]);n.scale.setScalar(r);if(k==9)n.rotation.x=Math.PI;if(k==5)n.rotation.z=Math.PI/2;const b=new T.Mesh(ball,new T.MeshBasicMaterial({color:RE,fog:false})),c=new T.Mesh(cage,mt),h=new T.Mesh(ball,new T.MeshBasicMaterial({color:0x6ad8ff,transparent:true,opacity:.28,depthWrite:false,blending:T.AdditiveBlending,fog:false,side:2}));b.scale.setScalar(.92);h.scale.setScalar(1.75);n.add(b,c,h);n.traverse(o=>o.frustumCulled=false);g.add(n);nodes[k]={g:n,b,h,r:r*MSK,w:new V()}}
+ const inv=new T.Matrix4(),q=new V();return{g,mt,nodes,mesh,place(x,y,z,a,p=0,r=0){g.position.set(x,y,z);g.rotation.set(r,-a,p,'YZX');g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();for(const k in nodes)nodes[k].w.setFromMatrixPosition(nodes[k].g.matrixWorld)},
+  hit(x,y,z,m=0){if(!g.visible)return false;q.set(x,y,z).applyMatrix4(inv);return inHull(q.x,q.y,q.z,m)},at:(x,y,z,o=new V())=>o.set(x,y,z).applyMatrix4(g.matrixWorld),
+  // how far a line gets before it meets the hull
+  ray(o,u,max){if(!g.visible)return max;const c=g.position,b=(c.x-o[0])*u[0]+(c.y-o[1])*u[1]+(c.z-o[2])*u[2],d2=(o[0]+u[0]*b-c.x)**2+(o[1]+u[1]*b-c.y)**2+(o[2]+u[2]*b-c.z)**2;if(d2>1160*1160)return max;const e=Math.sqrt(1160*1160-d2);for(let t=Math.max(0,b-e);t<Math.min(max,b+e);t+=6)if(this.hit(o[0]+u[0]*t,o[1]+u[1]*t,o[2]+u[2]*t))return t;return max}}}
+const FACE=(a,b,c,d,h,m)=>FF(a,b,c,d,h,m);import {face as FF} from './core.js';
+// ---- soldiers: thin black frames with a wedge of a skull. Facing +x, feet at 0
+export const BOT={torso:()=>make(900,()=>{box(D1,0,.92,0,.2,.16,.3,0,3);cyl(D3,0,1.04,0,.05,.06,.22,6,3);for(let i=0;i<3;i++)box(D2,.02,1.18+i*.09,0,.24+i*.03,.055,.34+i*.05,0,3);box(D1,.02,1.42,0,.28,.13,.54,0,3,.8,.86);box(RE,.165,1.33,0,.02,.07,.07,0,6);for(const s of[-1,1]){blob(D3,0,1.47,s*.31,.115,1,3,3,.1);box(D2,-.17,1.12,s*.09,.1,.36,.09,0,3)}cyl(D3,.01,1.54,0,.045,.04,.1,6,3)}),
+ head:()=>make(500,()=>{box(D2,.0,.05,0,.24,.2,.19,0,3,.72,.8);box(D1,.05,.0,0,.2,.08,.15,0,3,1,1);box(D3,-.05,.17,0,.17,.07,.07,0,3,.6,.5);for(const s of[-1,1]){box(RE,.108,.125,s*.05,.03,.036,.05,0,6);box(D3,-.02,.08,s*.105,.1,.12,.03,0,3)}}),
+ thigh:()=>make(300,()=>{tube(D2,[[0,0,0],[.02,-.42,0]],.065,.05,6);tube(D4,[[-.05,-.04,0],[-.04,-.4,0]],.018,.018,4);blob(D3,.02,-.43,0,.068,1,2,3,.05)}),
+ shin:()=>make(300,()=>{tube(D2,[[0,0,0],[0,-.42,0]],.05,.034,6);tube(D4,[[.05,-.05,0],[.02,-.38,0]],.014,.014,4);box(D1,.06,-.5,0,.26,.07,.11,0,3,.7,.9)}),
+ arms:()=>make(700,()=>{for(const s of[-1,1])tube(D2,[[0,0,s*.31],[.06,-.26,s*.3],[s<0?.24:.42,-.17,s*.1]],.045,.035,6);box(D1,.34,-.2,.03,.62,.09,.075,0,3);box(D3,.1,-.24,.03,.2,.14,.06,0,3);tube(D4,[[.62,-.155,.03],[.86,-.155,.03]],.025,.02,6);box(RE,.4,-.115,.03,.28,.02,.03,0,6);box(RE,.86,-.17,.03,.02,.03,.03,0,6)})};
+// ---- fighters: a crescent with one eye. Nose at +x
+export const fighter=()=>make(1600,()=>{tube(D2,[[4.4,0,0],[1.6,.3,0],[-2.6,.2,0]],.35,1.15,8);for(const s of[-1,1]){const w=[[1.6,.15,s*.8],[.2,.5,s*3.4],[2.6,.1,s*6.4],[5.2,-.2,s*7.4]];tube(D1,w,.62,.1,5);tube(D3,w.map(p=>[p[0]-.7,p[1]+.1,p[2]]),.3,.07,4);tube(RE,w.map(p=>[p[0]+.42,p[1]+.02,p[2]]),.09,.04,4,6);box(D4,-1.6,.4,s*1.5,2.6,.5,.9,s*.2,3,.7,.6);tube(0xff2c12,[[-2.7,.35,s*1.5],[-3,.35,s*1.5]],.36,.1,8,6);tube(D3,[[2,-.35,s*2.2],[5.4,-.35,s*2.2]],.16,.1,5)}blob(RE,3.3,.35,0,.52,.8,2,6,.05);box(D3,-1.4,.9,0,3.4,1.1,.24,0,3,.4,.4)});
+// ---- walkers: a low turret on six legs
+export const walker={hull:()=>make(1800,()=>{cyl(D1,0,-1.4,0,3,4,1.5,10,3);cyl(D2,0,.1,0,4,2.5,1.7,10,3);cyl(D3,0,1.8,0,1.9,1.3,1,8,3);for(let i=0;i<10;i++){const a=i*.628;box(RE,Math.cos(a)*3.95,-.1,Math.sin(a)*3.95,.5,.24,1.3,-a,6)}for(const s of[-1,1]){tube(D4,[[1.4,1.6,s*1.5],[7.4,1.3,s*1.5]],.42,.3,8);tube(RE,[[7.4,1.3,s*1.5],[7.7,1.3,s*1.5]],.24,.1,8,6)}blob(RE,2.6,2.3,0,.55,.8,2,6,.05)}),
+ leg:()=>make(300,()=>{tube(D2,[[0,0,0],[.12,.5,0],[0,1,0]],.09,.055,6);tube(D4,[[.1,.08,0],[.17,.5,0]],.026,.026,4)})};
+export const pod=()=>make(900,()=>{tube(D2,[[0,0,0],[0,2.4,0],[0,6.2,0],[0,8.4,0]],2.1,.5,8);cyl(D1,0,-1,0,.9,2.1,1.2,8,3);for(let i=0;i<4;i++){const a=i*1.571+.4;box(D3,Math.cos(a)*2,.4,Math.sin(a)*2,1.6,4.6,.3,-a,3,.4,1);box(RE,Math.cos(a+.78)*1.9,1.6,Math.sin(a+.78)*1.9,.24,2.2,.6,-a-.78,6)}});
+// ---- the one you fly: a slim dart with swept-forward wings. Nose at -z, like everything held or worn
+export const craft=()=>make(5200,()=>{const W=0xe6ecf2,W2=0x9aa8b6,K=0x1b2027,CY=0x2ad0ff,ring=(x,y,z,r,w,c,m,n=18)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*6.28319;P.push([x+Math.cos(a)*r,y+Math.sin(a)*r,z])}tube(c,P,w,w,5,m)};
+ // a split needle of a hull with the light showing through the gap
+ for(const s of[-1,1]){tube(W,[[s*.16,.1,-9],[s*.42,.22,-5.4],[s*.72,.3,-1.4],[s*.62,.22,2.6],[s*.3,.16,4.4]],.1,.5,7);tube(K,[[s*.3,-.28,-6.6],[s*.62,-.36,-2],[s*.5,-.3,3.4]],.14,.42,6)}tube(CY,[[0,.12,-8.4],[0,.2,-3.6],[0,.2,3.8]],.05,.2,6,6);
+ tube(0x0e1420,[[0,.44,-4.4],[0,.86,-2.6],[0,.92,-.8],[0,.6,1.4]],.16,.42,9);tube(CY,[[0,.62,-4.3],[0,1.06,-2.6],[0,1.13,-1]],.03,.05,4,6);
+ // blades that hang beside it, held by nothing but light
+ for(const s of[-1,1]){const b=[[s*1.7,.05,3.4],[s*3.4,-.05,1.4],[s*5.6,-.35,-2.2],[s*6.5,-.6,-6.4]];tube(W,b,.6,.05,4);tube(K,b.map(p=>[p[0]-s*.1,p[1]+.16,p[2]+.7]),.36,.04,4);tube(CY,b.map(p=>[p[0]+s*.2,p[1]+.02,p[2]-.42]),.075,.03,5,6);
+  const u=[[s*1.5,.9,3.8],[s*2.5,2,3.2],[s*3.3,3.3,4.6]];tube(W2,u,.36,.04,4);tube(CY,u.map(p=>[p[0]+s*.06,p[1]+.1,p[2]-.3]),.05,.02,4,6);tube(CY,[[s*.9,.1,1.2],[s*1.7,.05,1.8]],.05,.05,4,6);tube(CY,[[s*.9,.1,2.4],[s*1.75,.05,2.9]],.05,.05,4,6);
+  tube(K,[[s*2.5,-.5,1.8],[s*2.5,-.45,-4.4]],.2,.1,6);for(let i=0;i<4;i++)ring(s*2.5,-.46,-1.4-i*.8,.26-i*.03,.035,CY,6,8);
+  ring(s*1.35,.1,4.7,.86,.13,W2,3);ring(s*1.35,.1,4.86,.68,.07,CY,6);ring(s*1.35,.1,4.2,.98,.06,CY,6);blob(0xe8fbff,s*1.35,.1,4.5,.36,1,2,6,.05)}
+ ring(0,.16,3.1,1.3,.09,K,3);ring(0,.16,3.25,1.3,.045,CY,6)});
+// ---- the three giants. Drawn 62 m tall, facing +x
+const limb=(L,a,b,x)=>make(1100,()=>{tube(D2,[[0,0,0],[0,L*.5,0],[0,L,0]],a,b,8);for(let i=0;i<4;i++){const y=L*(.1+i*.22);box([D1,D3,D4][i%3],a*.5,y,0,a*1.5,L*.17,a*1.7,0,3,.8,.86)}for(const s of[-1,1])tube(D4,[[-a*.7,L*.08,s*a*.6],[-a*.6,L*.9,s*b*.6]],a*.17,a*.14,5);tube(RE,[[a*1.27,L*.2,0],[b*1.2,L*.78,0]],a*.09,a*.06,4,6);blob(D3,0,0,0,a*1.12,1,3,3,.08);x?.()});
+export function giant(S,seed){const g=new T.Group(),mt=metal();g.visible=false;S.add(g);const add=(q,p=g)=>{const m=new T.Mesh(q,mt);m.castShadow=true;m.frustumCulled=false;p.add(m);return m},body=new T.Group(),head=new T.Group();g.add(body);body.add(head);head.position.set(1.5,23.5,0);
+ add(make(5000,()=>{box(D1,0,-3,0,7,5,11,0,3,.9,1.1);cyl(D3,0,1.6,0,2.6,3,5,9,3);for(const s of[-1,1])tube(D4,[[-1,1,s*2.6],[-1.6,6,s*4],[-1,10,s*5]],.5,.5,5);box(D2,0,5.5,0,9.5,7,16,0,3,1.12,1.22);box(D3,.4,12.3,0,11,7,20,0,3,.8,.92);box(D1,-5.6,7,0,4,13,11,0,3,.7,.7);
+  for(let i=0;i<4;i++)for(const s of[-1,1])box(D4,5.1,6.4+i*2.6,s*5.4,1.4,1.7,5.4,0,3,.8,.9);tube(D4,[[4.6,11,0],[6.4,11,0]],3.3,3,12);tube(0xff2410,[[6.3,11,0],[6.9,11,0]],2.5,1.2,12,6);
+  for(const s of[-1,1]){blob(D3,0,16.4,s*11.6,4.3,.9,s+3,3,.1);box(D2,0,17.4,s*11.8,8.4,3.6,6.4,0,3,.7,.7);box(RE,4.1,18.4,s*11.8,.4,.7,4,0,6);box(D1,-3,20,s*8.6,6,5.4,4.6,0,3);for(let i=0;i<6;i++)box(0xff2410,.1,20.7+(i/3|0)*2,s*(7.4+(i%3)*1.2),.3,1,.8,0,6)}
+  for(let i=0;i<3;i++)tube(D3,[[-6,18-i*2,(i-1)*4],[-10,26+i*3,(i-1)*5]],.6,.12,5);tube(0x6ad8ff,[[-7,17,0],[-9,33,0]],.5,.2,6,6)}),body);
+ add(make(1600,()=>{box(D2,.4,0,0,5,4.6,4.4,0,3,.85,.8);box(D1,1.2,-1.7,0,4,2.4,3.4,0,3,1.1,1.1);box(D3,-.6,4.4,0,4.4,1.3,1.6,0,3,.5,.6);box(0x0c0e10,2.6,2,0,.8,1.5,4,0,3);for(const s of[-1,1]){box(RE,3,2.35,s*1.15,.4,.8,1.25,0,6);box(D3,.2,.4,s*2.4,3,3.4,.6,0,3,.7,1);tube(D4,[[-1,3.6,s*2],[-2.6,8,s*2.8]],.4,.08,5)}}),head);
+ const L1=16,L2=16.5,A1=13,A2=13,sg={};for(const s of[0,1]){sg['t'+s]=add(limb(L1,2.9,2.3));sg['s'+s]=add(limb(L2,2.5,1.7));sg['f'+s]=add(make(500,()=>{box(D2,1.4,-1.6,0,9.5,2.6,5.6,0,3,.7,.8);for(let i=0;i<3;i++)box(D4,6.4,-1.6,-1.9+i*1.9,2.6,1.6,1.3,0,3,.6,.8)}));sg['u'+s]=add(limb(A1,2.2,1.8));sg['l'+s]=add(limb(A2,2,1.5,s?()=>{for(let i=0;i<5;i++)tube(D4,[[Math.cos(i*1.257)*1.3,A2*.9,Math.sin(i*1.257)*1.3],[Math.cos(i*1.257)*1.2,A2+7,Math.sin(i*1.257)*1.2]],.5,.42,6);tube(0xff2410,[[0,A2+1,0],[0,A2+6.4,0]],.6,.5,7,6)}:()=>{blob(D3,0,A2+.6,0,2.2,1,3,3,.12);for(let i=0;i<4;i++)tube(D4,[[(i-1.5)*1,A2+1.6,.8],[(i-1.5)*1.2,A2+4,1.2],[(i-1.5)*1.1,A2+5.4,.1]],.42,.2,5)}))}
+ const d=new V(),k=new V(),put=(m,p,q,L)=>{m.position.copy(p);d.subVectors(q,p);const l=d.length()||1;m.quaternion.setFromUnitVectors(UP,d.divideScalar(l))},
+ ik=(m1,m2,p,q,l1,l2,dir)=>{d.subVectors(q,p);let D=d.length();const M=(l1+l2)*.995;if(D>M){q=q.clone().sub(p).multiplyScalar(M/D).add(p);D=M}const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));d.subVectors(q,p).divideScalar(D);k.copy(dir).addScaledVector(d,-dir.dot(d)).normalize();const j=new V().copy(p).addScaledVector(d,x).addScaledVector(k,h);put(m1,p,j);put(m2,j,q);return[j,q]};
+ const st={g,mt,on:false,x:0,z:0,y:0,a:0,caps:[],chest:new V(),muzzle:new V(),back:new V(),ft:null,mv:null,hot:0,fall:0,aim:0,look:0};
+ st.show=v=>{if(v&&!st.on){st.ft=null;st.mv=null}st.on=v;g.visible=v};
+ // x,z,a: where it is; tg: whom it looks at; gun: 0-1 how far the cannon arm is raised; drop: metres above the ground while it lands
+ st.tick=(t,dt,x,z,a,tg,gun,drop,ev)=>{const c=Math.cos(a),s=Math.sin(a);st.hot=Math.max(0,st.hot-dt*5);mt.userData.hot.value=st.hot*.35;
+  if(st.fall>0){g.rotation.set(0,-st.a,-sm(st.fall)*1.45,'YZX');g.position.y=st.y-sm(st.fall)*3-Math.max(0,st.fall-3)*4;return}
+  st.x=x;st.z=z;st.a=a;const rest=q=>{const o=q?5.4:-5.4,l=5;return[x-s*o+c*l,z+c*o+s*l]};st.ft??=[0,1].map(q=>{const r=rest(q);return{x:r[0],z:r[1]}});
+  if(!st.mv&&drop<.1){let b=-1,bd=7.5;for(const q of[0,1]){const r=rest(q),e=Math.hypot(r[0]-st.ft[q].x,r[1]-st.ft[q].z);if(e>bd){bd=e;b=q}}if(b>=0)st.mv={s:b,t:0,x:st.ft[b].x,z:st.ft[b].z}}
+  const F=[];for(const q of[0,1]){const f=st.ft[q];let h=0;if(drop>.1){[f.x,f.z]=rest(q)}else if(st.mv?.s==q){const m=st.mv,r=rest(q);m.t+=dt/1.05;const e=sm(m.t);f.x=m.x+(r[0]-m.x)*e;f.z=m.z+(r[1]-m.z)*e;h=Math.sin(Math.min(1,m.t)*Math.PI)*6;if(m.t>=1){h=0;st.mv=null;ev(f.x,f.z)}}F[q]=[f.x,hy(f.x,f.z)+h+1.6,f.z]}
+  const gy=(hy(st.ft[0].x,st.ft[0].z)+hy(st.ft[1].x,st.ft[1].z))/2;st.y=gy+drop;g.position.set(x,st.y,z);g.rotation.set(0,-a,0,'YZX');const L=(p,o=new V())=>o.set((p[0]-x)*c+(p[2]-z)*s,p[1]+(drop>.1?drop-hy(p[0],p[2])+gy:0)-st.y,-(p[0]-x)*s+(p[2]-z)*c),wk=st.mv?Math.sin(Math.min(1,st.mv.t)*Math.PI)*(st.mv.s?-1:1):0;
+  body.position.set(0,32.5+Math.abs(wk)*.7-(drop>.1?0:0),0);const b=Math.atan2(tg[2]-z,tg[0]-x)-a,e=Math.atan2(Math.sin(b),Math.cos(b)),D0=Math.max(20,Math.hypot(tg[0]-x,tg[2]-z)),ey=Math.atan2(tg[1]-st.y-50,D0);st.look+=(cl(e,-1.2,1.2)-st.look)*Math.min(1,dt*3);body.rotation.set(wk*.03,-st.look*.6,-.06,'YZX');head.rotation.set(0,-st.look*.5,cl(ey,-.8,.8)+Math.sin(t*.8)*.02,'YZX');body.updateMatrix();
+  const B=(p,o=new V())=>o.set(...p).applyMatrix4(body.matrix),W=p=>new V(p.x*c-p.z*s+x,p.y+st.y,p.x*s+p.z*c+z),fw=new V(1,.1,0);st.caps=[];
+  for(const q of[0,1]){const z0=q?1:-1,hip=B([0,-1.5,z0*4.6]),an=L(F[q]);an.y+=1.5;const J=ik(sg['t'+q],sg['s'+q],hip,an,L1,L2,fw);sg['f'+q].position.copy(J[1]);sg['f'+q].rotation.set(0,0,0);st.caps.push([W(hip),W(J[0]),3.1,1],[W(J[0]),W(J[1]),2.8,1]);
+   const sh=B([0,16,z0*12.6]);let hd=B([4+(st.mv?(st.mv.s==q?-1:1)*Math.abs(wk)*5:0),-5,z0*15]);if(q&&gun>0){const dx=tg[0]-x,dz=tg[2]-z,ty=tg[1]-st.y,v=new V(dx*c+dz*s,ty,-dx*s+dz*c).sub(sh).normalize().multiplyScalar(25).add(sh);hd.lerp(v,sm(gun))}const E=ik(sg['u'+q],sg['l'+q],sh,hd,A1,A2,new V(-.4,-1,z0*.5));if(q){d.subVectors(E[1],E[0]).normalize();st.muzzle.copy(W(E[1].clone().addScaledVector(d,7)))}st.caps.push([W(sh),W(E[0]),2.5,1],[W(E[0]),W(E[1]),2.4,1])}
+  st.chest.copy(W(B([7,11,0])));st.back.copy(W(B([-9,33,0])));st.caps.push([W(B([0,-1,0])),W(B([0,17,0])),8.4,1],[st.chest,st.chest,3.8,2.6],[W(B([2,25,0])),W(B([2,27.5,0])),3.6,2])};
+ return st}
