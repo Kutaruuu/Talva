@@ -22,12 +22,15 @@ export function coop(net,P,LISTS,X){const L=LISTS.flat();L.forEach((p,i)=>{p.i=i
  const num=(v,m)=>typeof v=='number'&&isFinite(v)&&Math.abs(v)<m,arr=(a,n,k,m)=>Array.isArray(a)&&a.length<=n&&a.every(q=>Array.isArray(q)&&q.length==k&&q.every(v=>num(v,m)));
  net.me.hear=(q,o)=>{if(arr(o.m||[],16,8,1e5)&&arr(o.i||[],14,3,1e7)&&num(o.v,1e4))hear(q,o);if(Array.isArray(o.o)&&o.o.length==2&&num(o.o[0],1e4)&&num(o.o[1],2)){q.o=o.o}
   if(Array.isArray(o.e)&&o.e.length<=6)for(const h of o.e){if(!Array.isArray(h)||h.length!=5||!num(h[1],1e9)||!num(h[2],1e3)||!num(h[3],2)||!num(h[4],2))continue;const old=q.hs??h[1]-1;if(h[1]<=old)continue;q.hs=h[1];if(h[0]===net.me.id&&net.world.f[0]>0)X.hit(Math.max(0,Math.min(120,h[2])),h[3],h[4],q)}
+  // words: repeated for a moment so that none gets lost, shown once, and never more than a handful at a time from one person
+  if(Array.isArray(o.t)&&o.t.length==2&&num(o.t[0],1e14)&&typeof o.t[1]=='string'&&o.t[0]>(q.ts||0)){q.ts=o.t[0];const s=net.clean(o.t[1],100),t=now();q.tw=(q.tw||[]).filter(a=>t-a<8000);if(s&&q.tw.length<6){q.tw.push(t);X.chat(q,s)}}
   if(Array.isArray(o.u)&&o.u.length==3&&num(o.u[0],1e4)&&num(o.u[1],4)){if(q.ko===undefined)q.ko=o.u[0]<2?0:o.u[0];if(o.u[0]!=q.ko){q.ko=o.u[0];X.down(q,o.u[1],o.u[2]===net.me.id?net.me.name:net.peers.get(o.u[2])?.name||'')}}};
- net.me.ex=()=>{const o={},t=now();if(c.shots)o.o=[c.shots%1000,+P.pitch.toFixed(2)];if(c.ko[0])o.u=c.ko;out=out.filter(h=>t-h[5]<1600);if(out.length)o.e=out.slice(-5).map(h=>h.slice(0,5));
+ net.me.ex=()=>{const o={},t=now();if(c.word&&t<c.word[2])o.t=c.word.slice(0,2);if(c.shots)o.o=[c.shots%1000,+P.pitch.toFixed(2)];if(c.ko[0])o.u=c.ko;out=out.filter(h=>t-h[5]<1600);if(out.length)o.e=out.slice(-5).map(h=>h.slice(0,5));
   if(P.cave&&mates.length){o.v=epoch();const C=L.filter(p=>!(p.dead>0)&&!p.rem&&dist(p,P)<62&&c.mine(p)).sort((a,b)=>(b.hunt||0)-(a.hunt||0)||a.i-b.i),N=11,S0=C.length>N?rot%C.length:0,M=[];for(let k=0;k<Math.min(N,C.length);k++){const p=k<5?C[k]:C[(S0+k)%C.length];if(!M.includes(p))M.push(p)}rot+=6;if(M.length)o.m=M.map(p=>[p.i,Math.round((p.x-MINE.x)*10),Math.round((p.y-MINE.y)*2),Math.round((p.z-MINE.z)*10),Math.round(Math.atan2(Math.sin(p.a),Math.cos(p.a))*10),Math.round((p.lift||0)*10),p.mask||0,(p.hunt?100:0)+(p.ev||0)*10+(p.ek||0)]);
    // wounds and deaths: the fresh ones first, then everything that is not as it was, in turns
    const F=[...dirty].filter(([,a])=>t-a<2500).map(q=>q[0]),old=[...dirty.keys()].filter(i=>!F.includes(i)),I=F.slice(-7);for(let k=0;k<Math.min(3,old.length);k++)I.push(old[(rot/6*3+k)%old.length|0]);if(I.length)o.i=[...new Set(I)].map(i=>{const p=L[i];return[i,p.life,p.dead>0?-1:Math.ceil(p.dm||0)]})}
   return o};
+ c.talk=s=>{c.word=[Date.now(),s,now()+2200];c.busy=now()+2200};
  c.revived=p=>{p.life++;p.dm=0;p.pd=null;p.net=null;dirty.delete(p.i)};
  c.reset=()=>{for(const p of L){p.life=0;p.dm=0;p.pd=p.net=null;p.rem=0}dirty.clear()};
  c.tick=()=>{if(now()-mt<250)return;mt=now();mates=here()};
