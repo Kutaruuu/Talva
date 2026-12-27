@@ -66,13 +66,13 @@ export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++)
 export function onRoad(x,z,m=0){const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=RC.get(RK(a,b));if(L)for(const[X,Z,r]of L)if(Math.hypot(X-x,Z-z)<r+m)return true}return false}
 export const lamps=[];                                     // [x,y,z,indoors] every torch, lamp and hearth
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
-export function patch(m,whole){m.userData.dm=!whole;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
+export function patch(m,whole){m.customProgramCacheKey=()=>'p'+(+whole||0);m.userData.dm=!whole;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=m;vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
  q_=instanceMatrix*q_;n_=mat3(instanceMatrix)*n_;
  #endif
- vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);`);
+ ${whole==2?'vP=q_.xyz;vN=normalize(n_);':'vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);'}`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
  ${whole?'':glsl}

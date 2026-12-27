@@ -8,6 +8,10 @@ function tone(t,d,p,type,f0,f1,a=.002){const s=A.createOscillator(),g=A.createGa
 const L={
  shotgun(t,k){noise(t,.05,1.5*k,'highpass',1800,900);noise(t,.42,1.6*k,'lowpass',2600,120);tone(t,.24,1.5*k,'sine',150,36);noise(t+.05,.9,.32*k,'lowpass',900,90)},
  pump(t,k){noise(t,.05,.5*k,'bandpass',1500,900,3);noise(t+.03,.09,.3*k,'bandpass',700,400,2);noise(t+.2,.05,.6*k,'bandpass',2200,1200,3);tone(t+.2,.04,.18*k,'square',320,160)},
+ pistol(t,k){noise(t,.028,1*k,'highpass',2100,1300);noise(t,.15,.95*k,'lowpass',2900,240);tone(t,.09,.75*k,'triangle',260,70);noise(t+.03,.24,.13*k,'lowpass',900,170)},
+ acid(t,k){noise(t,.5,.45*k,'bandpass',1800,500,3,.02);noise(t+.1,.7,.3*k,'highpass',3200,2400,.7,.1)},
+ swell(t,k){tone(t,.55,.5*k,'sawtooth',120,520,.1);noise(t,.5,.35*k,'bandpass',500,1900,3,.2)},
+ shriek(t,k){for(const f of[640,910,1270])tone(t,1.3,.2*k,'sawtooth',f,f*1.5,.12);noise(t,1.3,.35*k,'bandpass',1500,3200,2,.15)},
  ak(t,k){noise(t,.03,1*k,'highpass',2400,1400);noise(t,.16,1.05*k,'lowpass',3400,260);tone(t,.1,.8*k,'triangle',210,55);noise(t+.03,.34,.16*k,'lowpass',1000,160)},
  gl(t,k){tone(t,.18,1.2*k,'sine',240,60);noise(t,.14,.7*k,'lowpass',900,200)},
  empty(t,k){noise(t,.03,.35*k,'bandpass',2600,2000,5)},
@@ -34,8 +38,8 @@ const L={
  fall(t,k){tone(t,3.2,.3*k,'sine',1900,260,.4)},
  nuke(t,k){noise(t,.2,2*k,'highpass',900,300);noise(t,7,2*k,'lowpass',900,26);tone(t,5,2*k,'sine',58,17);noise(t+1.4,6,.9*k,'lowpass',240,40,.7,.6)},
  unlock(t,k){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,.26,.2*k,'triangle',f,f))},ping(t,k){tone(t,.12,.2*k,'triangle',880,880)},down(t,k){[392,330,262,196].forEach((f,i)=>tone(t+i*.16,.4,.22*k,'triangle',f,f*.98))}};
-const SOFT={ak:.42,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
+const SOFT={ak:.42,pistol:.42,shriek:.6,shotgun:.45,pump:.6,gl:.7,mag:.6,slap:.6,shell:.6,spin:.5,rack:.6,empty:.7,scream:.7,hit:.7,head:.7};
 const last={};
 // k: loudness, 0 to 1. The same sound never piles up on itself within a few hundredths of a second
-export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
+export function play(n,k=1){if(!A||!vol||k<.02||document.hidden)return;const t=A.currentTime;if(last[n]&&t-last[n]<(n=='ak'||n=='pistol'||n=='shotgun'?.01:.05))return;last[n]=t;try{L[n]?.(t+.001,Math.min(1,k)*(SOFT[n]||1))}catch{}}
 export const at=(n,d,r=60,k=1)=>play(n,k*Math.max(0,1-d/r)**1.4);

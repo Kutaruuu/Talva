@@ -99,6 +99,7 @@ export function answer(p,me,hour,peers=[]){who(p);const isle=p.g=='isle',c0=know
  for(const q of peers){const o=known(q);if(ch&&o&&!p.pp&&Math.random()<.45&&(p.pp=1)){const P=PAIRS.find(P=>P[0]==ch.id&&P[1]==o.id||P[1]==ch.id&&P[0]==o.id);if(P)return fresh(P[2],p)}if(o&&!ch&&!isle&&!p.pr&&Math.random()<.3&&(p.pr=1))return fresh([`站在你旁邊的，是${o.c}吧？！`,`你認識${o.c}？可以幫我介紹一下嗎？`,`跟你一起來的那位……是${o.c}？`],p)}
  if(ch){if(p.met!=ch.id){p.met=ch.id;p.kn=0}const k=p.kn||0,w=ch.id=='sweet';if(Math.random()<(k<1?1:k<2?.62:w?.16:.045)){p.kn=k+1;return recog(p,ch)}}
  if(p.role=='sell'){const G=GOODS[p.goods];const L=[...G.say.map(s=>s),...SELL].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,SELLGEN,base(p),G.n)||madeUp(p)}
+ {const s=cov(p);if(s)return s}
  if(n==1&&!p.kid&&Math.random()<.26&&!['guard','watch','faith'].includes(p.role))return tpl(p,INTRO);
  if(n==2&&me&&!ch&&Math.random()<.4){const L=HELLO(me).filter(s=>free(s,p));if(L.length)return take(any(L),p)}
  if(n>7&&Math.random()<.35)return own1(BYE,p);
@@ -107,9 +108,12 @@ export function answer(p,me,hour,peers=[]){who(p);const isle=p.g=='isle',c0=know
 const SELL=['謝謝光臨，慢走！','今天第一個客人就是你，好兆頭。','這是最後一份了……其實後面還有一箱。','不甜不用錢！啊，這個本來就不是甜的。','拿好，別急著走，再看看嘛。','我從天沒亮就開始準備了。','老客人都說，吃一次會想念一個月。','找你錢。啊，你沒付錢？算了，送你。','隔壁攤的比較貴，還比較小。','你眼光真好，我也最喜歡這個。'],
  CRY=['來喔來喔，走過路過不要錯過！','今天特價！……昨天也是特價！','看看不用錢！','最後十份！','隔壁沒有的，這裡有！','老闆不在家，便宜賣！','買兩個送一個微笑！','剛到的貨，還沒擺整齊！','客人，這邊這邊！','試吃！試吃！'];
 export const cry=p=>{who(p);const L=[...GOODS[p.goods].cry,...CRY].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,CRYGEN,base(p),GOODS[p.goods].n)||madeUp(p)};
-export const mutter=(p,hour)=>{who(p);return own(p,hour)};
+export const mutter=(p,hour)=>{who(p);return cov(p)||own(p,hour)};
 // a talk between two people standing together, or null
-export function duo(p){who(p);const g=[p.g,p.shop?'market':0,p.inn?'court':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(!L.length||Math.random()<.45){const s=make(p,DUOGEN,base(p));if(s)return s}const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
+const COVEN=['契約要念出聲才算數，念錯一個字也算，算對方的。','今天月光草漲了兩成，因為昨天是陰天。','三號櫃台收藥水，四號收抱怨，五號兩個都收。','中間那張圓桌有十三個位子，第十三個留給遲到的人。','水晶球只報價，不預測。預測要另外付錢。','掃帚請寄放在門口，上次有人騎進來撞倒了價目板。','金庫的門要三個巫女一起唸咒才會開，其中一個常常請假。','這份合約有三頁，第二頁是隱形的，記得也要看。','議價的時候不要摸帽子，摸帽子代表成交。','貓頭鷹只送信，不送貨，牠們很堅持。','大釜裡那鍋是樣品，不是湯。已經有人喝過了。','拍賣從月亮出來開始，到沒人出價為止。','我們只談生意，恩怨請到外面談。','每一筆交易都會寫在鑰匙型的羊皮紙上，因為裁紙的人手滑。','秤是準的，不準的是你帶來的東西。','龍鱗論片算，龍的心情另外算。','簽名要用自己的羽毛筆，借的筆簽出來會是別人的名字。','圓桌今天在談航線的事，已經談到第三壺茶了。'];
+DUO.push(['coven',['這個價錢，你是認真的？','我連帽子都戴正了。']],['coven',['合約第七條寫什麼？','寫著請看第八條。','第八條呢？','還沒寫。']],['coven',['月光草你要幾斤？','先給我看樣品。','樣品昨晚自己走掉了。']],['coven',['今天誰主持圓桌？','水晶球。','又是它。']],['coven',['你壓價壓得太狠了。','你開價開得也不溫柔。','……成交。']],['coven',['這批掃帚有保固嗎？','飛得回來就有。']],['coven',['南邊的船到了沒？','到了，貨沒到。','那船到了有什麼用？']],['coven',['你剛才摸帽子了。','我只是頭癢！','成交。']],['coven',['抽成多少？','一成。','上次是半成。','上次你有帶餅乾來。']]);
+const cov=p=>{if(!p.coven||Math.random()<.45)return null;const L=COVEN.filter(s=>free(s,p));return L.length?take(any(L),p):null};
+export function duo(p){who(p);const g=[p.g,p.shop?'market':0,p.inn?'court':0,p.coven?'coven':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(!L.length||Math.random()<.45){const s=make(p,DUOGEN,base(p));if(s)return s}const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
 export const hail=(p,me)=>{const c=known(me);if(!c)return null;who(p);if(p.g=='isle'&&!OFISLE.has(c.id))return null;return fresh((RANK[c.r].hail).map(s=>s.replaceAll('{c}',c.c)),p)};
 export const rankOf=me=>known(me)?.r;
 export const title=p=>{const I=who(p);return I.name};
