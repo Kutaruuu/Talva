@@ -35,7 +35,7 @@ const CV=5e8,lieC=(x,z)=>{const u=x-.5,v=z-.5,i=Math.floor(u),k=Math.floor(v),a=
 // cv: down in the mine, where the floor is whatever lies under this height
 const under=(x,z,y,cv)=>{if(cv){const f=caveFloor(x,y,z);return f+lieC(x,z)}const g=standOn(x,z,y,gfloor(x,z,y));return Math.abs(g-hy(x,z))<.7?g+lie(x,z):g};
 export const all=()=>P;export const count=()=>[P.length,act.size,acc.size];
-export function setup(S){S0=S;const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide});for(const s of SH){const g=into(new Buf(600),()=>soft(s.f)).geo();s.m=new T.InstancedMesh(g,mt,s.n);s.m.count=1;s.m.instanceMatrix.array.fill(0);s.m.frustumCulled=false;s.m.castShadow=s.m.receiveShadow=true;s.m.setColorAt(0,C.set(W));S.add(s.m);s.L=new Array(s.n).fill(null);s.at=0;s.d=false}}
+export function setup(S){S0=S;const mt=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});for(const s of SH){const g=into(new Buf(600),()=>soft(s.f)).geo();s.m=new T.InstancedMesh(g,mt,s.n);s.m.count=1;s.m.instanceMatrix.array.fill(0);s.m.frustumCulled=false;s.m.castShadow=s.m.receiveShadow=true;s.m.setColorAt(0,C.set(W));S.add(s.m);s.L=new Array(s.n).fill(null);s.at=0;s.d=false}}
 const unlie=p=>{if(p.c)for(const[k,h]of p.c){const v=(acc.get(k)||0)-h;v<.01?acc.delete(k):acc.set(k,v)}p.c=null},unlist=p=>{if(p.nk!==undefined){const L=near.get(p.nk);if(L){const i=L.indexOf(p);if(i>=0)L.splice(i,1);if(!L.length)near.delete(p.nk)}p.nk=undefined}};
 function drop(p){unlie(p);unlist(p);act.delete(p);const i=P.indexOf(p);if(i>=0)P.splice(i,1);p.sh.L[p.i]=null}
 // a piece of kind k (see SH), let go somewhere with some speed

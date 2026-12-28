@@ -10,7 +10,7 @@ const KEPT=new Map(),KEEP=small?24:110;let S=null,SO=null;
 function kept(key,L){let m=KEPT.get(key);if(m&&m.L.length==L.length&&L.every((q,i)=>m.L[i]==q[0]&&m.t[i]==q[5])){KEPT.delete(key);KEPT.set(key,m)}else{if(!m&&KEPT.size>=KEEP){const k=KEPT.keys().next().value;m=KEPT.get(k);KEPT.delete(k)}m??={S:new Float32Array(MM),SO:new Uint8Array(MM)};m.SO.fill(0);m.L=L.map(q=>q[0]);m.t=L.map(q=>q[5]);KEPT.set(key,m)}S=m.S;SO=m.SO}
 let S0=null,hook={},Mt=null,Mi=null;const live=new Map(),pend=new Map(),K=new Float32Array(MM),VI=new Int32Array(MM),VP=new Float32Array(3*40000),VJ=new Uint8Array(40000);
 let PO=new Float32Array(9*30000),CO=new Uint8Array(12*30000),NO=new Int8Array(12*30000);
-export function setup(s,h){S0=s;hook=h;Mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide});Mi=mat()}
+export function setup(s,h){S0=s;hook=h;Mt=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});Mi=mat()}
 // every broken face and every open room near a place, for wreck.js to take along
 export const each=(x,z,r,f)=>{for(const m of live.values()){const c=m.userData.c;if(Math.hypot(c[0]-x,c[2]-z)<r)f(m.geometry.attributes,true)}for(const q of rooms.values())if(q.m&&q.L.some(o=>Math.hypot(o.x-x,o.z-z)<r))f(q.m.geometry.attributes,false)};
 export const stat=()=>[live.size,pend.size,rooms.size];

@@ -6,7 +6,9 @@ export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> 
 const pick=(()=>{try{return JSON.parse(localStorage.getItem('talva-set')||'{}')}catch{return{}}})();
 export const lite=pick.lite==1,early=pick;export const small=lite||matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const G={fx:1,now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
+// a lamp that is out, or too far away to reach this spot, is not worked out at all
+{const C=T.ShaderChunk,k='lights_fragment_begin',i=C[k].indexOf('getPointLightInfo( pointLight, geometryPosition, directLight );'),j=C[k].indexOf('RE_Direct( directLight',i);if(i>0&&j>0)C[k]=C[k].slice(0,j)+'if(directLight.visible)'+C[k].slice(j)}
+export const G={load:0,fx:1,now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
 export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 export async function loadHeights(prog){
  const r=await fetch('height.png'),b=await r.blob();prog();
@@ -113,7 +115,7 @@ export function patch(m,whole){const nw=whole==3,ck='p'+(+whole||0);if(nw)whole=
 // what is gone is not drawn (break.js draws the broken faces); near the edge the wall is sooty and cracked
 const HOLE=`if(dO.x+wv.z>.4){float d_=ds(vP);if(d_<.5)discard;if(d_<.985){float e=1.-smoothstep(.5,.985,d_),c=min(abs(fract(vP.x*.31+vP.y*.23+sin(vP.z*.7)*.4)-.5),abs(fract(vP.z*.29-vP.y*.27+sin(vP.x*.6)*.4)-.5));diffuseColor.rgb*=1.-.42*e*e-.3*e*(1.-smoothstep(.012,.05,c));}}`;
 export const depths=S=>S.traverse(o=>{if(o.isMesh&&o.castShadow&&o.material?.userData?.dm)o.customDepthMaterial=depthM});
-export const mat=()=>patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide}));
+export const mat=()=>patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
 // ---- fast mesh writer
 const tc=new T.Color(),cc=new Map(),rgb=h=>{let c=cc.get(h);if(!c){tc.set(h);cc.set(h,c=[tc.r*255|0,tc.g*255|0,tc.b*255|0])}return c};
 export class Buf{constructor(n=3000){this.n=0;this.a(n)}
@@ -147,3 +149,10 @@ export function tube(c,P,r0,r1,n=4,m=3){if(phys()&&Math.max(r0,r1)>.2)for(let i=
  for(let k=0;k<n;k++){const t=k/n*6.28319,e=Math.cos(t)*r,f=Math.sin(t)*r;R.push([p[0]+a.x*e+b.x*f,p[1]+a.y*e+b.y*f,p[2]+a.z*e+b.z*f])}if(pr)for(let k=0;k<n;k++){const j=(k+1)%n;B.quad(pr[k],pr[j],R[j],R[k],c,m)}pr=R})}
 export function blob(c,x,y,z,r,sy=1,seed=1,m=3,j=.25){if(phys()&&r>.4)post(x,z,r*.85,y-r*sy*.8,y+r*sy*.8);const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position,B=reg(x,z),f=(i)=>{const a=p.getX(i),b=p.getY(i),d=p.getZ(i),k=1+j*(Math.abs(Math.sin(a*7.1+b*13.7+d*5.3+seed*2.7))-.5)*2;return[x+a*r*k,y+b*r*sy*k,z+d*r*k]};for(let i=0;i<p.count;i+=3)B.tri(f(i),f(i+1),f(i+2),c,m)}
 export const face=(a,b,c,d,h,m)=>reg(a[0],a[2]).quad(a,b,c,d,h,m);
+
+// ---- what goes to the graphics card. Crowds of the same thing are drawn from lists of positions; most of these lists are refreshed every frame out of
+// habit. Here, right before drawing, a list that has not changed is held back, of the others only the part in use is sent, and empty ones are not drawn
+const crowds=new Set();let crowdT=0;
+const same=(a,b,n)=>{for(let i=0;i<n;i++)if(a[i]!==b[i])return false;return true};
+function hold(a,n){const k=a.kept??={v:-1,n:-1,c:null};if(a.version===k.v)return;const A=a.array,m=Math.min(A.length,n*a.itemSize);if(k.c&&k.v>=0&&m<=k.n&&same(A,k.c,m)){a.version=k.v;return}if(!k.c||k.c.length<m)k.c=new A.constructor(Math.min(A.length,Math.ceil(m*1.4)));k.c.set(A.subarray(0,m));k.n=m;a.clearUpdateRanges();if(k.v>=0&&m<A.length)a.addUpdateRange(0,Math.max(a.itemSize,m));k.v=a.version}
+export function lean(S){if((crowdT-=1)<0){crowdT=45;crowds.clear();S.traverse(m=>{if(m.isInstancedMesh)crowds.add(m)})}for(const m of crowds){if(!m.visible)continue;const n=m.count;if(!n){if(m.layers.mask)m.layers.mask=0;continue}if(!m.layers.mask)m.layers.mask=1;hold(m.instanceMatrix,n);if(m.instanceColor)hold(m.instanceColor,n)}}

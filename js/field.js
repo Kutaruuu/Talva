@@ -6,6 +6,7 @@ export const BS=1.5,Y0=-30,BR=24;                              // a brick is 24 
 const few=matchMedia('(max-width:700px)').matches,AX=few?16:32,AY=few?8:16,AZ=few?4:16,NB=AX*AY*AZ,P=17,PP=P*P*P,GX=320,GY=14,K=40;
 const one3=f=>{const t=new T.Data3DTexture(new Uint8Array(f==T.RGFormat?2:1),1,1,1);t.format=f;t.unpackAlignment=1;t.needsUpdate=true;return t},oneF=()=>{const t=new T.DataTexture(new Float32Array(1),1,1,T.RedFormat,T.FloatType);t.needsUpdate=true;return t};
 export const FU={dI:{value:one3(T.RGFormat)},dV:{value:one3(T.RedFormat)},wH:{value:oneF()},dO:{value:new T.Vector4()},wv:{value:new T.Vector4()}};
+export const G1={load:0};
 export const D={on:false,wave:0,x:0,z:0,n:0};
 let IX=null,ixT=null,V=null,tex=null,R=null,LIM=null,used=0,ixD=false;const own=new Int32Array(NB).fill(-1),dirty=new Set();
 export const changed=new Set();                                // bricks whose broken faces have to be drawn anew
@@ -45,7 +46,7 @@ export function carve(x0,y0,z0,x1,y1,z1,f,low){if(x0>AX0){const g=f,l=low;x0-=SX
 function take(i,j,k){let id=used<NB?used:0;if(used++>=NB){let bd=-1;for(let n=0;n<56;n++){const q=Math.random()*NB|0,[a,,c]=own[q]>=0?brickAt(own[q]):[0,0,0],d=own[q]<0?1e9:Math.hypot(a*BR-3828-(D.ex||0),c*BR-3828-(D.ez||0));if(d>bd){bd=d;id=q}}}if(own[id]>=0){IX[own[id]*2]=IX[own[id]*2+1]=0;changed.add(own[id]);V.fill(255,id*PP,(id+1)*PP)}const q=own[id]=key(i,j,k);IX[q*2]=(id+1)&255;IX[q*2+1]=(id+1)>>8;ixD=true;dirty.add(id);return id}
 const up=(t,w,h,x,y,z,a,b,c,fmt,data)=>{const gl=R.getContext(),q=R.properties.get(t).__webglTexture;if(!q)return false;R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_3D,q);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage3D(gl.TEXTURE_3D,0,x,y,z,a,b,c,fmt,gl.UNSIGNED_BYTE,data,0);return true};
 // send what changed to the graphics card, a few kilobytes at a time
-export function flush(){if(!R||!V||!dirty.size)return;const gl=R.getContext(),two=new Uint8Array(2);for(const id of dirty){if(!up(tex,0,0,(id%AX)*P,((id/AX|0)%AY)*P,(id/(AX*AY)|0)*P,P,P,P,gl.RED,V.subarray(id*PP,(id+1)*PP)))break;if(ixD&&own[id]>=0){const[i,j,k]=brickAt(own[id]);two[0]=(id+1)&255;two[1]=(id+1)>>8;up(ixT,0,0,i,j,k,1,1,1,gl.RG,two)}}dirty.clear();ixD=false}
+export function flush(){if(!R||!V||!dirty.size)return;const gl=R.getContext(),two=new Uint8Array(2);let n=0;const max=few?6:G1.load>1?6:G1.load?9:14;for(const id of dirty){if(n++>=max)break;if(!up(tex,0,0,(id%AX)*P,((id/AX|0)%AY)*P,(id/(AX*AY)|0)*P,P,P,P,gl.RED,V.subarray(id*PP,(id+1)*PP)))break;if(ixD&&own[id]>=0){const[i,j,k]=brickAt(own[id]);two[0]=(id+1)&255;two[1]=(id+1)>>8;up(ixT,0,0,i,j,k,1,1,1,gl.RG,two)}dirty.delete(id)}if(!dirty.size)ixD=false}
 // the bomb: everything higher than a line drawn over the ground goes, as far out as the wave has come
 export function wave(x,z,f){D.x=x;D.z=z;LIM=new Float32Array(512*512);for(let j=0;j<512;j++)for(let i=0;i<512;i++)LIM[j*512+i]=f(x+(i-255.5)*CE,z+(j-255.5)*CE);const t=new T.DataTexture(LIM,512,512,T.RedFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;FU.wH.value.dispose();FU.wH.value=t;FU.wv.value.set(x,z,0,CE)}
 export const reach=r=>{D.wave=r;FU.wv.value.z=r};
