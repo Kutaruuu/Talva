@@ -162,7 +162,7 @@ export function armory(cam){const root=new T.Group();cam.add(root);root.visible=
   // a little showing off after a kill, never more than once in a while and never in the way
   trick(){if(!g.id||g.tr||g.trT>0||g.rel>0||g.down||Math.random()>.3)return;const L=TRICK[SPEC[g.id].m];g.trWait=.32;g.tr=L[Math.random()*L.length|0];g.trU=0;g.trT=13+Math.random()*12},
   relT:id=>SPEC[id].rel/g.rs,
-  mag:id=>SPEC[id].mag&&Math.round(SPEC[id].mag*(g.big&&id=='ak'?2:1)),
+  mag:id=>SPEC[id].mag&&Math.round(SPEC[id].mag*(g.big&&/^(ak|flame|war|rif)$/.test(id)?2:1)),
   set(id){if(g.id==id)return;g.id=id;g.sp=0;g.chg=0;orbM.visible=false;for(const k in MG)if(k!='axe')MG[k].visible=false;root.visible=!!id;g.rel=0;g.tr=null;g.down=g.edge=false;g.pump=9;g.cyc=9;g.idle=0;if(!id)return;const s=SPEC[id];g.q=g.make(s.m);g.q.visible=true;g.swap=g.sw0=DRAW[s.m]?.[0]||.35;g.cd=id=='ray'?Math.max(.35,1.3-(performance.now()-(g.rayT||-1e9))/1000):.35;if(s.mag&&g.ammo[id]===undefined)g.ammo[id]=g.mag(id)},
   make(m){if(!MG[m]){const q=new T.Group(),W=new T.Group();MODEL[m]().forEach((b,i)=>(i<3?W:q).add(new T.Mesh(b,mat)));q.W=W;q.add(W);q.traverse(o=>{o.frustumCulled=false});MG[m]=q;root.add(q)}return MG[m]},
   // the pickaxe: as long as the button is held it swings, and whatever else is in your hands waits
