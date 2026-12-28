@@ -46,11 +46,11 @@ const tidy=(x,y,z,r)=>{hook.gore?.wipe?.(x,y,z,r*1.15);hook.tuft?.(x,z,r)};
 export function blast(x,y,z,r,o={}){if(r<.5)return 0;const e=hook.eye?.();if(e&&Math.hypot(x-e.x,z-e.z)>(o.far||760))return 0;const h=hyT(x,z);if(y-r>h+.5&&h>-1e8){let near=false;for(let i=0;i<6&&!near;i++)near=y-r*.6<hyT(x+Math.cos(i)*r*.7,z+Math.sin(i)*r*.7);if(!near)return 0}
  const k=1.9/(r*.5+1),a=.16*r,f=(X,Y,Z)=>Math.hypot(X-x,Y-y,Z-z)-r+a*noise(X,Y,Z,k),n=cut(x-r*1.25,y-r*1.25,z-r*1.25,x+r*1.25,y+r*1.25,z+r*1.25,f);if(n||r<2){scorch(x,z,r*1.9,y);tidy(x,y,z,r);
   // plants and small things rooted in it go too
-  if(n)clear3(x-r,y-r,z-r,x+r,y+r,z+r,(X,Y,Z)=>Math.hypot(X-x,Y-y,Z-z)<r*.96&&Y>h0(X,Z)-1.2,null,-1e9)}
+  if(n)clear3(x-r,y-r,z-r,x+r,y+r,z+r,(X,Y,Z)=>Math.max(Math.hypot(X-x,Y-y,Z-z)-r*.97,h0(X,Z)-1.2-Y))}
  if(!o.quiet)spray(x,Math.min(h,y+r*.5),z,Math.max(n,r<2?2:0),r,o.u);return n}
 // a dish: r wide and dp deep
 export function bowl(x,z,r,dp){const h=hyT(x,z),R1=(r*r+dp*dp)/(2*dp);return R1>r*1.02?dish(x,h-dp+R1,z,R1,h,r):blast(x,h,z,r)}
-function dish(x,y,z,R1,h,r){const e=hook.eye?.();if(e&&Math.hypot(x-e.x,z-e.z)>760)return 0;const k=1.9/(r*.4+1),a=Math.min(1.1,r*.08),n=cut(x-r*1.2,y-R1-1,z-r*1.2,x+r*1.2,h+r+4,z+r*1.2,(X,Y,Z)=>Math.hypot(X-x,Y-y,Z-z)-R1+a*noise(X,Y,Z,k));scorch(x,z,r*1.5,h);tidy(x,h,z,r);if(n)clear3(x-r,h-3,z-r,x+r,h+3,z+r,(X,Y,Z)=>Math.hypot(X-x,Z-z)<r*.95,null,-1e9);spray(x,h,z,n,r*.7);return n}
+function dish(x,y,z,R1,h,r){const e=hook.eye?.();if(e&&Math.hypot(x-e.x,z-e.z)>760)return 0;const k=1.9/(r*.4+1),a=Math.min(1.1,r*.08),n=cut(x-r*1.2,y-R1-1,z-r*1.2,x+r*1.2,h+r+4,z+r*1.2,(X,Y,Z)=>Math.hypot(X-x,Y-y,Z-z)-R1+a*noise(X,Y,Z,k));scorch(x,z,r*1.5,h);tidy(x,h,z,r);if(n)clear3(x-r,h-3,z-r,x+r,h+3,z+r,(X,Y,Z)=>Math.hypot(X-x,Z-z)-r*.95);spray(x,h,z,n,r*.7);return n}
 // a round shaft from a to b
 export function tunnel(a,b,r,o={}){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1,u=d.map(v=>v/l),pad=r*1.4;let n=0;for(let s=0;s<l;s+=20){const p=a.map((v,i)=>v+u[i]*s),q=a.map((v,i)=>v+u[i]*Math.min(l,s+20));n+=cut(Math.min(p[0],q[0])-pad,Math.min(p[1],q[1])-pad,Math.min(p[2],q[2])-pad,Math.max(p[0],q[0])+pad,Math.max(p[1],q[1])+pad,Math.max(p[2],q[2])+pad,(X,Y,Z)=>{const t=Math.max(0,Math.min(l,(X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2]));return Math.hypot(X-a[0]-u[0]*t,Y-a[1]-u[1]*t,Z-a[2]-u[2]*t)-r+.17*r*noise(X,Y,Z,1.1/(r*.4+1))*(Y<a[1]+u[1]*t-r*.35?.15:1)})}
  for(const p of[a,b]){const g=hyT(p[0],p[2]);if(Math.abs(g-p[1])<r*3+4){scorch(p[0],p[2],r*2.4,p[1]);tidy(p[0],p[1],p[2],r)}}if(n&&!o.quiet)spray(a[0],a[1],a[2],n*.5,r*1.6,u.map(v=>-v*.8));return n}

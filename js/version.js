@@ -1,2 +1,2 @@
-// raise with every change: 1 = this era, middle = big updates, last = small ones
-export const VERSION='1.17.0';
+// raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
+export const VERSION='2.0.0';

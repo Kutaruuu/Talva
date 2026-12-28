@@ -1,53 +1,52 @@
-// What has been blown away. The world is divided into 1.5 m blocks; a block that is gone is one bit.
-// Shaders look the bit up and leave the pixel out, hitboxes ask the same question, so walls open exactly where they were hit.
+// What has been taken out of the buildings. A cloud of points 1.5 m apart says how deep inside the remaining matter each place lies; where it
+// falls below nothing, there is nothing. It is the same idea as the ground (ground.js): holes are smooth shapes with facets, not blocks.
+// Shaders look it up and leave the pixel out, hitboxes ask the same question, and break.js draws the broken faces.
 import * as T from 'three';
-export const BS=1.5,YH=112,Y0=-30;
-const BW=matchMedia('(max-width:700px)').matches?12:24,NB=BW*BW,W=BW*16;
-const one3=()=>{const t=new T.Data3DTexture(new Uint8Array(1),1,1,1);t.format=T.RedFormat;t.unpackAlignment=1;t.needsUpdate=true;return t},oneF=()=>{const t=new T.DataTexture(new Float32Array(1),1,1,T.RedFormat,T.FloatType);t.needsUpdate=true;return t};
-const IX=new Uint8Array(160*160*2),ixT=new T.DataTexture(IX,160,160,T.RGFormat);ixT.unpackAlignment=1;ixT.needsUpdate=true;
-export const FU={dI:{value:ixT},dV:{value:one3()},wH:{value:oneF()},dO:{value:new T.Vector4()},wv:{value:new T.Vector4()}};
+export const BS=1.5,Y0=-30,BR=24;                              // a brick is 24 m a side: 16 steps, 17 points, the last ones shared with the next brick
+const few=matchMedia('(max-width:700px)').matches,AX=few?16:32,AY=few?8:16,AZ=few?4:8,NB=AX*AY*AZ,P=17,PP=P*P*P,GX=320,GY=14,K=40;
+const one3=f=>{const t=new T.Data3DTexture(new Uint8Array(f==T.RGFormat?2:1),1,1,1);t.format=f;t.unpackAlignment=1;t.needsUpdate=true;return t},oneF=()=>{const t=new T.DataTexture(new Float32Array(1),1,1,T.RedFormat,T.FloatType);t.needsUpdate=true;return t};
+export const FU={dI:{value:one3(T.RGFormat)},dV:{value:one3(T.RedFormat)},wH:{value:oneF()},dO:{value:new T.Vector4()},wv:{value:new T.Vector4()}};
 export const D={on:false,wave:0,x:0,z:0,n:0};
-// V: gone. V2: gone without leaving a broken edge (whole buildings that came down)
-let V=null,V2=null,tex=null,R=null,LIM=null,own=new Int32Array(NB).fill(-1),used=0;const dirty=new Map();
-export const glslOf=nw=>`${nw?'#define NOWAVE\n':''}uniform sampler2D dI;uniform highp sampler2D wH;uniform mediump sampler3D dV;uniform vec4 dO,wv;
- float dq(vec3 p){
+let IX=null,ixT=null,V=null,tex=null,R=null,LIM=null,used=0,ixD=false;const own=new Int32Array(NB).fill(-1),dirty=new Set();
+export const changed=new Set();                                // bricks whose broken faces have to be drawn anew
+// ds: 1 where matter is whole, .5 on the edge, 0 deep in a hole
+export const glslOf=nw=>`${nw?'#define NOWAVE\n':''}uniform highp sampler3D dI;uniform highp sampler2D wH;uniform highp sampler3D dV;uniform vec4 dO,wv;
+ float ds(vec3 p){
 #ifndef NOWAVE
-  if(wv.z>0.){vec2 e=p.xz-wv.xy;if(dot(e,e)<wv.z*wv.z){vec2 o=.9*vec2(sin(p.y*1.3+p.z*.7),sin(p.y*1.1+p.x*.8));if(p.y>texelFetch(wH,clamp(ivec2((e+o)/wv.w+256.),ivec2(0),ivec2(511)),0).r)return 1.;}}
+  if(wv.z>0.){vec2 e=p.xz-wv.xy;if(dot(e,e)<wv.z*wv.z){vec2 o=.9*vec2(sin(p.y*1.3+p.z*.7),sin(p.y*1.1+p.x*.8));if(p.y>texelFetch(wH,clamp(ivec2((e+o)/wv.w+256.),ivec2(0),ivec2(511)),0).r)return 0.;}}
 #endif
-  if(dO.x<.5)return 0.;
-  p+=.5*vec3(sin(p.y*1.7+p.z*.8),sin(p.x*1.1-p.z*1.3),sin(p.y*1.5+p.x*.9));
-  ivec3 v=ivec3(floor(p/${BS}));ivec3 t=v>>1;ivec2 c=(t.xz>>4)+80;int y=t.y+${-Y0/3};if(c.x<0||c.y<0||c.x>159||c.y>159||y<0||y>${YH-1})return 0.;
-  vec4 q=texelFetch(dI,c,0);int id=int(q.r*255.+.5)+int(q.g*255.+.5)*256;if(id==0)return 0.;id--;
-  vec4 tx_=texelFetch(dV,ivec3((id%${BW})*16+(t.x&15),y,(id/${BW})*16+(t.z&15)),0);int b=int(tx_.r*255.+.5);ivec3 s=v&1;int e_=s.x+s.y*2+s.z*4;if(((b>>e_)&1)==0)return 0.;return ((int(tx_.g*255.+.5)>>e_)&1)==1?2.:1.;}`;export const glsl=glslOf(false);
+  if(dO.x<.5)return 1.;vec3 q=(p-vec3(-3840.,${Y0}.,-3840.))/${BR}.;ivec3 b=ivec3(floor(q));if(b.x<0||b.y<0||b.z<0||b.x>${GX-1}||b.y>${GY-1}||b.z>${GX-1})return 1.;
+  vec4 i=texelFetch(dI,b,0);int id=int(i.r*255.+.5)+int(i.g*255.+.5)*256;if(id==0)return 1.;id--;
+  vec3 a=vec3(float(id%${AX}),float((id/${AX})%${AY}),float(id/${AX*AY}));return texture(dV,(a*${P}.+(q-vec3(b))*16.+.5)/vec3(${AX*P}.,${AY*P}.,${AZ*P}.)).r;}
+ float dq(vec3 p){return ds(p)<.5?1.:0.;}`;export const glsl=glslOf(false);
 export function init(r){R=r}
-function open(){if(V)return;V=new Uint8Array(W*W*YH);V2=new Uint8Array(W*W*YH);tex=new T.Data3DTexture(new Uint8Array(W*W*YH*2),W,YH,W);tex.format=T.RGFormat;tex.type=T.UnsignedByteType;tex.minFilter=tex.magFilter=T.NearestFilter;tex.unpackAlignment=1;tex.needsUpdate=true;R?.initTexture(tex);if(R)tex.image.data=null;FU.dV.value=tex}
+function open(){if(V)return;V=new Uint8Array(NB*PP).fill(255);IX=new Uint8Array(GX*GX*GY*2);ixT=new T.Data3DTexture(IX,GX,GY,GX);ixT.format=T.RGFormat;ixT.unpackAlignment=1;ixT.needsUpdate=true;FU.dI.value=ixT;tex=new T.Data3DTexture(new Uint8Array(AX*AY*AZ*PP).fill(255),AX*P,AY*P,AZ*P);tex.format=T.RedFormat;tex.type=T.UnsignedByteType;tex.minFilter=tex.magFilter=T.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;R?.initTexture(tex);if(R){R.initTexture(ixT);tex.image.data=null}FU.dV.value=tex}
 export const ready=()=>open();
-const idOf=(i,j)=>{const k=(j*160+i)*2;return IX[k]+IX[k+1]*256-1};
-// the same slight waviness as in the shader, so block edges are ragged instead of ruler-straight
-export function gone(x,y,z,nw){
- if(!nw&&D.wave>0){const e=x-D.x,f=z-D.z;if(e*e+f*f<D.wave*D.wave&&y>limit(x,z))return true}
- if(!D.on)return false;const a=x+.5*Math.sin(y*1.7+z*.8),b=y+.5*Math.sin(x*1.1-z*1.3),c=z+.5*Math.sin(y*1.5+x*.9),vx=Math.floor(a/BS),vy=Math.floor(b/BS),vz=Math.floor(c/BS),tx=vx>>1,ty=(vy>>1)-Y0/3,tz=vz>>1,i=(tx>>4)+80,j=(tz>>4)+80;if(i<0||j<0||i>159||j>159||ty<0||ty>=YH)return false;const id=idOf(i,j);if(id<0)return false;
- return(V[((id/BW|0)*16+(tz&15))*W*YH+ty*W+(id%BW)*16+(tx&15)]>>((vx&1)+(vy&1)*2+(vz&1)*4)&1)==1}
+const key=(i,j,k)=>(k*GY+j)*GX+i,idOf=(i,j,k)=>{if(i<0||j<0||k<0||i>=GX||j>=GY||k>=GX)return-1;const o=key(i,j,k)*2;return IX[o]+IX[o+1]*256-1};
+export const brickAt=k=>[k%GX,(k/GX|0)%GY,k/(GX*GY)|0],brickKey=key;
+// how much is left at a point, in metres: below nothing it is gone. The wave of the bomb is not counted here
+export function left(x,y,z){if(!D.on)return 3;const a=(x+3840)/BR,b=(y-Y0)/BR,c=(z+3840)/BR,i=Math.floor(a),j=Math.floor(b),k=Math.floor(c),id=idOf(i,j,k);if(id<0)return 3;let u=(a-i)*16,v=(b-j)*16,w=(c-k)*16;const p=Math.min(15,u|0),q=Math.min(15,v|0),r=Math.min(15,w|0),o=id*PP+(r*P+q)*P+p;u-=p;v-=q;w-=r;const f=o=>(V[o]*(1-u)+V[o+1]*u)*(1-v)+(V[o+P]*(1-u)+V[o+P+1]*u)*v;return((f(o)*(1-w)+f(o+P*P)*w)-127.5)/K}
+export function gone(x,y,z,nw){if(!nw&&D.wave>0){const e=x-D.x,f=z-D.z;if(e*e+f*f<D.wave*D.wave&&y>limit(x,z))return true}return D.on&&left(x,y,z)<0}
+// one point of the cloud by its number within a brick (may run over into the neighbours): used by break.js
+export const point=(id,p,q,r)=>V[id*PP+(r*P+q)*P+p];export const raw=()=>V;export const brickId=(i,j,k)=>idOf(i,j,k);
 // how wide one square of the map of the wave is: 4 m for the bomb, more for something greater
 let CE=4;export const cell=v=>{CE=v};export const limit=(x,z)=>{const i=Math.floor((x-D.x)/CE)+256,j=Math.floor((z-D.z)/CE)+256;return i<0||j<0||i>511||j>511?1e9:LIM[j*512+i]};
-// take away every block in a box for which f(x,y,z) agrees. Returns how many went
-// low(x,z): the lowest height that may go in a column, 1e9 to leave the column alone
-const lw=[0,0,0,0];export function carve(x0,y0,z0,x1,y1,z1,f,low,clean=1e9){open();let n=0;const a0=Math.floor(x0/3),a1=Math.floor(x1/3),b0=Math.max(0,Math.floor(y0/3)-Y0/3),b1=Math.min(YH-1,Math.floor(y1/3)-Y0/3),c0=Math.floor(z0/3),c1=Math.floor(z1/3);
- for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const i=(a>>4)+80,j=(c>>4)+80;if(i<0||j<0||i>159||j>159)continue;let mn=-1e9;if(low){mn=1e9;for(let s=0;s<4;s++){const q=lw[s]=low(a*3+(s&1?2.25:.75),c*3+(s&2?2.25:.75));if(q<mn)mn=q}if(mn>1e8)continue}let id=idOf(i,j),base=0,lo=999,hi=-1;if(id>=0)base=((id/BW|0)*16+(c&15))*W*YH+(id%BW)*16+(a&15);
-  for(let b=b0;b<=b1;b++){let m=0;const yb=(b+Y0/3)*3;if(yb+3<mn)continue;const o=id>=0?V[base+b*W]:0,o2=id>=0?V2[base+b*W]:0,cy=yb+3>clean;if(o==255&&(!cy||o2==255))continue;let m2=0;for(let s=0;s<8;s++){const has=o>>s&1,cb=cy&&yb+(s&2?2.25:.75)>clean;if(has&&(!cb||o2>>s&1)||low&&yb+(s&2?2.25:.75)<=lw[(s&1)|(s>>1&2)])continue;if(!f||f(a*3+(s&1?2.25:.75),(b+Y0/3)*3+(s&2?2.25:.75),c*3+(s&4?2.25:.75))){if(!has)m|=1<<s;if(cb)m2|=1<<s}}if(!m&&!m2)continue;
-   if(id<0){id=take(i,j);base=((id/BW|0)*16+(c&15))*W*YH+(id%BW)*16+(a&15)}V[base+b*W]=o|m;V2[base+b*W]=o2|m2;for(let s=m;s;s&=s-1)n++;if(b<lo)lo=b;if(b>hi)hi=b}
-  if(hi>=0){const d=dirty.get(id);if(d){if(lo<d[0])d[0]=lo;if(hi>d[1])d[1]=hi}else dirty.set(id,[lo,hi])}}
- if(n){D.on=true;D.n+=n;FU.dO.value.x=1}return n}
-function take(i,j){const id=used++%NB;if(own[id]>=0){IX[own[id]*2]=IX[own[id]*2+1]=0;clearBrick(id)}own[id]=j*160+i;IX[(j*160+i)*2]=(id+1)&255;IX[(j*160+i)*2+1]=(id+1)>>8;ixT.needsUpdate=true;return id}
-function clearBrick(id){for(let z=0;z<16;z++)for(let y=0;y<YH;y++){const k=((id/BW|0)*16+z)*W*YH+y*W+(id%BW)*16;V.fill(0,k,k+16);V2.fill(0,k,k+16)}dirty.set(id,[0,YH-1])}
-const tmp=new Uint8Array(16*16*YH*2);
+// take something away. f(x,y,z): signed distance in metres, negative inside the shape that goes; or true/false for whole points
+// low(x,z): nothing below this height goes, 1e9 leaves the column alone. Answers with how many points went
+export function carve(x0,y0,z0,x1,y1,z1,f,low){open();let n=0;const i0=Math.floor((x0-1.6+3840)/BR),i1=Math.floor((x1+1.6+3840)/BR),j0=Math.max(0,Math.floor((y0-1.6-Y0)/BR)),j1=Math.min(GY-1,Math.floor((y1+1.6-Y0)/BR)),k0=Math.floor((z0-1.6+3840)/BR),k1=Math.floor((z1+1.6+3840)/BR);
+ for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++){if(i<0||k<0||i>=GX||k>=GX)continue;const X0=i*BR-3840,Z0=k*BR-3840,a0=Math.max(0,Math.floor((x0-X0)/BS)-1),a1=Math.min(16,Math.ceil((x1-X0)/BS)+1),c0=Math.max(0,Math.floor((z0-Z0)/BS)-1),c1=Math.min(16,Math.ceil((z1-Z0)/BS)+1);if(a0>a1||c0>c1)continue;let lo=null;if(low){lo=new Float32Array(P*P);let m=1e9;for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const h=lo[c*P+a]=low(X0+a*BS,Z0+c*BS);if(h<m)m=h}if(m>1e8)continue}
+  for(let j=j0;j<=j1;j++){const YB=j*BR+Y0,b0=Math.max(0,Math.floor((y0-YB)/BS)-1),b1=Math.min(16,Math.ceil((y1-YB)/BS)+1);if(b0>b1)continue;let id=idOf(i,j,k),ch=false;
+   for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const x=X0+a*BS,z=Z0+c*BS,l=lo?lo[c*P+a]:-1e9;if(l>1e8)continue;for(let b=b0;b<=b1;b++){const y=YB+b*BS;let e;const o=id<0?255:V[id*PP+(c*P+b)*P+a];if(!o||y<l-3.2)continue;if(f){const v=f(x,y,z);if(v===true)e=-3.2;else if(v===false)continue;else e=v}else e=-3.2;if(l>-1e8)e=Math.max(e,l-y);if(e>=3.18)continue;const w=e<=-3.18?0:Math.round(127.5+e*K);if(w>=o)continue;if(id<0)id=take(i,j,k);V[id*PP+(c*P+b)*P+a]=w;if(o>127&&w<=127&&a<16&&b<16&&c<16)n++;ch=true}}
+   if(ch){dirty.add(id);changed.add(key(i,j,k));if(a1>14&&idOf(i+1,j,k)>=0)changed.add(key(i+1,j,k));if(b1>14&&idOf(i,j+1,k)>=0)changed.add(key(i,j+1,k));if(c1>14&&idOf(i,j,k+1)>=0)changed.add(key(i,j,k+1))}}}
+ if(n||dirty.size){D.on=true;D.n+=n;FU.dO.value.x=1}return n}
+function take(i,j,k){const id=used++%NB;if(own[id]>=0){IX[own[id]*2]=IX[own[id]*2+1]=0;changed.add(own[id]);V.fill(255,id*PP,(id+1)*PP)}const q=own[id]=key(i,j,k);IX[q*2]=(id+1)&255;IX[q*2+1]=(id+1)>>8;ixD=true;dirty.add(id);return id}
+const up=(t,w,h,x,y,z,a,b,c,fmt,data)=>{const gl=R.getContext(),q=R.properties.get(t).__webglTexture;if(!q)return false;R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_3D,q);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage3D(gl.TEXTURE_3D,0,x,y,z,a,b,c,fmt,gl.UNSIGNED_BYTE,data,0);return true};
 // send what changed to the graphics card, a few kilobytes at a time
-export function flush(){if(!dirty.size||!R)return;const gl=R.getContext(),h=R.properties.get(tex).__webglTexture;if(!h){dirty.clear();return}R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_3D,h);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
- for(const[id,[lo,hi]]of dirty){const X=(id%BW)*16,Zz=(id/BW|0)*16,H=hi-lo+1;let k=0;for(let z=0;z<16;z++)for(let y=lo;y<=hi;y++){const o=(Zz+z)*W*YH+y*W+X;for(let i=0;i<16;i++){tmp[k++]=V[o+i];tmp[k++]=V2[o+i]}}gl.texSubImage3D(gl.TEXTURE_3D,0,X,lo,Zz,16,H,16,gl.RG,gl.UNSIGNED_BYTE,tmp,0)}dirty.clear()}
+export function flush(){if(!R||!V||!dirty.size)return;const gl=R.getContext(),two=new Uint8Array(2);for(const id of dirty){if(!up(tex,0,0,(id%AX)*P,((id/AX|0)%AY)*P,(id/(AX*AY)|0)*P,P,P,P,gl.RED,V.subarray(id*PP,(id+1)*PP)))break;if(ixD&&own[id]>=0){const[i,j,k]=brickAt(own[id]);two[0]=(id+1)&255;two[1]=(id+1)>>8;up(ixT,0,0,i,j,k,1,1,1,gl.RG,two)}}dirty.clear();ixD=false}
 // the bomb: everything higher than a line drawn over the ground goes, as far out as the wave has come
 export function wave(x,z,f){D.x=x;D.z=z;LIM=new Float32Array(512*512);for(let j=0;j<512;j++)for(let i=0;i<512;i++)LIM[j*512+i]=f(x+(i-255.5)*CE,z+(j-255.5)*CE);const t=new T.DataTexture(LIM,512,512,T.RedFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;FU.wH.value.dispose();FU.wH.value=t;FU.wv.value.set(x,z,0,CE)}
 export const reach=r=>{D.wave=r;FU.wv.value.z=r};
-export function heal(){for(let id=0;id<Math.min(used,NB);id++)if(own[id]>=0)clearBrick(id);own.fill(-1);used=0;IX.fill(0);ixT.needsUpdate=true;D.on=false;D.n=0;D.wave=0;FU.dO.value.x=0;FU.wv.value.set(0,0,0,0);LIM=null}
+export function heal(){if(V){for(let id=0;id<Math.min(used,NB);id++)if(own[id]>=0)V.fill(255,id*PP,(id+1)*PP);own.fill(-1);IX.fill(0);ixT.needsUpdate=true}used=0;dirty.clear();changed.clear();D.on=false;D.n=0;D.wave=0;FU.dO.value.x=0;FU.wv.value.set(0,0,0,0);LIM=null}
 // ---- fitting it into materials that know nothing about it
 const head='#include <common>\nvarying vec3 vD;'+glsl,vert=s=>s.replace('#include <common>','#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>',`#include <begin_vertex>
  {vec4 d_=vec4(transformed,1.);
