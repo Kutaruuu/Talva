@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='2.3.0';
+export const VERSION='2.4.0';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['2.4.0','12/28','圓形大廳內裝重做','巫女商會重建：兩層環形迴廊、大階梯、星空天頂與頂樓觀星台','星月城王座塔與各城王座廳改為迴廊與對稱階梯，不再是繞牆的斜坡','王都四座圓塔各有用途：宴會廳、市集、圖書館、兵營','修正神殿二樓地板邊緣的怪異形狀'],
 ['2.3.0','12/28','神殿重建與傳送修正','神殿加高近一倍，大廳可抬頭看見星空穹頂','新增二樓迴廊與三座大理石階梯，直接通往三座廳的長橋','流星廳、神焰廳、妮可廳改用對稱階梯，妮可廳的長橋補上','傳送會抵達建築的大門前並面向入口'],
 ['2.2.2','12/27','線上名單','看地圖的人也算在線上','名單分成在大陸上和在看地圖的人'],
 ['2.2.1','12/27','修正坑洞與礦坑','炸過的地面不再留下打不掉的方塊','移除擋在礦坑豎井裡的牆','礦坑與地下城的破洞接縫重做，不再有縫隙','設定新增更新紀錄'],
