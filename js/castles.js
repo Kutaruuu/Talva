@@ -1,11 +1,11 @@
 // The castles outside the capital. Each has its own plan, silhouette, stone and roof.
 import {hy,wx,wz,rng,box,cyl,gable,hip,dome,blob,tube,soft,onRoad,lamps,pads} from './core.js';
 import {keep,round,ring,torch,secret} from './rooms.js';
-import {deepest,wall,tower,roofOf,lampPost,crates,flags,people,smokes} from './build.js';
+import {deepest,wall,tower,roofOf,lampPost,crates,flags,people,smokes,gates} from './build.js';
 import {spire} from './gothic.js';
 const R=rng(616),BK=0x2b2a2c,DK=0x75716a,WD=0x6a4a2e,WDK=0x4a3422;
 function site(px,py,s,r=0){const x=wx(px),z=wz(py),C=Math.cos(r),S=Math.sin(r);return{x,z,s,r,y:hy(x,z),q:(u,v)=>[x+u*s*C+v*s*S,z-u*s*S+v*s*C]}}
-function curtain(o,P,h,t,back,c,rc){roofOf(rc);const p=P.map(k=>o.q(...k)),G=[o.q(0,.85)];if(back)G.push(o.q(0,-.85));p.forEach((a,i)=>wall(...a,...p[(i+1)%p.length],h,t,G,0,c));roofOf();return p}
+function curtain(o,P,h,t,back,c,rc){roofOf(rc);const p=P.map(k=>o.q(...k)),G=[o.q(0,.85)];{const e=o.q(0,.85),l=Math.hypot(e[0]-o.x,e[1]-o.z);gates.push([...e,(e[0]-o.x)/l,(e[1]-o.z)/l])}if(back)G.push(o.q(0,-.85));p.forEach((a,i)=>wall(...a,...p[(i+1)%p.length],h,t,G,0,c));roofOf();return p}
 function yard(o){for(const k of[[.2,.12],[-.2,.12],[.3,.6],[-.3,.6],[-.62,-.5],[.7,.55]]){const p=o.q(...k);if(!onRoad(p[0],p[1],.6))lampPost(...p)}for(let i=0;i<4;i++)crates(...o.q(-.62-R()*.2,-.1+R()*.5),3);people.push([...o.q(0,.35),o.s*.5,16,0])}
 const slit=(p,y,w,h,r,k)=>soft(()=>{box(0x6c5f4b,p[0],y-.4,p[1],w+.9,h+.9,.4,r,3);box(BK,p[0],y,p[1],w,h,.7,r,k%3?3:4)});
 const teeth=(c,x,y,z,r,n,w=1.6)=>{for(let i=0;i<n;i++){const a=i/n*6.283;box(c,x+Math.cos(a)*r,y,z+Math.sin(a)*r,w,2,1.1,-a+1.571)}};

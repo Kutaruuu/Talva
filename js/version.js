@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='2.2.2';
+export const VERSION='2.3.0';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['2.3.0','12/28','神殿重建與傳送修正','神殿加高近一倍，大廳可抬頭看見星空穹頂','新增二樓迴廊與三座大理石階梯，直接通往三座廳的長橋','流星廳、神焰廳、妮可廳改用對稱階梯，妮可廳的長橋補上','傳送會抵達建築的大門前並面向入口'],
 ['2.2.2','12/27','線上名單','看地圖的人也算在線上','名單分成在大陸上和在看地圖的人'],
 ['2.2.1','12/27','修正坑洞與礦坑','炸過的地面不再留下打不掉的方塊','移除擋在礦坑豎井裡的牆','礦坑與地下城的破洞接縫重做，不再有縫隙','設定新增更新紀錄'],
 ['2.2.0','12/27','地底破壞、槍械動畫、機甲與飛船操作','礦坑與天龍地下城也能破壞','所有槍的開火、換彈、拔槍動畫重做','機甲雙手機砲，飛彈和光束按一下就發射','飛船的三種攻擊可以同時使用'],
