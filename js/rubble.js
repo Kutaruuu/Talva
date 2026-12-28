@@ -50,15 +50,15 @@ const put=p=>{M.compose(PO.set(p.x,p.y,p.z),p.q,SC.setScalar(p.s));p.sh.m.setMat
 let at0=0;export function tick(d,dust){
  // whatever has lost the ground under it falls again
  for(let k=0;k<14&&k<P.length;k++){const p=P[at0++%P.length];if(p.rest&&act.size<LIVE&&p.y-under(p.x,p.z,p.y+.7,p.cv)>1){unlie(p);unlist(p);p.rest=0;p.n=p.t=0;p.vx=p.vy=p.vz=0;act.add(p)}}
- if(!act.size)return;d=Math.min(d,.05);for(const p of act){p.t+=d;p.vy-=22*d;p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;if(p.cv&&sdf(p.x,p.y+.3,p.z)>-.25){p.x-=p.vx*d*1.5;p.z-=p.vz*d*1.5;p.vx*=-.3;p.vz*=-.3}const S=under(p.x,p.z,p.y+.7,p.cv),e=p.n?p.h:p.r*.45;
+ if(!act.size)return;d=Math.min(d,.05);for(const p of act){p.t+=d;p.vy-=22*d;p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;if(p.cv&&sdf(p.x,p.y+.3,p.z)>-.25){p.x-=p.vx*d*1.5;p.z-=p.vz*d*1.5;p.vx*=-.3;p.vz*=-.3}const e=p.n?p.h:p.r*.45;if(p.uf===undefined||p.y-e<p.uf+.05||Math.abs(p.x-p.ux)+Math.abs(p.z-p.uz)>.6){p.ux=p.x;p.uz=p.z;p.uf=under(p.x,p.z,p.y+.7,p.cv)}const S=p.uf;
   if(p.y-e<S){
    // which way the ground falls off here, rubble included
-   const o=Math.max(.6,Math.min(1.3,p.r*.7)),a=under(p.x+o,p.z,p.y+1,p.cv)-under(p.x-o,p.z,p.y+1,p.cv),b=under(p.x,p.z+o,p.y+1,p.cv)-under(p.x,p.z-o,p.y+1,p.cv),gx=Math.max(-2.2,Math.min(2.2,a/(2*o))),gz=Math.max(-2.2,Math.min(2.2,b/(2*o))),l=Math.hypot(gx,1,gz),nx=-gx/l,ny=1/l,nz=-gz/l,vn=p.vx*nx+p.vy*ny+p.vz*nz;p.y=S+e;p.n++;
+   const o=Math.max(.6,Math.min(1.3,p.r*.7));if(!(p.gk>0)){p.gk=3;p.ga=under(p.x+o,p.z,p.y+1,p.cv)-under(p.x-o,p.z,p.y+1,p.cv);p.gb=under(p.x,p.z+o,p.y+1,p.cv)-under(p.x,p.z-o,p.y+1,p.cv)}p.gk--;const a=p.ga,b=p.gb,gx=Math.max(-2.2,Math.min(2.2,a/(2*o))),gz=Math.max(-2.2,Math.min(2.2,b/(2*o))),l=Math.hypot(gx,1,gz),nx=-gx/l,ny=1/l,nz=-gz/l,vn=p.vx*nx+p.vy*ny+p.vz*nz;p.y=S+e;p.n++;
    if(vn<0){const k=vn<-4?1.22:1;p.vx-=nx*vn*k;p.vy-=ny*vn*k;p.vz-=nz*vn*k;if(vn<-5&&p.s>.7&&p.snd<2){p.snd++;dust?.(p.x,S+.2,p.z,p.s)}if(vn<-3){const f=Math.min(8,-vn*.6);p.wx=(Rn()-.5)*f;p.wz=(Rn()-.5)*f}}
    // friction holds on anything up to about 35 degrees; steeper than that it keeps sliding
    const v=Math.hypot(p.vx,p.vy,p.vz),fr=Math.min(v,(.68*22*ny+v*1.6)*d);if(v>1e-4){p.vx-=p.vx/v*fr;p.vy-=p.vy/v*fr;p.vz-=p.vz/v*fr}
    const u=Math.exp(-d*5);p.wx*=u;p.wy*=u;p.wz*=u;A.set(nx+p.tl*(1-Math.min(1,l-1)),ny,nz+p.tm*(1-Math.min(1,l-1))).normalize();Q.setFromUnitVectors(UP,A).multiply(Q2.setFromAxisAngle(UP,p.ya));p.q.slerp(Q,Math.min(1,d*(v<4?9:2.5)));
-   if((p.mt=(p.mt||0)+d)>.45){p.still=Math.hypot(p.x-(p.ox??1e9),p.z-(p.oz??1e9))<.12;p.ox=p.x;p.oz=p.z;p.mt=0}if(p.still&&p.n>5||p.t>9){p.still=false;p.ox=undefined;p.q.copy(Q);p.y=S+p.h*.75;act.delete(p);p.rest=1;p.nk=nk(p.x,p.z);const N=near.get(p.nk);N?N.push(p):near.set(p.nk,[p]);
+   if((p.mt=(p.mt||0)+d)>.45){p.still=Math.hypot(p.x-(p.ox??1e9),p.z-(p.oz??1e9))<.12;p.ox=p.x;p.oz=p.z;p.mt=0}if(p.still&&p.n>5||p.t>9){p.still=false;p.ox=undefined;p.q.copy(Q);p.y=S+p.h*.75;act.delete(p);p.rest=1;p.uf=undefined;p.gk=0;p.nk=nk(p.x,p.z);const N=near.get(p.nk);N?N.push(p):near.set(p.nk,[p]);
     // it is part of the heap now
     if(p.cv||Math.abs(S-lie(p.x,p.z)-hy(p.x,p.z))<.8){p.c=[];const R=Math.max(.8,p.r*.85);for(let i=Math.floor(p.x-R);i<=p.x+R;i++)for(let k=Math.floor(p.z-R);k<=p.z+R;k++){const q=1-Math.hypot(i+.5-p.x,k+.5-p.z)/(R+.45);if(q<=0)continue;const h=p.h*1.25*Math.min(1,q*1.7);if(h<.03)continue;const c=ak(i,k)+(p.cv?CV:0);acc.set(c,Math.min(9,(acc.get(c)||0)+h));p.c.push([c,h])}}}}
   else p.n=Math.max(0,p.n-1);
