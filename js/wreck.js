@@ -10,7 +10,7 @@ import {at} from './sfx.js';
 import * as GR from './ground.js';
 import * as BK from './break.js';
 import * as RU from './rubble.js';
-import {MINE,under as inMine,sdf,mineHole,mineBore,rockAt,caveFloor} from './mine.js';
+import {MINE,under as inMine,sdf,mineHole,mineBore,mend,rockAt,caveFloor} from './mine.js';
 import {ugParts,ugCave} from './under.js';
 // the meshes that make up the buildings, up here or in the city below
 const STA=x=>x>15000?ugParts.st:statics,SWP=x=>x>15000?ugParts.sw:swaps;
@@ -213,7 +213,7 @@ const miniLow=(m,after)=>(X,Z)=>{const d=Math.hypot(X-m.x,Z-m.z);if(d>MR*1.3)ret
 // carry the front out to r; what stands near the eye is seen to fly
 export function miniTo(m,r,P){const low=miniLow(m),S=24;while(m.at<m.T.length&&m.T[m.at][0]<r+6){const[,X,Z]=m.T[m.at++],g=hy(X+12,Z+12),n=P&&Math.hypot(X-P.x,Z-P.z)<420;if(n&&R()<.5){const L=skin(X+12,g+12,Z+12,13,small?5:14,()=>true),l=Math.hypot(X-m.x,Z-m.z)||1;fling(L,X+12-(X-m.x)/l*15,g-3,Z+12-(Z-m.z)/l*15,34,1.3)}carve(X,g-22,Z,X+S-.1,g+190,Z+S-.1,null,low,g+16);if(n&&R()<.6)gore.puff(X+12,g+6+R()*14,Z+12,R()<.35?0xff9a30:0x9a8a72,10+R()*8,1,1,.8,1.6)}
  if(m.at>=m.T.length&&!m.done){m.done=1;fell(m.x,hy(m.x,m.z),m.z,MR*.9);lights(m.x,m.z,MR*1.3);for(const[f,X,Z]of mastsM)if(f.visible&&Math.hypot(X-m.x,Z-m.z)<MR*.8){f.visible=false;hidden.push(f)}for(let i=0;i<8;i++)settle(m.x+Math.cos(i*.785)*MR,m.z+Math.sin(i*.785)*MR,64,1+i*.3);RU.wake(m.x,m.z,MR,20);shower(m.B,Math.min(small?30:220,m.B.length*8))}}
-export function restore(){ugCave()?.clear();BK.clear();regrow();for(const t of TF){S0.remove(t.m);t.m.material.dispose()}TF.length=FR.length=0;globes.length=0;unhulk();RU.clear();for(const o of ST||[])delete o.falling;falls.length=bites.length=jobs.length=0;for(const q of HL)freeBody(q);HL.length=0;worn.clear();job=null;bitten.clear();for(const o of dropped)delete o.falling;dropped.length=0;for(const[a,i,y]of glow){a.array[i]=y;a.needsUpdate=true}glow=[];lamps.push(...lampsOff);lampsOff=[];for(const m of hidden)m.visible=true;hidden=[];heal();LX=null;lastR=0;
+export function restore(){ugCave()?.clear();mend();BK.clear();regrow();for(const t of TF){S0.remove(t.m);t.m.material.dispose()}TF.length=FR.length=0;globes.length=0;unhulk();RU.clear();for(const o of ST||[])delete o.falling;falls.length=bites.length=jobs.length=0;for(const q of HL)freeBody(q);HL.length=0;worn.clear();job=null;bitten.clear();for(const o of dropped)delete o.falling;dropped.length=0;for(const[a,i,y]of glow){a.array[i]=y;a.needsUpdate=true}glow=[];lamps.push(...lampsOff);lampsOff=[];for(const m of hidden)m.visible=true;hidden=[];heal();LX=null;lastR=0;
  if(scene){S0.remove(scene);scene.geometry.dispose();scene=null;unadd(colls);colls=[]}
  for(const m of minis.reverse()){m.rows.forEach((q,j)=>G.H.set(q,(m.j0+j)*N+m.i0));terrain.redo([[m.i0,m.j0,m.i1,m.j1]])}minis=[];
  if(Hs){Hs.rows.forEach((q,j)=>G.H.set(q,(Hs.j0+j)*N+Hs.i0));terrain.redo([[Hs.i0,Hs.j0,Hs.i1,Hs.j1]]);Hs=null}GR.clear();G.pit=null;G.U.burn.value.set(0,0,0,0);flush()}
