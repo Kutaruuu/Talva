@@ -1,7 +1,8 @@
 // Castles, the royal capital, 芒果城, the bandit camp, ruins, docks.
 import {dead,zones,push,hy,sea,col,wx,wz,rng,blocked,onRoad,soft,lamps,annu,solid as solid0,box,cyl,gable,hip,dome,blob,tube,face} from './core.js';
 import {spire,crown,needle,lancet,lord} from './gothic.js';
-import {capped,cone,witch} from './crest.js';
+import {capped,cone,witch,tint} from './crest.js';
+import {dress,dressRound,cap as spike} from './facade.js';
 import {temple,hall as watcher,facets,opens,centre,GY,SIZE} from './sanctum.js';
 import {broken,stump,shell,gateRuin,catapult,fallen,heap} from './ruin.js';
 import {rooms,keep,round,ring,torch,storeys,plan,skyway} from './rooms.js';
@@ -17,7 +18,7 @@ export const deepest=(x,z,r)=>{let m=hy(x,z);for(let i=0;i<8;i++)for(const k of[
 export function tower(x,y,z,r,h,roof,rc=RF,c=ST){{const b=Math.min(y-14,deepest(x,z,r*1.2));cyl(c,x,b,z,r*1.12,r,h+y-b,12)};cyl(DK,x,y+h,z,r,r*1.16,1.6,12);cyl(c,x,y+h+1.6,z,r*1.16,r*1.16,1.6,12);
  for(let i=0;i<12;i+=2){const a=(i+.5)/12*6.283;box(c,x+Math.cos(a)*r*1.05,y+h+3.2,z+Math.sin(a)*r*1.05,1.5,1.6,1.1,-a+1.571)}
  soft(()=>{for(let k=8;k<h-3;k+=11)for(let i=0;i<4;i++){const a=i*1.571+k*.4;box(BLK,x+Math.cos(a)*r*1.01,y+k,z+Math.sin(a)*r*1.01,.7,2.4,.7,-a+1.571,(i+k)%3?3:4)}});
- if(roof)cyl(rc,x,y+h+3.2,z,r*1.12,0,r*2.3,12,1);post(x,z,r*1.13)}
+ if(roof)spike(rc,x,y+h+3.2,z,r*1.02,r*2.5);post(x,z,r*1.13)}
 // ways into walled places: [x, z, outward x, outward z]
 export const gates=[];
 let gateRoof=RF;function gateway(x,z,r,h,c=ST,w=11){const C=Math.cos(r),S=Math.sin(r),y=hy(x,z);for(const s of[-1,1]){const u=s*(w/2+4.2);tower(x+u*C,y,z-u*S,4.4,h*1.25,1,gateRoof,c)}
@@ -44,6 +45,7 @@ const flat0=rf=>!(rf&&rf!=3);let CAP=0,HOLES=null;const RED2=0x55302b,BLU2=0x333
 function gateCastle(b,rc){const[X,Y,w0,d0,rot,h0]=b,[x,z]=P(X,Y),w=w0*X_,d=d0*Y_,h=h0,r=-(rot*Math.PI/180+F.a),C=Math.cos(r),S=Math.sin(r),q=(u,v)=>[x+u*C+v*S,z-u*S+v*C],y=hy(x,z),pw=18,ww=(w-pw)/2;
  for(const s of[-1,1]){const c=q(s*(pw/2+ww/2),0);box(DK,c[0],y-14,c[1],ww+1.6,14.2,d+1.6,r);keep(c[0],c[1],ww,d,r,y,h,ST,[s>0?2:3],true,s>0?'throne':'council',HOLES?.get('26'+(s>0?'b':'a'))||[]);ring(DK,c[0],y+h-1.4,c[1],ww+2,2,d+2,1.2,r);
   for(const[L,v,ax]of[[ww,d/2,0],[ww,-d/2,0],[d,s*ww/2,1]]){const n=Math.round(L/4.4);for(let i=0;i<=n;i++){const u=(i/n-.5)*L,p=ax?q(s*(pw/2+ww/2)+v,u):q(s*(pw/2+ww/2)+u,v);box(ST,p[0],y+h+.6,p[1],2.2,2.3,1.2,ax?r+1.571:r)}const m=Math.round(L/10);soft(()=>{for(let k=8;k<h-6;k+=10)for(let i=0;i<m;i++){const u=((i+.5)/m-.5)*L,p=ax?q(s*(pw/2+ww/2)+v,u):q(s*(pw/2+ww/2)+u,v);box(0x5a554c,p[0],y+k-.5,p[1],2.1,4.6,.35,ax?r+1.571:r,3);box(0x2b2a2c,p[0],y+k,p[1],1.2,3.6,.6,ax?r+1.571:r,(i+k)%3?3:4)}})}
+  dress(c[0],c[1],ww,d,r,y,h,[s>0?2:3],HOLES?.get('26'+(s>0?'b':'a'))||[],rc,s>0?1:4,false,[s>0?2:3]);
   capped(c[0],c[1],ww,d,r,y,h,s>0?1:9,rooms[rooms.length-1].legs.at(-1),rc)}
  for(const[v,t,k]of[[-d/2+9,18,1],[0,12,.8],[d/2-9,18,1]]){const p=q(0,v),a=17;box(ST,p[0],y+a+8.5,p[1],pw+1,h*k-a-8.5,t,r);for(let i=0;i<5;i++)for(const s of[-1,1]){const g=q(s*(pw/2-i*1.7-.6),v);box(ST,g[0],y+a+i*1.7-1.2,g[1],1.9,h*k-a-i*1.7,t,r)}
   for(const s of[-1,1])for(const e of[-1,1]){const g=q(s*(pw/2+.4),v+e*(t/2+.4)),j=q(s*(pw/2-.6),v+e*(t/2+1.6));cyl(DK,g[0],y-3,g[1],1.5,1.3,a+3,8);torch(j[0],y+5,j[1])}
@@ -56,17 +58,19 @@ function blk([X,Y,w,d,rot,h,rf],ruin=0,doors=[1],theme='hall',kind=0,id=''){cons
  if(CAP)h=Math.round(h*(flat0(rf)?1.3:1.2));const y=Math.max(hy(x,z),...[-1,0,1].flatMap(a=>[-1,0,1].map(b=>hy(...q(a*w*.48,b*d*.48))))),flat=!(rf&&rf!=3);box(DK,x,y-14,z,w+2.4,14.2,d+2.4,r);keep(x,z,w,d,r,y,h,c,doors,flat,theme,HOLES?.get(id)||[]);ring(DK,x,y+h-1.4,z,w+2.4,2,d+2.4,1.25,r);
  const per=(L,v,ax)=>{const n=Math.max(2,Math.round(L/4.4));for(let i=0;i<=n;i++){const u=(i/n-.5)*L,p=ax?q(v,u):q(u,v);box(c,p[0],y+h+.6,p[1],2.2,2.3,1.2,ax?r+1.571:r)}};per(w+1,-d/2-.4,0);per(w+1,d/2+.4,0);per(d+1,-w/2-.4,1);per(d+1,w/2+.4,1);
  const side=(L,v,ax,o,id)=>{const n=Math.max(1,Math.round(L/10));for(let k=7;k<h-5;k+=9.5)for(let i=0;i<n;i++){const u=((i+.5)/n-.5)*L;if(k==7&&doors.includes(id)&&Math.abs(u)<4)continue;const p=ax?q(v,u):q(u,v);box(0x5a554c,p[0],y+k-.5,p[1],2.1,4.2,.35,ax?r+1.571:r,3);box(0x2b2a2c,p[0],y+k,p[1],1.2,3.2,.6,ax?r+1.571:r,(i*7+k*3+o)%3<1.4?4:3)}};soft(()=>{side(w,-d/2,0,1,0);side(w,d/2,0,4,1);side(d,-w/2,1,2,2);side(d,w/2,1,5,3);for(let k=16;k<h-4;k+=19)ring(DK,x,y+k,z,w+.7,.7,d+.7,.6,r)});
- if(Math.min(w,d)>44&&!(CAP&&!flat))for(const a of[-1,1])for(const b of[-1,1]){const p=q(a*(w/2+1.7),b*(d/2+1.7));cyl(c,p[0],y-12,p[1],3.4,3.3,h+18,10);cyl(rf&&rf!=3?RC[rf]:DK,p[0],y+h+6,p[1],4.3,0,8,10,1)}
+ if(Math.min(w,d)>44&&!(CAP&&!flat))for(const a of[-1,1])for(const b of[-1,1]){const p=q(a*(w/2+1.7),b*(d/2+1.7));cyl(c,p[0],y-12,p[1],3.4,3.3,h+18,10);spike(rf&&rf!=3?RC[rf]:tint(+id||0),p[0],y+h+6,p[1],3.7,9)}
+ if(CAP)dress(x,z,w,d,r,y,h,doors,HOLES?.get(id)||[],flat?tint(+id||0):GCOL(rf),+id||0,Math.min(w,d)>44&&flat);
  if(!flat&&CAP){const m=Math.min(w,d);box(GCOL(rf),x,y+h-.3,z,w-2.6,m*.15+3,d-2.6,r,1,.52,.52);return crown(x,z,w,d,r,y,h,GCOL(rf),kind)}
  if(flat&&CAP&&Math.min(w,d)>27)return capped(x,z,w,d,r,y,h,+id||0,rooms[rooms.length-1].legs.at(-1));
  if(!flat){const m=Math.min(w,d);box(c,x,y+h,z,w*.84,3,d*.84,r);hip(RC[rf],x,y+h+3,z,w*.9,m*.5,d*.9,r)}return[x,y+h+(!flat?3+Math.min(w,d)*.5:1),z]}
 function rnd([X,Y,rr,h,rf],ruin=0,theme='hall',id=''){if(CAP&&h>30)h=rf==9?126:h*1.25;const[x,z]=P(X,Y),r=rr*1.17,own=/^r(8|9|10)$/.test(id);if(id=='r7')return temple(x,z,hy(x,z),HOLES?.get(id)||[]);const y=ruin?top(x,z,r*.7):hy(x,z);if(ruin){cyl(RU,x,y-10,z,r,r*.96,h*.55+10,16,0,0);cyl(BLK,x,y+h*.5,z,r*.8,r*.8,.3,16,3);for(let i=0;i<9;i++){const a=i*.7+R()*.3;box(RU,x+Math.cos(a)*r*.9,y+h*.55,z+Math.sin(a)*r*.9,r*.6,R()*h*.35,2.4,-a+1.571)}rubble(x,z,14,r*1.5);post(x,z,r);return}
- const c=rf==3?FREE:ST;cyl(DK,x,y-14,z,r+1.6,r+1.3,14.2,28);own?watcher(+id.slice(1)-8,x,z,r,y,h,HOLES?.get(id)||[]):round(x,z,r,y,h,c,theme,h,HOLES?.get(id)||[]);cyl(DK,x,y+h-.2,z,r*1.04,r*1.04,.8,24);const n=Math.round(r*1.2);for(let i=0;i<n;i++){const a=i/n*6.283;if((HOLES?.get(id)||[]).some(g=>g.roof&&Math.cos(g.a-a)>Math.cos(4.6/r)))continue;box(c,x+Math.cos(a)*r,y+h+.6,z+Math.sin(a)*r,2,2.2,1.2,-a+1.571)}
+ const c=rf==3?FREE:ST;cyl(DK,x,y-14,z,r+1.6,r+1.3,14.2,28);own?watcher(+id.slice(1)-8,x,z,r,y,h,HOLES?.get(id)||[]):round(x,z,r,y,h,c,theme,h,HOLES?.get(id)||[]);if(own)return;cyl(DK,x,y+h-.2,z,r*1.04,r*1.04,.8,24);const n=Math.round(r*1.2);for(let i=0;i<n;i++){const a=i/n*6.283;if((HOLES?.get(id)||[]).some(g=>g.roof&&Math.cos(g.a-a)>Math.cos(4.6/r)))continue;box(c,x+Math.cos(a)*r,y+h+.6,z+Math.sin(a)*r,2,2.2,1.2,-a+1.571)}
  const m=Math.max(5,Math.round(r*.55));soft(()=>{for(let k=7.4;k<h-4;k+=9.5)for(let i=0;i<m;i++){const a=(i+.5)/m*6.283;if((HOLES?.get(id)||[]).some(g=>Math.cos(g.a-a)>Math.cos(4/r)&&Math.abs(y+k-g.Y-1)<5))continue;box(0x2b2a2c,x+Math.cos(a)*(r-.05),y+k,z+Math.sin(a)*(r-.05),1.3,3.4,.5,-a+1.571,i%2?4:3)}});
+ if(CAP&&rf!=9)dressRound(x,z,r,y,h,rooms.at(-1).dr.map(q=>Math.atan2(q[3],q[2])),HOLES?.get(id)||[],rf==3?0x4a5a66:RC[rf],+id.slice(1)||0);
  if(rf==3&&CAP)cone(x,z,r,y,h,+id.slice(1)||0);
  else if(rf==9){const e=lord(x,z,r,y,h,BLU2,(X,Z,a)=>!onRoad(X,Z,4)&&!(HOLES?.get(id)||[]).some(g=>Math.cos(g.a-a)>.93));flags.push([x+Math.cos(.6)*(r-1.6),y+h+26.6,z+Math.sin(.6)*(r-1.6),1.2])}
  else if(rf==4)witch(x,z,r,y,h);
- else if(rf&&rf!=3)cyl(RC[rf],x,y+h+1,z,r*1.02,0,r*1.35,20,1)}
+ else if(rf&&rf!=3)CAP?cone(x,z,r,y,h,+id.slice(1)||0,RC[rf],{r1:3,r3:4,r2:2,r0:0}[id]??1):cyl(RC[rf],x,y+h+1,z,r*1.02,0,r*1.35,20,1)}
 // the drawn corridors become high bridges: pick a storey at each end, open the walls there, and join them
 export const bridges=[];
 function planBridges(c){HOLES=new Map();centre(...P(c.rnd[7][0],c.rnd[7][1]));const N=[],put=(id,o)=>{N.push(o);o.id=id;HOLES.set(id,[])};

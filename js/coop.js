@@ -21,7 +21,7 @@ export function coop(net,P,LISTS,X){const L=LISTS.flat();L.forEach((p,i)=>{p.i=i
  // ---- the wire: everything is checked before use
  const num=(v,m)=>typeof v=='number'&&isFinite(v)&&Math.abs(v)<m,arr=(a,n,k,m)=>Array.isArray(a)&&a.length<=n&&a.every(q=>Array.isArray(q)&&q.length==k&&q.every(v=>num(v,m)));
  net.me.hear=(q,o)=>{if(arr(o.m||[],16,8,1e5)&&arr(o.i||[],14,3,1e7)&&num(o.v,1e4))hear(q,o);if(Array.isArray(o.o)&&o.o.length==2&&num(o.o[0],1e4)&&num(o.o[1],2)){q.o=o.o}
-  if(Array.isArray(o.e)&&o.e.length<=6)for(const h of o.e){if(!Array.isArray(h)||h.length!=5||!num(h[1],1e9)||!num(h[2],1e3)||!num(h[3],2)||!num(h[4],2))continue;const old=q.hs??h[1]-1;if(h[1]<=old)continue;q.hs=h[1];if(h[0]===net.me.id&&net.world.f[0]>0)X.hit(Math.max(0,Math.min(120,h[2])),h[3],h[4],q)}
+  if(Array.isArray(o.e)&&o.e.length<=6)for(const h of o.e){if(!Array.isArray(h)||h.length!=5||!num(h[1],1e9)||!num(h[2],1e3)||!num(h[3],2)||!num(h[4],2))continue;const old=q.hs??h[1]-1;if(h[1]<=old)continue;q.hs=h[1];if(h[0]===net.me.id&&net.world.f[0]>0)X.hit(Math.max(0,Math.min(880,h[2])),h[3],h[4],q)}
   // words: repeated for a moment so that none gets lost, shown once, and never more than a handful at a time from one person
   if(Array.isArray(o.t)&&o.t.length==2&&num(o.t[0],1e14)&&typeof o.t[1]=='string'&&o.t[0]>(q.ts||0)){q.ts=o.t[0];const s=net.clean(o.t[1],100),t=now();q.tw=(q.tw||[]).filter(a=>t-a<8000);if(s&&q.tw.length<6){q.tw.push(t);X.chat(q,s)}}
   if(Array.isArray(o.u)&&o.u.length==3&&num(o.u[0],1e4)&&num(o.u[1],4)){if(q.ko===undefined)q.ko=o.u[0]<2?0:o.u[0];if(o.u[0]!=q.ko){q.ko=o.u[0];X.down(q,o.u[1],o.u[2]===net.me.id?net.me.name:net.peers.get(o.u[2])?.name||'')}}};
@@ -37,7 +37,14 @@ export function coop(net,P,LISTS,X){const L=LISTS.flat();L.forEach((p,i)=>{p.i=i
  net.me.hot2=()=>P.cave&&mates.length>0||out.length>0&&now()-out.at(-1)[5]<700||c.busy>now();
  // ---- teammates in the line of fire
  const alive=p=>p.x!==undefined&&(p.x>15000)==!!P.ug&&!(p.g&&!p.g[6]),free=(o,d,l)=>{if(P.cave){for(let t=.6;t<l-.5;t+=.6)if(sdf(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t)>0)return false;return true}return X.ray(o,d,l)>=l-.7};
- const give=(p,n,dx,dz)=>{n=Math.round(n);if(n<1)return;const q=out.find(h=>h[0]==p.id&&now()-h[5]<150);if(q){q[2]=Math.min(240,q[2]+n);return}out.push([p.id,(hs=Math.max(hs+1,Date.now()%1e9)),Math.min(240,n),+dx.toFixed(2),+dz.toFixed(2),now()]);X.mark()};
- c.ray=(o,d,s)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const[a,l]=raySeg(o,d,[p.x,p.y+.3,p.z],[p.x,p.y+1.65,p.z]),w=s.flame?.5+l*.12:.38+(s.pel>1?s.spread*l:0);if(a>w||l>s.range||l<.2||!free(o,d,l))continue;const h=Math.hypot(d[0],d[2])||1;give(p,(s.dmg*(s.pel>1?s.pel*Math.min(1,.4/(.2+s.spread*l)):1))*.5*Math.max(.3,1-l/s.range*.6),d[0]/h,d[2]/h)}};
- c.blast=(x,y,z,r,n)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const D=Math.hypot(p.x-x,p.y+1-y,p.z-z);if(D<r)give(p,n*.45*(1-D/(r*1.1)),(p.x-x)/(D||1),(p.z-z)/(D||1))}};
+ // how much room someone takes up: a person, the jet, or the whole machine
+ const vol=p=>p.s==4?[[p.x,p.y-26,p.z],[p.x,p.y+15,p.z],9]:p.s==3?[[p.x,p.y,p.z],[p.x,p.y,p.z],4.6]:[[p.x,p.y+.3,p.z],[p.x,p.y+1.65,p.z],.38],off=(p,x,y,z)=>{const[a,b,r]=vol(p);return Math.max(0,Math.hypot(p.x-x,Math.max(a[1],Math.min(b[1],y))-y,p.z-z)-(p.s>2?r:0))};
+ const give=(p,n,dx,dz)=>{const top=p.s>2?880:240;n=Math.round(n);if(n<1)return;const q=out.find(h=>h[0]==p.id&&now()-h[5]<150);if(q){q[2]=Math.min(top,q[2]+n);return}out.push([p.id,(hs=Math.max(hs+1,Date.now()%1e9)),Math.min(top,n),+dx.toFixed(2),+dz.toFixed(2),now()]);X.mark()};
+ c.ray=(o,d,s)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const[A1,B1,R1]=vol(p),big=p.s>2,[a,l]=raySeg(o,d,A1,B1),w=(big?R1:0)+(s.flame?.5+l*.12:(big?0:.38)+(s.pel>1?s.spread*l:0));if(a>w||l>s.range||l<.2||!free(o,d,Math.max(.3,l-(big?R1:0))))continue;const h=Math.hypot(d[0],d[2])||1;give(p,(big?s.al==1?.5:s.al==2?.3:1:1)*(s.dmg*(s.pel>1?s.pel*Math.min(1,.4/(.2+s.spread*l)):1))*.5*Math.max(.3,1-l/s.range*.6),d[0]/h,d[2]/h)}};
+ c.blast=(x,y,z,r,n,raw)=>{if(!net.world.f[0])return;for(const p of net.peers.values()){if(!alive(p))continue;const D=off(p,x,y+(p.s>2?0:-1),z);if(D<r)give(p,(p.s>2?raw?raw*.1:n*.9:n*.45)*(1-D/(r*1.1)),(p.x-x)/(D+1),(p.z-z)/(D+1))}};
+ // who stands in the way of something thick that flies: [how far, who]
+ c.mate=(o,d,l,w,not)=>{let b=null;for(const p of net.peers.values()){if(p.id===not||!alive(p)||p.s==2||p.s==5)continue;const[a,e,r]=vol(p),h=raySeg(o,d,a,e);if(h[0]<r+w&&h[1]<=l+.2&&(!b||h[1]<b[0]))b=[Math.max(0,h[1]-(p.s>2?r*.5:0)),p]}return b};
+ c.wound=(p,n,u)=>{if(net.world.f[0])give(p,n,u[0],u[2])};c.ff=()=>net.world.f[0]>0;
+ c.beam=(o,d,l,w,n)=>{for(const p of net.peers.values()){if(!alive(p))continue;const[a,e,r]=vol(p),h=raySeg(o,d,a,e);if(h[0]<r+w&&h[1]<=l)give(p,n,d[0],d[2])}};
+ c.at=(x,y,z,w)=>{for(const p of net.peers.values())if(alive(p)&&p.s!=2&&off(p,x,y,z)<w+.45)return true;return false};
  return c}
