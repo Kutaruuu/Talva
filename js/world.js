@@ -46,7 +46,9 @@ export function terrain(S,al,nm){
  for(let j=0;j<nC;j++)for(let i=0;i<nC;i++){let on=false;for(let b=0;b<=K&&!on;b+=4)for(let a=0;a<=K;a+=4){const x=Math.min(N-1,i*K+a),y=Math.min(N-1,j*K+b);if(G.SD[y*N+x]>125){on=true;break}}if(!on){wc.push({i,j,m:null,x:O+(i+.5)*K*C,z:O+(j+.5)*K*C});continue}
   const m=new T.Mesh(geo(i,j,small?8:4),M);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;root.add(m);ch.push({m,i,j,s:small?8:4,x:O+(i+.5)*K*C,z:O+(j+.5)*K*C})}
  terrain.redo=B=>{for(const c of ch)if(B.some(b=>b[0]<=(c.i+1)*K+1&&b[2]>=c.i*K-1&&b[1]<=(c.j+1)*K+1&&b[3]>=c.j*K-1)){c.m.geometry.dispose();c.m.geometry=geo(c.i,c.j,c.s)}};
- return(cam,max=2)=>{let k=0;{const lowc=cam.y<8;for(const c of wc){const d=lowc?Math.hypot(cam.x-c.x,cam.z-c.z):1e9;if(d<430&&!c.m&&!k){c.m=new T.Mesh(geo(c.i,c.j,2),M);c.m.receiveShadow=true;c.m.matrixAutoUpdate=false;root.add(c.m);k++}if(c.m)c.m.visible=d<430}}for(const c of ch){const d=Math.hypot(cam.x-c.x,cam.z-c.z,cam.y),s=d<(small?340:560)*VW?1:d<(small?900:1900)*VW?2:d<(small?3000:6500)?4:8;if(s==c.s||(s>c.s&&d<({1:680,2:2200,4:7200}[c.s])*(small?.6:1)))continue;if(k++>=max)return true;const g=geo(c.i,c.j,s);c.m.geometry.dispose();c.m.geometry=g;c.s=s}return k>0}}
+ return(cam,max=2)=>{let k=0;{const lowc=cam.y<8;for(const c of wc){const d=lowc?Math.hypot(cam.x-c.x,cam.z-c.z):1e9;if(d<430&&!c.m&&!k){c.m=new T.Mesh(geo(c.i,c.j,2),M);c.m.receiveShadow=true;c.m.matrixAutoUpdate=false;root.add(c.m);k++}if(c.m)c.m.visible=d<430}}{const L=[];for(const c of ch){const d=Math.hypot(cam.x-c.x,cam.z-c.z,cam.y),s=d<(small?340:560)*VW?1:d<(small?900:1900)*VW?2:d<(small?3000:6500)?4:8;if(s==c.s||(s>c.s&&d<({1:680,2:2200,4:7200}[c.s])*(small?.6:1)))continue;L.push([d,c,s])}
+  // the nearest first: right after a jump across the map the ground under one's feet must be the fine one
+  if(L.length>1)L.sort((a,b)=>a[0]-b[0]);const near=L.length&&L[0][0]<260&&L[0][1].s>2?5:0;for(const[,c,s]of L){if(k++>=max+near)return true;const g=geo(c.i,c.j,s);c.m.geometry.dispose();c.m.geometry=g;c.s=s}}return k>0}}
 // ---- sea with the Abyss as a hole, and the sky
 const AX=-2400,AZ=-3090,AR=750;
 export const SKY=[],SEA=[];

@@ -2,7 +2,8 @@
 // matter ends inside that masonry, a skin of facets is drawn, exactly as for a hole in the ground. And what opens up shows its rooms.
 import * as T from 'three';
 import {G,Buf,mat,around,mass,wallT,hollowed,STOREY,h0,small} from './core.js';
-import {D,left,limit,changed,brickAt,brickKey,brickId,point,raw,BR,Y0} from './field.js';
+import {D,left,limit,changed,brickAt,brickKey,brickId,point,raw,BR,Y0,AX0,SX,SY} from './field.js';
+const wxOf=i=>{const x=i*BR-3840;return x>=2976?x+SX:x};
 const H=.75,N=32,M=N+2,MM=M*M*M,CAP=small?60:420,FAR=small?160:400;
 let S0=null,hook={},Mt=null,Mi=null;const live=new Map(),pend=new Map(),K=new Float32Array(MM),S=new Float32Array(MM),SO=new Uint8Array(MM),VI=new Int32Array(MM),VP=new Float32Array(3*40000),VJ=new Uint8Array(40000);
 let PO=new Float32Array(9*30000),CO=new Uint8Array(12*30000),NO=new Int8Array(12*30000);
@@ -13,9 +14,9 @@ export const stat=()=>[live.size,pend.size,rooms.size];
 const hs=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};
 function kill(k){const m=live.get(k);if(m){S0.remove(m);m.geometry.dispose();live.delete(k)}}
 export function clear(){for(const k of[...live.keys()])kill(k);pend.clear();waved.clear();for(const q of rooms.values()){if(q.m){S0.remove(q.m);q.m.geometry.dispose()}for(const o of q.L)delete o.opened}rooms.clear();scan=0}
-function build(key){const[bi,bj,bk]=brickAt(key),X0=bi*BR-3840,Y1=bj*BR+Y0,Z0=bk*BR-3840,id=brickId(bi,bj,bk),wv=D.wave>0&&Math.hypot(X0+12-D.x,Z0+12-D.z)<D.wave,inner=G.pit&&Math.hypot(X0+12-G.pit[0],Z0+12-G.pit[1])<G.pit[2]*1.35;
+function build(key){const[bi,bj,bk]=brickAt(key),X0=wxOf(bi),Y1=bj*BR+Y0-(X0>AX0?SY:0),Z0=bk*BR-3840,id=brickId(bi,bj,bk),wv=D.wave>0&&Math.hypot(X0+12-D.x,Z0+12-D.z)<D.wave,inner=G.pit&&Math.hypot(X0+12-G.pit[0],Z0+12-G.pit[1])<G.pit[2]*1.35;
  // which walls, towers and roofs run through this cube
- const L=[];for(const o of around(X0+12,Z0+12,18)){if(o.free||o.y1+(o.k||0)<Y1-1||o.y0>Y1+BR+1||(o.r??Math.min(o.w,o.d))<.28)continue;if(inner?!o.nw:o.nw&&wv)continue;const e=(o.r??Math.hypot(o.w,o.d))*(o.dm?1.1:1.06)+.1;L.push([o,o.x,o.z,e*e,o.y0-.01,o.y1+(o.k||0)+.1,wallT(o)<1e8])}
+ const L=[];for(const o of around(X0+12,Z0+12,18)){if(o.free||o.pl||o.y1+(o.k||0)<Y1-1||o.y0>Y1+BR+1||(o.r??Math.min(o.w,o.d))<.28)continue;if(inner?!o.nw:o.nw&&wv)continue;const e=(o.r??Math.hypot(o.w,o.d))*(o.dm?1.1:1.06)+.1;L.push([o,o.x,o.z,e*e,o.y0-.01,o.y1+(o.k||0)+.1,wallT(o)<1e8])}
  if(!L.length){kill(key);return}
  let a0=0,a1=N,b0=0,b1=N,c0=0,c1=N;if(id>=0&&!wv){a0=b0=c0=99;a1=b1=c1=-1;for(let r=0;r<17;r++)for(let q=0;q<17;q++)for(let p=0;p<17;p++)if(point(id,p,q,r)<255){if(p<a0)a0=p;if(p>a1)a1=p;if(q<b0)b0=q;if(q>b1)b1=q;if(r<c0)c0=r;if(r>c1)c1=r}if(a1<0){kill(key);return}a0=Math.max(0,a0*2-2);b0=Math.max(0,b0*2-2);c0=Math.max(0,c0*2-2);a1=Math.min(N,a1*2+2);b1=Math.min(N,b1*2+2);c1=Math.min(N,c1*2+2)}
  // sample -1 is index 0, so that the cells before the first belong to the neighbour and nothing gapes between two cubes
@@ -46,6 +47,6 @@ function furnish(q){const b=new Buf(4000);for(const o of q.L){const t=wallT(o),h
  q.d=false;const g=b.geo();if(q.m){q.m.geometry.dispose();q.m.geometry=g}else{q.m=new T.Mesh(g,Mi);q.m.matrixAutoUpdate=false;q.m.receiveShadow=true;S0.add(q.m)}}
 // ---- after the wave of the bomb: the stumps round you get their faces too, a few cubes a frame
 const waved=new Set();let scan=0;function stumps(e){const n=small?3:7,w=2*n+1;for(let c=0;c<3;c++){const s=scan++%(w*w),i=Math.floor((e.x+3840)/BR)+s%w-n,k=Math.floor((e.z+3840)/BR)+(s/w|0)-n,X=i*BR-3828,Z=k*BR-3828;if(Math.hypot(X-D.x,Z-D.z)>D.wave)continue;const q=i*400+k;if(waved.has(q))continue;waved.add(q);let lo=1e9,hi=-1e9;for(let a=-12;a<=12;a+=4)for(let b=-12;b<=12;b+=4){const l=limit(X+a,Z+b);if(l<1e6&&l>-150){lo=Math.min(lo,l);hi=Math.max(hi,l)}}if(lo>1e8)continue;let top=-1e9;for(const o of around(X,Z,17))if(!o.free&&!o.f)top=Math.max(top,o.y1+(o.k||0));if(top<lo)continue;hi=Math.min(hi,top)+1;for(let j=Math.max(0,Math.floor((lo-1-Y0)/BR));j<=Math.min(13,Math.floor((hi-Y0)/BR));j++)pend.set(brickKey(i,j,k),0)}}
-export function tick(d,e,nuked){if(changed.size){for(const k of changed)if(!pend.has(k)){const[i,,l]=brickAt(k),s=Math.hypot(i*BR-3828-e.x,l*BR-3828-e.z);pend.set(k,live.has(k)?.1+Math.max(0,s-50)*.007:Math.max(0,s-120)*.003)}changed.clear()}if(nuked&&D.wave>200)stumps(e);if(!pend.size&&![...rooms.values()].some(q=>q.d))return;const t0=performance.now(),L=[];for(const[k,t]of pend){if(t>0){pend.set(k,t-d);continue}const[i,j,l]=brickAt(k),s=Math.hypot(i*BR-3828-e.x,j*BR+Y0+12-e.y,l*BR-3828-e.z);if(s<FAR)L.push([s-(live.has(k)?0:60),k])}L.sort((a,b)=>a[0]-b[0]);for(const[,k]of L){pend.delete(k);build(k);if(performance.now()-t0>(small?2.5:4))break}
+export function tick(d,e,nuked){if(changed.size){for(const k of changed)if(!pend.has(k)){const[i,,l]=brickAt(k),s=Math.hypot(wxOf(i)+12-e.x,l*BR-3828-e.z);pend.set(k,live.has(k)?.1+Math.max(0,s-50)*.007:Math.max(0,s-120)*.003)}changed.clear()}if(nuked&&D.wave>200)stumps(e);if(!pend.size&&![...rooms.values()].some(q=>q.d))return;const t0=performance.now(),L=[];for(const[k,t]of pend){if(t>0){pend.set(k,t-d);continue}const[i,j,l]=brickAt(k),X=wxOf(i),s=Math.hypot(X+12-e.x,j*BR+Y0+12-(X>AX0?SY:0)-e.y,l*BR-3828-e.z);if(s<FAR)L.push([s-(live.has(k)?0:60),k])}L.sort((a,b)=>a[0]-b[0]);for(const[,k]of L){pend.delete(k);build(k);if(performance.now()-t0>(small?2.5:4))break}
  for(const q of rooms.values())if(q.d){furnish(q);break}
  if(live.size>CAP){let b=null,bd=0;for(const[k,m]of live){const c=m.userData.c,s=Math.hypot(c[0]-e.x,c[2]-e.z);if(s>bd){bd=s;b=k}}if(b!==null){kill(b);pend.set(b,2)}}}

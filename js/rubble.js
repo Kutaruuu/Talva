@@ -1,6 +1,7 @@
 // What buildings leave behind: single stones, lengths of wall, drums, beams, planks and tiles. Every piece falls, bounces, slides down slopes that
 // are too steep for it and lies on whatever is under it, other rubble included, so heaps grow by themselves and always follow the ground.
 import * as T from 'three';
+import {caveFloor,sdf} from './mine.js';
 import {Buf,into,soft,box,blob,tube,cyl,face,hy,gfloor,standOn,small,rng,G} from './core.js';
 const Rn=Math.random,W=0xffffff,LIVE=small?90:420,V=T.Vector3,UP=new V(0,1,0),A=new V(),B=new V(),Q=new T.Quaternion(),Q2=new T.Quaternion(),M=new T.Matrix4(),SC=new V(),PO=new V(),C=new T.Color();
 // [build, half height, radius, how many]. The thin axis of every piece is y, so that it comes to rest on its broad side
@@ -30,34 +31,36 @@ let S0=null;const P=[],act=new Set(),near=new Map(),CE=8,nk=(x,z)=>Math.floor(x/
 // how high rubble already lies on every square metre
 const acc=new Map(),ak=(i,k)=>i*16384+k,av=(i,k)=>acc.get(ak(i,k))||0;
 export const lie=(x,z)=>{if(!acc.size)return 0;const u=x-.5,v=z-.5,i=Math.floor(u),k=Math.floor(v),a=u-i,b=v-k;return(av(i,k)*(1-a)+av(i+1,k)*a)*(1-b)+(av(i,k+1)*(1-a)+av(i+1,k+1)*a)*b};
-const under=(x,z,y)=>{const g=standOn(x,z,y,gfloor(x,z,y));return Math.abs(g-hy(x,z))<.7?g+lie(x,z):g};
+const CV=5e8,lieC=(x,z)=>{const u=x-.5,v=z-.5,i=Math.floor(u),k=Math.floor(v),a=u-i,b=v-k,q=(i,k)=>acc.get(ak(i,k)+CV)||0;return(q(i,k)*(1-a)+q(i+1,k)*a)*(1-b)+(q(i,k+1)*(1-a)+q(i+1,k+1)*a)*b};
+// cv: down in the mine, where the floor is whatever lies under this height
+const under=(x,z,y,cv)=>{if(cv){const f=caveFloor(x,y,z);return f+lieC(x,z)}const g=standOn(x,z,y,gfloor(x,z,y));return Math.abs(g-hy(x,z))<.7?g+lie(x,z):g};
 export const all=()=>P;export const count=()=>[P.length,act.size,acc.size];
 export function setup(S){S0=S;const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide});for(const s of SH){const g=into(new Buf(600),()=>soft(s.f)).geo();s.m=new T.InstancedMesh(g,mt,s.n);s.m.count=1;s.m.instanceMatrix.array.fill(0);s.m.frustumCulled=false;s.m.castShadow=s.m.receiveShadow=true;s.m.setColorAt(0,C.set(W));S.add(s.m);s.L=new Array(s.n).fill(null);s.at=0;s.d=false}}
 const unlie=p=>{if(p.c)for(const[k,h]of p.c){const v=(acc.get(k)||0)-h;v<.01?acc.delete(k):acc.set(k,v)}p.c=null},unlist=p=>{if(p.nk!==undefined){const L=near.get(p.nk);if(L){const i=L.indexOf(p);if(i>=0)L.splice(i,1);if(!L.length)near.delete(p.nk)}p.nk=undefined}};
 function drop(p){unlie(p);unlist(p);act.delete(p);const i=P.indexOf(p);if(i>=0)P.splice(i,1);p.sh.L[p.i]=null}
 // a piece of kind k (see SH), let go somewhere with some speed
-export function add(k,x,y,z,vx,vy,vz,c,s=1){if(!S0||act.size>=LIVE)return false;const q=SH[k];let i=q.at;const old=q.L[i];if(old)drop(old);q.at=(i+1)%q.n;const p={sh:q,i,x,y,z,vx,vy,vz,s,h:q.h*s,r:q.r*s,q:new T.Quaternion().setFromEuler(new T.Euler(Rn()*6,Rn()*6,Rn()*6)),wx:(Rn()-.5)*9/s,wy:(Rn()-.5)*5,wz:(Rn()-.5)*9/s,ya:Rn()*6.28,tl:(Rn()-.5)*(k==8||k==14?.1:.55),tm:(Rn()-.5)*(k==8||k==14?.1:.5),t:0,n:0,c:null,snd:0};q.L[i]=p;P.push(p);act.add(p);q.m.setColorAt(i,C.set(c));q.m.instanceColor.needsUpdate=true;q.m.count=Math.max(q.m.count,i+1);return true}
+export function add(k,x,y,z,vx,vy,vz,c,s=1,cv=0){if(!S0||act.size>=LIVE)return false;const q=SH[k];let i=q.at;const old=q.L[i];if(old)drop(old);q.at=(i+1)%q.n;const p={sh:q,i,x,y,z,vx,vy,vz,s,h:q.h*s,r:q.r*s,q:new T.Quaternion().setFromEuler(new T.Euler(Rn()*6,Rn()*6,Rn()*6)),wx:(Rn()-.5)*9/s,wy:(Rn()-.5)*5,wz:(Rn()-.5)*9/s,ya:Rn()*6.28,tl:(Rn()-.5)*(k==8||k==14?.1:.55),tm:(Rn()-.5)*(k==8||k==14?.1:.5),t:0,n:0,c:null,snd:0,cv};q.L[i]=p;P.push(p);act.add(p);q.m.setColorAt(i,C.set(c));q.m.instanceColor.needsUpdate=true;q.m.count=Math.max(q.m.count,i+1);return true}
 // which kind suits a surface: 0 stone, 1 tiles, 2 wood, 3 plaster
 const pickOf=(m,big)=>{const L=m==2?WOOD:m==1?TILE:m==3?PLAS:STONE;let k=L[Rn()*L.length|0];if(big<.6&&(k==3||k==4||k==15))k=1;return k};
 export const piece=(m,x,y,z,vx,vy,vz,c,s)=>{const k=pickOf(m,s);return add(k,x,y,z,vx,vy,vz,k==12||k==2&&m==3?0xd8d0be:c,s*(k==3||k==4?.75:1))};
 // everything lying in a circle is loose again: the ground went, or something hit it
-export function wake(x,z,r,kick=0,y){for(let a=Math.floor((x-r)/CE);a<=Math.floor((x+r)/CE);a++)for(let b=Math.floor((z-r)/CE);b<=Math.floor((z+r)/CE);b++){const L=near.get(a*8192+b);if(L)for(const p of[...L]){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d>r||y!==undefined&&Math.abs(p.y-y)>r+3||act.size>=LIVE)continue;unlie(p);unlist(p);p.rest=0;p.n=0;p.t=0;act.add(p);if(kick){const f=kick*(1.15-d/r)/Math.sqrt(p.s);p.vx=dx/(d||1)*f+(Rn()-.5)*f*.5;p.vz=dz/(d||1)*f+(Rn()-.5)*f*.5;p.vy=f*(.5+Rn()*.7);p.wx=(Rn()-.5)*f;p.wz=(Rn()-.5)*f}else p.vx=p.vy=p.vz=0}}}
+export function wake(x,z,r,kick=0,y,cv=0){for(let a=Math.floor((x-r)/CE);a<=Math.floor((x+r)/CE);a++)for(let b=Math.floor((z-r)/CE);b<=Math.floor((z+r)/CE);b++){const L=near.get(a*8192+b);if(L)for(const p of[...L]){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d>r||!!p.cv!=!!cv||y!==undefined&&Math.abs(p.y-y)>r+3||act.size>=LIVE)continue;unlie(p);unlist(p);p.rest=0;p.n=0;p.t=0;act.add(p);if(kick){const f=kick*(1.15-d/r)/Math.sqrt(p.s);p.vx=dx/(d||1)*f+(Rn()-.5)*f*.5;p.vz=dz/(d||1)*f+(Rn()-.5)*f*.5;p.vy=f*(.5+Rn()*.7);p.wx=(Rn()-.5)*f;p.wz=(Rn()-.5)*f}else p.vx=p.vy=p.vz=0}}}
 export function clear(){for(const s of SH){s.L.fill(null);s.at=0;if(s.m)s.m.count=0}P.length=0;act.clear();near.clear();acc.clear()}
 const put=p=>{M.compose(PO.set(p.x,p.y,p.z),p.q,SC.setScalar(p.s));p.sh.m.setMatrixAt(p.i,M);p.sh.d=true};
 let at0=0;export function tick(d,dust){
  // whatever has lost the ground under it falls again
- for(let k=0;k<14&&k<P.length;k++){const p=P[at0++%P.length];if(p.rest&&act.size<LIVE&&p.y-under(p.x,p.z,p.y+.7)>1){unlie(p);unlist(p);p.rest=0;p.n=p.t=0;p.vx=p.vy=p.vz=0;act.add(p)}}
- if(!act.size)return;d=Math.min(d,.05);for(const p of act){p.t+=d;p.vy-=22*d;p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;const S=under(p.x,p.z,p.y+.7),e=p.n?p.h:p.r*.45;
+ for(let k=0;k<14&&k<P.length;k++){const p=P[at0++%P.length];if(p.rest&&act.size<LIVE&&p.y-under(p.x,p.z,p.y+.7,p.cv)>1){unlie(p);unlist(p);p.rest=0;p.n=p.t=0;p.vx=p.vy=p.vz=0;act.add(p)}}
+ if(!act.size)return;d=Math.min(d,.05);for(const p of act){p.t+=d;p.vy-=22*d;p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;if(p.cv&&sdf(p.x,p.y+.3,p.z)>-.25){p.x-=p.vx*d*1.5;p.z-=p.vz*d*1.5;p.vx*=-.3;p.vz*=-.3}const S=under(p.x,p.z,p.y+.7,p.cv),e=p.n?p.h:p.r*.45;
   if(p.y-e<S){
    // which way the ground falls off here, rubble included
-   const o=Math.max(.6,Math.min(1.3,p.r*.7)),a=under(p.x+o,p.z,p.y+1)-under(p.x-o,p.z,p.y+1),b=under(p.x,p.z+o,p.y+1)-under(p.x,p.z-o,p.y+1),gx=Math.max(-2.2,Math.min(2.2,a/(2*o))),gz=Math.max(-2.2,Math.min(2.2,b/(2*o))),l=Math.hypot(gx,1,gz),nx=-gx/l,ny=1/l,nz=-gz/l,vn=p.vx*nx+p.vy*ny+p.vz*nz;p.y=S+e;p.n++;
+   const o=Math.max(.6,Math.min(1.3,p.r*.7)),a=under(p.x+o,p.z,p.y+1,p.cv)-under(p.x-o,p.z,p.y+1,p.cv),b=under(p.x,p.z+o,p.y+1,p.cv)-under(p.x,p.z-o,p.y+1,p.cv),gx=Math.max(-2.2,Math.min(2.2,a/(2*o))),gz=Math.max(-2.2,Math.min(2.2,b/(2*o))),l=Math.hypot(gx,1,gz),nx=-gx/l,ny=1/l,nz=-gz/l,vn=p.vx*nx+p.vy*ny+p.vz*nz;p.y=S+e;p.n++;
    if(vn<0){const k=vn<-4?1.22:1;p.vx-=nx*vn*k;p.vy-=ny*vn*k;p.vz-=nz*vn*k;if(vn<-5&&p.s>.7&&p.snd<2){p.snd++;dust?.(p.x,S+.2,p.z,p.s)}if(vn<-3){const f=Math.min(8,-vn*.6);p.wx=(Rn()-.5)*f;p.wz=(Rn()-.5)*f}}
    // friction holds on anything up to about 35 degrees; steeper than that it keeps sliding
    const v=Math.hypot(p.vx,p.vy,p.vz),fr=Math.min(v,(.68*22*ny+v*1.6)*d);if(v>1e-4){p.vx-=p.vx/v*fr;p.vy-=p.vy/v*fr;p.vz-=p.vz/v*fr}
    const u=Math.exp(-d*5);p.wx*=u;p.wy*=u;p.wz*=u;A.set(nx+p.tl*(1-Math.min(1,l-1)),ny,nz+p.tm*(1-Math.min(1,l-1))).normalize();Q.setFromUnitVectors(UP,A).multiply(Q2.setFromAxisAngle(UP,p.ya));p.q.slerp(Q,Math.min(1,d*(v<4?9:2.5)));
    if((p.mt=(p.mt||0)+d)>.45){p.still=Math.hypot(p.x-(p.ox??1e9),p.z-(p.oz??1e9))<.12;p.ox=p.x;p.oz=p.z;p.mt=0}if(p.still&&p.n>5||p.t>9){p.still=false;p.ox=undefined;p.q.copy(Q);p.y=S+p.h*.75;act.delete(p);p.rest=1;p.nk=nk(p.x,p.z);const N=near.get(p.nk);N?N.push(p):near.set(p.nk,[p]);
     // it is part of the heap now
-    if(Math.abs(S-lie(p.x,p.z)-hy(p.x,p.z))<.8){p.c=[];const R=Math.max(.8,p.r*.85);for(let i=Math.floor(p.x-R);i<=p.x+R;i++)for(let k=Math.floor(p.z-R);k<=p.z+R;k++){const q=1-Math.hypot(i+.5-p.x,k+.5-p.z)/(R+.45);if(q<=0)continue;const h=p.h*1.25*Math.min(1,q*1.7);if(h<.03)continue;const c=ak(i,k);acc.set(c,Math.min(9,(acc.get(c)||0)+h));p.c.push([c,h])}}}}
+    if(p.cv||Math.abs(S-lie(p.x,p.z)-hy(p.x,p.z))<.8){p.c=[];const R=Math.max(.8,p.r*.85);for(let i=Math.floor(p.x-R);i<=p.x+R;i++)for(let k=Math.floor(p.z-R);k<=p.z+R;k++){const q=1-Math.hypot(i+.5-p.x,k+.5-p.z)/(R+.45);if(q<=0)continue;const h=p.h*1.25*Math.min(1,q*1.7);if(h<.03)continue;const c=ak(i,k)+(p.cv?CV:0);acc.set(c,Math.min(9,(acc.get(c)||0)+h));p.c.push([c,h])}}}}
   else p.n=Math.max(0,p.n-1);
-  if(!p.rest){const w=Math.hypot(p.wx,p.wy,p.wz);if(w>.05)p.q.premultiply(Q.setFromAxisAngle(A.set(p.wx/w,p.wy/w,p.wz/w),w*d))}put(p);if(p.y<-120)drop(p)}
+  if(!p.rest){const w=Math.hypot(p.wx,p.wy,p.wz);if(w>.05)p.q.premultiply(Q.setFromAxisAngle(A.set(p.wx/w,p.wy/w,p.wz/w),w*d))}put(p);if(p.y<(p.x>15000?-980:p.cv?-260:-120))drop(p)}
  for(const s of SH)if(s.d){s.m.instanceMatrix.needsUpdate=true;s.d=false}}

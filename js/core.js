@@ -17,16 +17,16 @@ export async function loadHeights(prog){
 }
 export async function loadMini(){const im=await createImageBitmap(await(await fetch('mini.jpg')).blob()),c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);G.mini=g.getImageData(0,0,1024,1024).data}
 const bil=(a,x,z)=>{let u=(x-O)/C-.5,v=(z-O)/C-.5;u=u<0?0:u>N-1.01?N-1.01:u;v=v<0?0:v>N-1.01?N-1.01:v;const i=u|0,j=v|0,p=j*N+i;u-=i;v-=j;return(a[p]*(1-u)+a[p+1]*u)*(1-v)+(a[p+N]*(1-u)+a[p+N+1]*u)*v};
-export const h0=(x,z)=>(bil(G.H,x,z)/65535*1.6-.2)*V;           // the ground as it was made
+export const h0=(x,z)=>x>15000&&G.ug?G.ug.h0(x,z):(bil(G.H,x,z)/65535*1.6-.2)*V;           // the ground as it was made
 // tiles of ground that have been dug into (ground.js): 24 m squares on the points of the height grid
 export const TS=24,TO=O+1.5,PG=320;const tileAt=(x,z)=>{const i=Math.floor((x-TO)/TS),j=Math.floor((z-TO)/TS);return i<0||j<0||i>=PG||j>=PG?null:G.PT[j*PG+i]};
-export const hy=(x,z)=>{if(G.PT){const t=tileAt(x,z);if(t)return t.hy(x,z)}return h0(x,z)};
-export const earth=(x,y,z)=>{if(G.PT){const t=tileAt(x,z);if(t)return t.val(x,y,z)>0}return y<h0(x,z)};
+export const hy=(x,z)=>{if(x>15000&&G.ug)return G.ug.hy(x,z);if(G.PT){const t=tileAt(x,z);if(t)return t.hy(x,z)}return h0(x,z)};
+export const earth=(x,y,z)=>{if(x>15000&&G.ug)return G.ug.solid(x,y,z)>0;if(G.PT){const t=tileAt(x,z);if(t)return t.val(x,y,z)>0}return y<h0(x,z)};
 // inside a shaft or under an overhang: is there open space at y although the surface is higher up
-export const hollow=(x,y,z)=>!!G.PT&&!!tileAt(x,z)&&y<hy(x,z)-.9&&!earth(x,y+.95,z);
+export const hollow=(x,y,z)=>!!G.PT&&x<15000&&!!tileAt(x,z)&&y<hy(x,z)-.9&&!earth(x,y+.95,z);
 // the floor under a point in there, and the roof over it
-export const gfloor=(x,z,y)=>{if(!G.PT)return h0(x,z);const h=hy(x,z);if(!(y<h-.05))return h;const t=tileAt(x,z);if(!t)return h;let q=y+.95;if(t.val(x,q,z)>0){q=y+1.6;if(y<h-1.2&&t.val(x,q,z)<=0);else return y<h-3?y+.6:h}for(let i=0;i<160;i++){if(t.val(x,q-.2,z)>0){for(let k=0;k<4;k++)if(t.val(x,q-.05,z)<=0)q-=.05;return q}q-=.2}return q};
-export const groof=(x,z,y)=>{if(!G.PT)return 1e9;const t=tileAt(x,z);if(!t||y>t.hy(x,z)-.6||t.val(x,y+1,z)>0)return 1e9;for(let q=y+1;q<y+14;q+=.2)if(t.val(x,q,z)>0)return q;return 1e9};
+export const gfloor=(x,z,y)=>{if(x>15000&&G.ug)return G.ug.at(x,z,y);if(!G.PT)return h0(x,z);const h=hy(x,z);if(!(y<h-.05))return h;const t=tileAt(x,z);if(!t)return h;let q=y+.95;if(t.val(x,q,z)>0){q=y+1.6;if(y<h-1.2&&t.val(x,q,z)<=0);else return y<h-3?y+.6:h}for(let i=0;i<160;i++){if(t.val(x,q-.2,z)>0){for(let k=0;k<4;k++)if(t.val(x,q-.05,z)<=0)q-=.05;return q}q-=.2}return q};
+export const groof=(x,z,y)=>{if(!G.PT||x>15000)return 1e9;const t=tileAt(x,z);if(!t||y>t.hy(x,z)-.6||t.val(x,y+1,z)>0)return 1e9;for(let q=y+1;q<y+14;q+=.2)if(t.val(x,q,z)>0)return q;return 1e9};
 export const sea=(x,z)=>(bil(G.SD,x,z)-128)*C;               // metres from the shore, + on land
 export const col=(x,z)=>{const i=Math.max(0,Math.min(1023,(x-O)/SZ*1024|0)),j=Math.max(0,Math.min(1023,(z-O)/SZ*1024|0)),k=(j*1024+i)*4,d=G.mini;return[d[k],d[k+1],d[k+2]]};
 // ---- colliders in a spatial hash. Each has a bottom y0 and a top y1, so you can walk under, over and on top of things.
@@ -60,7 +60,7 @@ const deepIn=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;return o.r!==undefined?o.r-Math.h
 // is this point inside something solid
 export function inside(x,y,z){const L=near(x,z);if(L)for(const o of L){if(o.y0>y||o.y1+o.k<y)continue;const t=topAt(o,x,z,0);if(t!==null&&t>=y){if(DD0()&&!o.free&&(empty(o,x,y,z)||gone(x,y,z,o.nw)))continue;return o}}return null}
 // how far a shot flies before it meets the ground or a wall
-export function rayHit(x,y,z,dx,dy,dz,max){for(let d=.3;d<max;){const X=x+dx*d,Y=y+dy*d,Z=z+dz*d,g=Y-hy(X,Z);if(g<0&&(!G.PT||earth(X,Y,Z)))return d;if(inside(X,Y,Z))return d;d+=d<40?.35:d<160?.7:1.6}return max}
+export function rayHit(x,y,z,dx,dy,dz,max){for(let d=.3;d<max;){const X=x+dx*d,Y=y+dy*d,Z=z+dz*d,g=Y-hy(X,Z);if(X>15000&&G.ug){if(G.ug.solid(X,Y,Z)>0)return d}else if(g<0&&(!G.PT||earth(X,Y,Z)))return d;if(inside(X,Y,Z))return d;d+=d<40?.35:d<160?.7:1.6}return max}
 export function standOn(x,z,y,g){const L=near(x,z);if(L)for(const o of L){if(o.y0>y+STEP)continue;const t=topAt(o,x,z,o.f?.02:.12);if(t!==null&&t<=y+STEP&&t>g){if(DD0()&&!o.free&&gone(x,t-.25,z,o.nw))continue;g=t}else if(DD0()&&!o.free&&!o.st&&t!==null&&y<t-2&&y>o.y0&&wallT(o)<1e8&&deepIn(o,x,z)>wallT(o)-.3){const b=o.fb??=h0(o.x,o.z)+.15,q=b+Math.floor((y+STEP-b)/STOREY)*STOREY;if(q>g&&q>o.y0&&!gone(x,q-.2,z,o.nw))g=q}}return g}
 export function ceiling(x,z,y){let c=G.PT?groof(x,z,y):1e9;const L=near(x,z);if(L)for(const o of L)if(o.y0>=y+1.1&&o.y0<c&&topAt(o,x,z,0)!==null&&!(DD0()&&!o.free&&gone(x,o.y0+.2,z,o.nw)))c=o.y0;return c}
 // walls that have been shot open: the hole lets you through, and past it there is a room, not solid stone
