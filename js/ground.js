@@ -7,6 +7,7 @@ import {carve as clear3} from './field.js';
 const Q=1.5,M=16,S=M+3,SS=S*S,CAP=small?1500:6000,WARM=small?330:640,R=Math.random;let S0=null,Mt=null,hook={},cnt=0;
 const live=new Set(),wait=[];
 export const setup=(S,mat,h)=>{S0=S;Mt=mat.clone();Mt.onBeforeCompile=mat.onBeforeCompile;Mt.customProgramCacheKey=()=>'ground';hook=h};
+export const sample=()=>Mt;
 export const stat=()=>[live.size,wait.length,BLK.size];
 const at=(i,j)=>i<0||j<0||i>=PG||j>=PG?null:G.PT?.[j*PG+i];
 class Tile{
