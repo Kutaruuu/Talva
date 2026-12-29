@@ -2,8 +2,8 @@
 // falls below nothing, there is nothing. It is the same idea as the ground (ground.js): holes are smooth shapes with facets, not blocks.
 // Shaders look it up and leave the pixel out, hitboxes ask the same question, and break.js draws the broken faces.
 import * as T from 'three';
-export const BS=1.5,Y0=-30,BR=24;                              // a brick is 24 m a side: 16 steps, 17 points, the last ones shared with the next brick
-const few=matchMedia('(max-width:700px)').matches,AX=few?16:32,AY=few?8:16,AZ=few?4:16,NB=AX*AY*AZ,P=17,PP=P*P*P,GX=320,GY=14,K=40;
+export const F0_=7680;export const BS=1.5,Y0=-30,BR=24;                              // a brick is 24 m a side: 16 steps, 17 points, the last ones shared with the next brick
+const few=matchMedia('(max-width:700px)').matches,AX=few?16:32,AY=few?8:16,AZ=few?4:16,NB=AX*AY*AZ,P=17,PP=P*P*P,GX=640,F0=7680,GY=14,K=40;
 const one3=f=>{const t=new T.Data3DTexture(new Uint8Array(f==T.RGFormat?2:1),1,1,1);t.format=f;t.unpackAlignment=1;t.needsUpdate=true;return t},oneF=()=>{const t=new T.DataTexture(new Float32Array(1),1,1,T.RedFormat,T.FloatType);t.needsUpdate=true;return t};
 export const FU={dI:{value:one3(T.RGFormat)},dV:{value:one3(T.RedFormat)},wH:{value:oneF()},dO:{value:new T.Vector4()},wv:{value:new T.Vector4()}};
 export const G1={load:0};
@@ -16,7 +16,7 @@ export const glslOf=(nw,off)=>`${nw?'#define NOWAVE\n':''}uniform highp sampler3
 #ifndef NOWAVE
   if(wv.z>0.){vec2 e=p.xz-wv.xy;if(dot(e,e)<wv.z*wv.z){vec2 o=.9*vec2(sin(p.y*1.3+p.z*.7),sin(p.y*1.1+p.x*.8));if(p.y>texelFetch(wH,clamp(ivec2((e+o)/wv.w+256.),ivec2(0),ivec2(511)),0).r)return 0.;}}
 #endif
-  if(dO.x<.5)return 1.;${off?`p+=vec3(${off.map(v=>v.toFixed(3)).join()});`:'if(p.x>15000.)p+=vec3(-16590.,900.,0.);'}vec3 q=(p-vec3(-3840.,${Y0}.,-3840.))/${BR}.;ivec3 b=ivec3(floor(q));if(b.x<0||b.y<0||b.z<0||b.x>${GX-1}||b.y>${GY-1}||b.z>${GX-1})return 1.;
+  if(dO.x<.5)return 1.;${off?`p+=vec3(${off.map(v=>v.toFixed(3)).join()});`:'if(p.x>15000.)p+=vec3(-13614.,900.,0.);'}vec3 q=(p-vec3(-${F0}.,${Y0}.,-${F0}.))/${BR}.;ivec3 b=ivec3(floor(q));if(b.x<0||b.y<0||b.z<0||b.x>${GX-1}||b.y>${GY-1}||b.z>${GX-1})return 1.;
   vec4 i=texelFetch(dI,b,0);int id=int(i.r*255.+.5)+int(i.g*255.+.5)*256;if(id==0)return 1.;id--;
   vec3 a=vec3(float(id%${AX}),float((id/${AX})%${AY}),float(id/${AX*AY}));return texture(dV,(a*${P}.+(q-vec3(b))*16.+.5)/vec3(${AX*P}.,${AY*P}.,${AZ*P}.)).r;}
  float dq(vec3 p){return ds(p)<.5?1.:0.;}`;export const glsl=glslOf(false);
@@ -28,8 +28,8 @@ export const ready=()=>open();
 const key=(i,j,k)=>(k*GY+j)*GX+i,idOf=(i,j,k)=>{if(i<0||j<0||k<0||i>=GX||j>=GY||k>=GX)return-1;const o=key(i,j,k)*2;return IX[o]+IX[o+1]*256-1};
 export const brickAt=k=>[k%GX,(k/GX|0)%GY,k/(GX*GY)|0],brickKey=key;
 // how much is left at a point, in metres: below nothing it is gone. The wave of the bomb is not counted here
-export const AX0=15000,SX=16590,SY=900;
-export function left(x,y,z){if(!D.on)return 3;if(x>AX0){x-=SX;y+=SY}const a=(x+3840)/BR,b=(y-Y0)/BR,c=(z+3840)/BR,i=Math.floor(a),j=Math.floor(b),k=Math.floor(c),id=idOf(i,j,k);if(id<0)return 3;let u=(a-i)*16,v=(b-j)*16,w=(c-k)*16;const p=Math.min(15,u|0),q=Math.min(15,v|0),r=Math.min(15,w|0),o=id*PP+(r*P+q)*P+p;u-=p;v-=q;w-=r;const f=o=>(V[o]*(1-u)+V[o+1]*u)*(1-v)+(V[o+P]*(1-u)+V[o+P+1]*u)*v;return((f(o)*(1-w)+f(o+P*P)*w)-127.5)/K}
+export const AX0=15000,SX=13614,SY=900;
+export function left(x,y,z){if(!D.on)return 3;if(x>AX0){x-=SX;y+=SY}const a=(x+F0)/BR,b=(y-Y0)/BR,c=(z+F0)/BR,i=Math.floor(a),j=Math.floor(b),k=Math.floor(c),id=idOf(i,j,k);if(id<0)return 3;let u=(a-i)*16,v=(b-j)*16,w=(c-k)*16;const p=Math.min(15,u|0),q=Math.min(15,v|0),r=Math.min(15,w|0),o=id*PP+(r*P+q)*P+p;u-=p;v-=q;w-=r;const f=o=>(V[o]*(1-u)+V[o+1]*u)*(1-v)+(V[o+P]*(1-u)+V[o+P+1]*u)*v;return((f(o)*(1-w)+f(o+P*P)*w)-127.5)/K}
 export function gone(x,y,z,nw){if(!nw&&D.wave>0){const e=x-D.x,f=z-D.z;if(e*e+f*f<D.wave*D.wave&&y>limit(x,z))return true}return D.on&&left(x,y,z)<0}
 // one point of the cloud by its number within a brick (may run over into the neighbours): used by break.js
 export const point=(id,p,q,r)=>V[id*PP+(r*P+q)*P+p];export const raw=()=>V;export const brickId=(i,j,k)=>idOf(i,j,k);
@@ -37,8 +37,8 @@ export const point=(id,p,q,r)=>V[id*PP+(r*P+q)*P+p];export const raw=()=>V;expor
 let CE=4;export const cell=v=>{CE=v};export const limit=(x,z)=>{const i=Math.floor((x-D.x)/CE)+256,j=Math.floor((z-D.z)/CE)+256;return i<0||j<0||i>511||j>511?1e9:LIM[j*512+i]};
 // take something away. f(x,y,z): signed distance in metres, negative inside the shape that goes; or true/false for whole points
 // low(x,z): nothing below this height goes, 1e9 leaves the column alone. Answers with how many points went
-export function carve(x0,y0,z0,x1,y1,z1,f,low){if(x0>AX0){const g=f,l=low;x0-=SX;x1-=SX;y0+=SY;y1+=SY;f=g&&((x,y,z)=>g(x+SX,y-SY,z));low=l&&((x,z)=>l(x+SX,z)+SY)}open();let n=0;const gd=x0>2900&&guards.find(q=>x1>q.x0&&x0<q.x1&&z1>q.z0&&z0<q.z1);if(gd)gd.hit(x0,y0,z0,x1,y1,z1);const i0=Math.floor((x0-1.6+3840)/BR),i1=Math.floor((x1+1.6+3840)/BR),j0=Math.max(0,Math.floor((y0-1.6-Y0)/BR)),j1=Math.min(GY-1,Math.floor((y1+1.6-Y0)/BR)),k0=Math.floor((z0-1.6+3840)/BR),k1=Math.floor((z1+1.6+3840)/BR);
- for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++){if(i<0||k<0||i>=GX||k>=GX)continue;const X0=i*BR-3840,Z0=k*BR-3840,a0=Math.max(0,Math.floor((x0-X0)/BS)-1),a1=Math.min(16,Math.ceil((x1-X0)/BS)+1),c0=Math.max(0,Math.floor((z0-Z0)/BS)-1),c1=Math.min(16,Math.ceil((z1-Z0)/BS)+1);if(a0>a1||c0>c1)continue;let lo=null;if(low){lo=new Float32Array(P*P);let m=1e9;for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const h=lo[c*P+a]=low(X0+a*BS,Z0+c*BS);if(h<m)m=h}if(m>1e8)continue}
+export function carve(x0,y0,z0,x1,y1,z1,f,low){if(x0>AX0){const g=f,l=low;x0-=SX;x1-=SX;y0+=SY;y1+=SY;f=g&&((x,y,z)=>g(x+SX,y-SY,z));low=l&&((x,z)=>l(x+SX,z)+SY)}open();let n=0;const gd=x0>5900&&guards.find(q=>x1>q.x0&&x0<q.x1&&z1>q.z0&&z0<q.z1);if(gd)gd.hit(x0,y0,z0,x1,y1,z1);const i0=Math.floor((x0-1.6+F0)/BR),i1=Math.floor((x1+1.6+F0)/BR),j0=Math.max(0,Math.floor((y0-1.6-Y0)/BR)),j1=Math.min(GY-1,Math.floor((y1+1.6-Y0)/BR)),k0=Math.floor((z0-1.6+F0)/BR),k1=Math.floor((z1+1.6+F0)/BR);
+ for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++){if(i<0||k<0||i>=GX||k>=GX)continue;const X0=i*BR-F0,Z0=k*BR-F0,a0=Math.max(0,Math.floor((x0-X0)/BS)-1),a1=Math.min(16,Math.ceil((x1-X0)/BS)+1),c0=Math.max(0,Math.floor((z0-Z0)/BS)-1),c1=Math.min(16,Math.ceil((z1-Z0)/BS)+1);if(a0>a1||c0>c1)continue;let lo=null;if(low){lo=new Float32Array(P*P);let m=1e9;for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const h=lo[c*P+a]=low(X0+a*BS,Z0+c*BS);if(h<m)m=h}if(m>1e8)continue}
   for(let j=j0;j<=j1;j++){const YB=j*BR+Y0,b0=Math.max(0,Math.floor((y0-YB)/BS)-1),b1=Math.min(16,Math.ceil((y1-YB)/BS)+1);if(b0>b1)continue;let id=idOf(i,j,k),ch=false;
    for(let c=c0;c<=c1;c++)for(let a=a0;a<=a1;a++){const x=X0+a*BS,z=Z0+c*BS,l=lo?lo[c*P+a]:-1e9;if(l>1e8)continue;for(let b=b0;b<=b1;b++){const y=YB+b*BS;let e;const o=id<0?255:V[id*PP+(c*P+b)*P+a];if(!o||y<l-3.2)continue;if(f){const v=f(x,y,z);if(v===true)e=-3.2;else if(v===false)continue;else e=v}else e=-3.2;if(l>-1e8)e=Math.max(e,l-y);if(gd&&e<3.2)e=Math.max(e,gd.f(x,y,z));if(e>=3.18)continue;const w=e<=-3.18?0:Math.round(127.5+e*K);if(w>=o)continue;if(id<0)id=take(i,j,k);V[id*PP+(c*P+b)*P+a]=w;if(o>127&&w<=127&&a<16&&b<16&&c<16)n++;ch=true}}
    if(ch){dirty.add(id);changed.add(key(i,j,k));if(a1>14&&idOf(i+1,j,k)>=0)changed.add(key(i+1,j,k));if(b1>14&&idOf(i,j+1,k)>=0)changed.add(key(i,j+1,k));if(c1>14&&idOf(i,j,k+1)>=0)changed.add(key(i,j,k+1))}}}
@@ -51,7 +51,7 @@ export function flush(){if(!R||!V||!dirty.size)return;const gl=R.getContext(),tw
 export function wave(x,z,f){D.x=x;D.z=z;LIM=new Float32Array(512*512);for(let j=0;j<512;j++)for(let i=0;i<512;i++)LIM[j*512+i]=f(x+(i-255.5)*CE,z+(j-255.5)*CE);const t=new T.DataTexture(LIM,512,512,T.RedFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;FU.wH.value.dispose();FU.wH.value=t;FU.wv.value.set(x,z,0,CE)}
 export const reach=r=>{D.wave=r;FU.wv.value.z=r};
 // everything in one part of the grid is whole again
-export function healIn(x0,z0,x1,z1){if(!V)return;for(let id=0;id<Math.min(used,NB);id++){if(own[id]<0)continue;const[i,,k]=brickAt(own[id]),x=i*BR-3840,z=k*BR-3840;if(x+BR<=x0||x>=x1||z+BR<=z0||z>=z1)continue;IX[own[id]*2]=IX[own[id]*2+1]=0;changed.add(own[id]);V.fill(255,id*PP,(id+1)*PP);own[id]=-1;dirty.delete(id)}ixT.needsUpdate=true}
+export function healIn(x0,z0,x1,z1){if(!V)return;for(let id=0;id<Math.min(used,NB);id++){if(own[id]<0)continue;const[i,,k]=brickAt(own[id]),x=i*BR-F0,z=k*BR-F0;if(x+BR<=x0||x>=x1||z+BR<=z0||z>=z1)continue;IX[own[id]*2]=IX[own[id]*2+1]=0;changed.add(own[id]);V.fill(255,id*PP,(id+1)*PP);own[id]=-1;dirty.delete(id)}ixT.needsUpdate=true}
 export function heal(){if(V){for(let id=0;id<Math.min(used,NB);id++)if(own[id]>=0)V.fill(255,id*PP,(id+1)*PP);own.fill(-1);IX.fill(0);ixT.needsUpdate=true}used=0;dirty.clear();changed.clear();D.on=false;D.n=0;D.wave=0;FU.dO.value.x=0;FU.wv.value.set(0,0,0,0);LIM=null}
 // ---- fitting it into materials that know nothing about it
 const head0='#include <common>\nvarying vec3 vD;'+glsl,vert=s=>s.replace('#include <common>','#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>',`#include <begin_vertex>

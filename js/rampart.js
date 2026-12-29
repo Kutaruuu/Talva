@@ -1,0 +1,89 @@
+// The walls of the capital: thick enough to live in. A solid foot, above it a gallery where the garrison sleeps and keeps its arms, and on top a
+// walk wide enough for a ballista. Everything about them that others need to know (who can stand where, where a stair goes) is kept in RAMP.
+import * as T from 'three';
+import {pads,box,cyl,tube,soft,slab,lamps,hy,Buf,into,mat,CCX,CCZ,post,face} from './core.js';
+const ST=0xa39f95,S2=0x938e83,DK=0x75716a,DD=0x5b5750,BLK=0x241c16,WD=0x6a4a2e,WDK=0x4a3422,IR=0x3a3d42,GO=0xc9a24a,CL=[0x3f5f78,0x8e2f2a];
+export const RAMP={walk:[],gates:[],doors:[],mounts:[],kits:[],posts:[]};
+// where along the line does it have to stand still: gates [x,z]
+export function rampart(pts,h,t,gates,o){const{skip,outer,col=0,every=9}=o,chain=[];
+ for(let i=0;i<pts.length-1;i++){const[ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/8)),l=L/n,C=(bx-ax)/L,S=(bz-az)/L,r=-Math.atan2(S,C);
+  for(let k=0;k<n;k++){const u=(k+.5)*l,x=ax+C*u,z=az+S*u;chain.push({x,z,C,S,r,l:l+(k==0||k==n-1?.8:.12),node:k==0&&i>0,off:[-.5,0,.5].some(q=>skip(x+C*l*q,z+S*l*q))})}}
+ // outside is away from the middle of the city
+ const m=chain[chain.length>>1],sg=(-m.S*(m.x-CCX)+m.C*(m.z-CCZ))>0?1:-1;
+ for(const q of chain){q.nx=-q.S*sg;q.nz=q.C*sg;q.g=Math.max(hy(q.x,q.z),hy(q.x+q.nx*t*.4,q.z+q.nz*t*.4),hy(q.x-q.nx*t*.4,q.z-q.nz*t*.4));q.lo=Math.min(hy(q.x,q.z),...[-1,1].flatMap(a=>[-1,1].map(b=>hy(q.x+q.C*q.l*.5*a+q.nx*t*.6*b,q.z+q.S*q.l*.5*a+q.nz*t*.6*b))))-3}
+ // the walk may step, but never by more than a foot can climb
+ const Y=chain.map(q=>q.g+h);for(let n=0;n<8;n++){for(let i=1;i<Y.length;i++)Y[i]=Math.max(Y[i],Y[i-1]-.5);for(let i=Y.length-2;i>=0;i--)Y[i]=Math.max(Y[i],Y[i+1]-.5);
+  // round a tower everything is on one level
+  chain.forEach((q,i)=>{if(!q.node)return;const a=Math.max(0,i-3),b=Math.min(Y.length-1,i+2);let m=-1e9;for(let k=a;k<=b;k++)m=Math.max(m,Y[k]);for(let k=a;k<=b;k++)Y[k]=m})}
+ for(const g of gates){let b=null,bd=16;for(const q of chain){const d=Math.hypot(q.x-g[0],q.z-g[1]);if(d<bd){bd=d;b=q}}if(b)b.gate=g}
+ for(const p of chain)if(p.gate){p.gy=p.g;p.gh=(outer?19:12.5)+2.2}
+ for(const q of chain){const p9=chain.find(p=>p.gate&&Math.hypot(p.x-q.x,p.z-q.z)<(outer?13.5:10.5));if(p9){q.over=1;q.gy=p9.g;q.gh=(outer?19:12.5)+2.2}}
+ let run=[];const runs=[run];chain.forEach((q,i)=>{q.y=Y[i];if(q.off){if(run.length)runs.push(run=[]);return}run.push(q)});
+ for(const R0 of runs){if(R0.length<2)continue;R0.forEach((q,i)=>segment(q,i,R0,t,h,outer,col));
+  // the way up: a stair house against the inner face, where the middle of the run is
+  const free=R0.filter((q,i)=>!q.over&&i>1&&i<R0.length-2&&![-2,-1,0,1,2].some(k=>R0[i+k]?.node||R0[i+k]?.over)&&R0.every(p=>!p.gate||Math.hypot(p.x-q.x,p.z-q.z)>26));for(let k=0,N=Math.max(1,Math.round(free.length/34));k<N&&free.length;k++){const q=free[Math.floor((k+.5)/N*free.length)];stairs(q,t,h)}
+  // engines on the walk, at even distances and beside every gate
+  R0.forEach((q,i)=>{if(q.over||q.st)return;const near=R0.some(p=>p.gate&&Math.abs(Math.hypot(p.x-q.x,p.z-q.z)-30)<5);if(outer?(i%every==4||near):near||i%14==6)RAMP.mounts.push({x:q.x+q.nx*(t/2-3.6),z:q.z+q.nz*(t/2-3.6),y:q.y,a:Math.atan2(q.nz,q.nx),q,kind:'ballista',wall:1})});
+  for(const q of R0){if(q.gate)gate(q,t,h,outer,col);if(q.node&&!q.over)bastion(q,t,outer)}}
+ const id=RAMP.walk.length;for(const R0 of runs)if(R0.length>2)RAMP.walk.push({id,outer,t,P:R0.map(q=>({x:q.x,y:q.y,z:q.z,nx:q.nx,nz:q.nz,g:q.g,F:q.y-6.4,over:q.over}))})}
+function segment(q,i,R0,t,h,outer,col){const{x,z,C,S,r,l,nx,nz,y}=q,F=y-6.4,at=(u,v)=>[x+C*u+nx*v,z+S*u+nz*v],b=(c,u,v,Y,w,H,d,m=0,tx=1,tz=1)=>{const p=at(u,v);box(c,p[0],Y,p[1],w,H,d,r,m,tx,tz)},c=i%5==2?S2:ST,lo=q.over?q.gy+q.gh:q.lo;
+ b(c,0,0,lo,l,F-lo,t);if(!q.over)b(DK,0,0,lo,l+.05,q.g-lo+2.6,t+1.8,0,1,.93);
+ // the gallery between two skins of wall, and the walk over it
+ b(c,0,t/2-1.1,F,l,5.7,2.2);b(c,0,-t/2+.7,F,l,5.7,1.4);b(DK,0,0,y-.7,l,.7,t+1.7);
+ // battlements: a breastwork, and teeth on it
+ b(c,0,t/2+.45,y,l,1.15,.75);b(c,0,-t/2-.5,y,l,.95,.55);const k=Math.max(2,Math.round(l/2.9));for(let j=0;j<k;j++)b(c,((j+.5)/k-.5)*l,t/2+.45,y+1.15,1.5,1.15,.8);
+ soft(()=>{b(DD,0,t/2+.1,F-.5,l,.6,.5);b(DD,0,-t/2-.05,F-.5,l,.5,.3);const n=Math.max(2,Math.round(l/2.4));for(let j=0;j<n;j++){const u=((j+.5)/n-.5)*l;b(DK,u,t/2+.35,y-2.1,.7,1.4,1.1,0,1,.3)}
+  // slits below, windows in the gallery
+  if(!q.over){b(BLK,0,t/2+.02,q.g+h*.30,.42,2.4,.1,3);if(i%2)b(BLK,1.6,t/2+.02,q.g+h*.55,.42,2.4,.1,3)}b(BLK,0,t/2+.02,F+1.5,.5,2,.12,3);b(0xf0b860,i%2?1.2:-1.2,-t/2-.03,F+1.7,1.1,1.9,.12,4);b(DD,i%2?1.2:-1.2,-t/2-.1,F+3.7,1.7,.3,.3);
+  // towards the city: pilasters, a blind arcade between them, small lit windows
+  if(!q.over){if(i%3==0)b(S2,-l/2,-t/2-.35,q.lo,1.7,F-q.lo-.4,.9);for(const f of outer?[.34,.66]:[.5])b(DD,0,-t/2-.12,q.g+(F-q.g)*f,l,.45,.35);if(outer){const Y=q.g+(F-q.g)*.36;for(let j=0;j<5;j++){const a=(j+.5)/5*3.1416;b(DD,Math.cos(a)*2.5,-t/2-.12,Y+7+Math.sin(a)*2.5,1.7,.6,.4)}b(0x7d786e,0,-t/2-.02,Y+.6,4.6,6.6,.08,0);if(i%2)b(0xf0b860,0,-t/2-.06,Y+3.4,1,2,.12,4)}if(i%4==1)b(0xf0b860,0,-t/2-.03,q.g+(F-q.g)*.2,.7,1.5,.12,4)}});
+ if(!q.over&&i%4==0)b(DK,0,t/2+1.5,lo,2.6,(F-lo)*.86,2.6,0,1,.25);
+ if(q.over)return;
+ if(i%6==3)soft(()=>{for(const v of[t/2-2.4]){const p=at(0,v);tube(IR,[[p[0]+nx*.2,F+3,p[1]+nz*.2],[p[0]-nx*.25,F+3.3,p[1]-nz*.25]],.05,.05,4,3);cyl(0xffb040,p[0]-nx*.25,F+3.3,p[1]-nz*.25,.16,.03,.55,5,5);lamps.push([p[0]-nx*.3,F+3.7,p[1]-nz*.3,1])}});
+ if(i%10==5){const p=at(0,-t/2-.5);soft(()=>{cyl(IR,p[0],y+.9,p[1],.08,.06,1.7,5,3);cyl(0xffb040,p[0],y+2.6,p[1],.22,.05,.6,6,5)});lamps.push([p[0],y+3,p[1],0])}
+ // what stands in the gallery: beds and tables along the outer skin, so that there is always a way through along the inner one
+ const d=t-3.6,k9=['bunk','bunk','table','rack','bunk','chest'][i%6];if(d>4.4&&!q.gate){const p=at(0,t/2-2.2-(k9=='rack'?.5:1.25));RAMP.kits.push([k9,p[0],F,p[1],Math.atan2(nz,nx),i]);if(k9!='rack')post(p[0],p[1],.9,F,F+1)}
+ if(i%7==1&&col!==null)soft(()=>{const p=at(0,t/2+.18);if(outer){b(CL[(i/7|0)%2],0,t/2+.22,F-9.5,2.6,8.4,.08,3);b(GO,0,t/2+.27,F-5.6,1.1,1.1,.08,3)}})}
+// where the wall turns: a round tower that carries the walk across, with a turret on its outer side
+function bastion(q,t,outer){const x=q.x-q.C*q.l/2,z=q.z-q.S*q.l/2,R=t*.8,y=q.y-.04,b=q.lo-5;cyl(ST,x,b,z,R*1.12,R,y-b,16);cyl(DK,x,y-1.7,z,R,R*1.1,1.7,16);const p=[x+q.nx*R*1.02,z+q.nz*R*1.02],r=outer?3.6:2.8;cyl(ST,p[0],y-9,p[1],r*.55,r,5,12);cyl(ST,p[0],y-4,p[1],r,r,outer?15:11,12);const T0=y+(outer?11:7);cyl(DK,p[0],T0,p[1],r,r*1.2,1.2,12);cyl(0x7a4136,p[0],T0+1.2,p[1],r*1.3,.1,r*2.3,12,1);soft(()=>{for(let i=0;i<5;i++){const a=Math.atan2(q.nz,q.nx)+(i-2)*.7;box(BLK,p[0]+Math.cos(a)*r*1.01,y+(outer?6:3.6),p[1]+Math.sin(a)*r*1.01,.25,2,.6,-a,3)}cyl(GO,p[0],T0+1.2+r*2.25,p[1],.16,.03,1.8,5,3)});RAMP.posts.push({x,z,y:q.y,a:Math.atan2(q.nz,q.nx),top:1})}
+function stairs(q,t,h){q.st=1;const{x,z,C,S,r,nx,nz,y}=q,w=6.4,v=-t/2-w/2-.7,p=[x+nx*v,z+nz*v],g=hy(p[0]-nx*(w/2+1),p[1]-nz*(w/2+1)),b=(c,u,d,Y,W1,H,D,m=0,tx=1,tz=1)=>box(c,p[0]+C*u+nx*d,Y,p[1]+S*u+nz*d,W1,H,D,r,m,tx,tz);
+ b(S2,0,0,Math.min(g,hy(...p))-3,w,y-Math.min(g,hy(...p))+3,w);b(DK,0,0,y-.02,w+.7,.35,w+.7);
+ // a little house at the top with an open side towards the walk
+ for(const s of[-1,1])b(ST,s*(w/2-.4),-.4,y+.33,.8,3.4,w-.8);b(ST,0,-w/2+.4,y+.33,w,3.4,.8);
+ soft(()=>{const c=[p[0],p[1]];for(const s of[-1,1])face([c[0]+C*(w/2+.6)+nx*s*(w/2+.6),y+3.7,c[1]+S*(w/2+.6)+nz*s*(w/2+.6)],[c[0]-C*(w/2+.6)+nx*s*(w/2+.6),y+3.7,c[1]-S*(w/2+.6)+nz*s*(w/2+.6)],[c[0]-C*.2,y+7.2,c[1]-S*.2],[c[0]+C*.2,y+7.2,c[1]+S*.2],0x7a4136,1);for(const s of[-1,1])face([c[0]+C*s*(w/2+.6)-nx*(w/2+.6),y+3.7,c[1]+S*s*(w/2+.6)-nz*(w/2+.6)],[c[0]+C*s*(w/2+.6)+nx*(w/2+.6),y+3.7,c[1]+S*s*(w/2+.6)+nz*(w/2+.6)],[c[0]+C*s*.2,y+7.2,c[1]+S*s*.2],[c[0]+C*s*.2,y+7.2,c[1]+S*s*.2],0x7a4136,1);
+  // the door below, windows that climb with the steps, a hatch above
+  b(WDK,0,-w/2-.05,g,2.3,3.2,.25,2);b(DD,0,-w/2-.1,g+3.2,3,.5,.4);for(let i=0;i<4;i++)b(BLK,(i%2?1:-1)*1.4,-w/2-.03,g+(y-g)*(.2+i*.2),.5,1.7,.1,3);b(WDK,0,0,y+.34,2,.08,2,2);b(IR,.6,0,y+.42,.14,.06,.6,3);
+  for(const s of[-1,1]){const T0=[p[0]+C*s*2.1-nx*(w/2+.35),p[1]+S*s*2.1-nz*(w/2+.35)];cyl(IR,T0[0],g+2.2,T0[1],.07,.07,.5,5,3);cyl(0xffb040,T0[0],g+2.7,T0[1],.17,.04,.6,5,5);if(s>0)lamps.push([T0[0],g+3.1,T0[1],0])}});
+ RAMP.doors.push({g:[p[0]-nx*(w/2+1.4),g,p[1]-nz*(w/2+1.4)],top:[p[0]+nx*.4,y+.4,p[1]+nz*.4],gal:[x-nx*(t/2-2.4),y-6.4,z-nz*(t/2-2.4)],n:[nx,nz],w:[p[0],p[1]]})}
+// the gate itself: two round towers in front of the wall, a deep vaulted passage, a portcullis, and leaves that can be shut
+function gate(q,t,h,outer,col){const{x,z,C,S,r,nx,nz,g,y}=q,W=outer?18:12,H=outer?19:12.5,at=(u,v)=>[x+C*u+nx*v,z+S*u+nz*v],b=(c,u,v,Y,w,H1,d,m=0,tx=1,tz=1)=>{const p=at(u,v);box(c,p[0],Y,p[1],w,H1,d,r,m,tx,tz)},R=outer?8.6:5.4,ty=y+(outer?15:9);
+ // piers on both sides of the passage carry the wall above it
+ const G2=W/2+8.6;pads.push([x,z,W/2+.4,t/2+7,Math.cos(r),Math.sin(r),g+.02]);b(DK,0,0,g-4,W+1,4.06,t+3);for(const s of[-1,1])b(ST,s*(W/2+(G2-W/2)/2),0,g-6,G2-W/2,H+8.2,t);
+ for(const s of[-1,1]){const p=at(s*(W/2+R*.86),t/2+R*.42),b0=Math.min(hy(...p),g)-8;cyl(ST,p[0],b0,p[1],R*1.12,R,ty-b0,14);cyl(DK,p[0],ty,p[1],R,R*1.17,1.8,14);cyl(ST,p[0],ty+1.8,p[1],R*1.17,R*1.17,1.3,14);soft(()=>{for(let i=0;i<10;i++){const a=i*.6283;box(ST,p[0]+Math.cos(a)*R*1.08,ty+3.1,p[1]+Math.sin(a)*R*1.08,1.2,1.3,1.7,-a)}for(const k of[.3,.55,.8])for(const a0 of[-.5,.5]){const a=Math.atan2(nz,nx)+a0;box(BLK,p[0]+Math.cos(a)*R*1.03,g+(ty-g)*k,p[1]+Math.sin(a)*R*1.03,.3,2.6,.55,-a,3)}for(const k of[.42,.92])cyl(DD,p[0],g+(ty-g)*k,p[1],R*1.09,R*1.07,.7,14)});cyl(0x7a4136,p[0],ty+3,p[1],R*1.02,.1,R*2.1,14,1);soft(()=>{cyl(GO,p[0],ty+3+R*2.05,p[1],.22,.05,2.4,5,3)})
+  // banners as tall as a house, and a knight of stone at the foot of each tower
+  soft(()=>{b(CL[0],s*(W/2+R*.86),t/2+R*1.48,g+H*.9,3.6,H*1.25,.12,3);b(GO,s*(W/2+R*.86),t/2+R*1.55,g+H*1.55,1.7,1.7,.1,3);b(CL[0],s*(W/2+R*.86),t/2+R*1.48,g+H*.72,1.8,H*.2,.12,3,1,1)});
+  const k=at(s*(W/2+R*2.15),t/2+R*.9),ky=hy(...k);cyl(DK,k[0],ky-2,k[1],2.1,1.9,4.2,8);soft(()=>{const Y=ky+2.2,a=Math.atan2(nz,nx);cyl(0xb9b4a8,k[0],Y,k[1],1.05,.8,3.2,7);cyl(0xb9b4a8,k[0],Y+3,k[1],.95,1.25,1.9,7);cyl(0xb9b4a8,k[0],Y+4.9,k[1],.55,.5,1.2,7);cyl(DK,k[0],Y+6,k[1],.62,.1,.8,7);box(0xb9b4a8,k[0]+nx*1.3,Y+1,k[1]+nz*1.3,.35,3.2,2.1,-a);tube(DK,[[k[0]+C*1.5,Y,k[1]+S*1.5],[k[0]+C*1.5,Y+7.6,k[1]+S*1.5]],.12,.1,5);cyl(GO,k[0]+C*1.5,Y+7.6,k[1]+S*1.5,.26,.02,1.1,5,3)})}
+ // the vault: stones that lean in, on both faces and in the middle
+ for(const s of[-1,1])for(let k=0;k<4;k++){const a0=k*.3927,a1=(k+1)*.3927,u=W/2*Math.cos((a0+a1)/2),y0=g+H-W/2*.72+W/2*.72*Math.sin(a0);b(k%2?S2:ST,s*(u+(W/2-u)/2+.35),0,y0,Math.max(.7,W/2-u+.7),g+H+2.3-y0,t+.02)}
+ b(ST,0,0,g+H,W+1,2.3,t+.02);
+ soft(()=>{for(const v of[t/2+.12,-t/2-.12]){for(let k=0;k<=12;k++){const a=k/12*3.1416,u=Math.cos(a)*(W/2+.2),yy=g+H-W/2*.72+Math.sin(a)*W/2*.74;b(k==6?GO:DD,u,v,yy-.5,1.15,k==6?2:1.25,.6)}
+   for(const s of[-1,1])b(DD,s*(W/2+.45),v,g,.95,H-W/2*.72,.6)}
+  // the arms of the city over the arch
+  if(outer){b(DK,0,t/2+.5,g+H+3.2,6.4,6.6,.5);b(CL[0],0,t/2+.8,g+H+3.9,5,5.2,.2,3);b(GO,0,t/2+.95,g+H+6.2,.5,2.4,.12,3);b(GO,0,t/2+.95,g+H+7.1,2.6,.5,.12,3);for(const s of[-1,1])b(GO,s*1.3,t/2+.95,g+H+5,.45,1.3,.12,3)}
+  for(const s of[-1,1])for(const v of[-t/4,t/4]){const p=at(s*(W/2-.3),v);cyl(0xffb040,p[0],g+4.6,p[1],.2,.05,.7,6,5);cyl(IR,p[0],g+4,p[1],.09,.12,.6,5,3)}});for(const v of[-t/4,t/4]){const p=at(W/2-.4,v);lamps.push([p[0],g+5.2,p[1],0])}
+ for(const s of[-1,1]){const p=at(s*(W/2+1.1),-t/2-1);RAMP.posts.push({x:p[0],z:p[1],y:hy(...p),a:Math.atan2(-nz,-nx),gate:1});const p2=at(s*(W/2+1.4),t/2+R*1.9);RAMP.posts.push({x:p2[0],z:p2[1],y:hy(...p2),a:Math.atan2(nz,nx),gate:1})}
+ RAMP.gates.push({x,z,y:g,r,nx,nz,C,S,W,H,t,outer,open:1,k:1,i:RAMP.gates.length})}
+// ---- furniture of the gallery, drawn as crowds
+const KIT={bunk(){for(const y of[.35,1.55]){box(WDK,0,y,0,2.1,.14,1,0,2);box(0x8a8272,0,y+.14,0,2,.16,.92,0,3);box(CL[0],-.25,y+.27,0,1.3,.06,.96,0,3);box(0xe6dfcc,.8,y+.3,0,.36,.12,.7,0,3)}for(const a of[-1,1])for(const c of[-1,1])box(WD,a*1.02,0,c*.47,.1,2.1,.1,0,2);box(WD,-1.2,0,.85,.7,.5,.5,0,2)},
+ table(){box(WD,0,.72,0,1,.1,2.4,0,2);for(const s of[-1,1]){box(WDK,0,0,s*.95,.7,.72,.12,0,2);box(WDK,s*.85,.4,0,.32,.08,2.1,0,2);for(const e of[-1,1])box(WDK,s*.85,0,e*.8,.26,.4,.1,0,2)}cyl(0xb08a50,.2,.82,.4,.1,.12,.18,7,3);cyl(0xd8cfba,-.2,.82,-.3,.2,.22,.05,8,3);box(0xc48a4a,-.15,.86,-.3,.28,.12,.18,.3,3);cyl(0xf0e4c0,.1,.82,-.75,.05,.05,.22,5,3);cyl(0xffb040,.1,1.04,-.75,.04,.01,.12,4,5)},
+ rack(){box(WD,0,.3,0,.14,.12,2.4,0,2);box(WD,0,1.6,0,.14,.12,2.4,0,2);for(const s of[-1,1])box(WDK,0,0,s*1.2,.2,2,.14,0,2);for(let i=0;i<5;i++){const z=-.95+i*.48;if(i%2){tube(WDK,[[-.08,0,z],[-.02,2.5,z]],.035,.035,4,2);cyl(0xb8c0c4,-.02,2.5,z,.07,.01,.34,4,3)}else{box(0xb8c0c4,-.12,.5,z,.03,1.2,.09,0,3);box(GO,-.12,.44,z,.06,.06,.3,0,3);box(WDK,-.12,.22,z,.05,.22,.05,0,3)}}cyl(CL[0],-.3,.35,.2,.42,.42,.07,10,3)},
+ chest(){box(WD,0,0,0,.7,.55,1.2,0,2);box(IR,0,.55,0,.74,.1,1.24,0,3);box(GO,-.37,.35,0,.05,.18,.16,0,3);cyl(WD,.1,0,1.1,.3,.3,.8,8,2);cyl(IR,.1,.2,1.1,.32,.32,.06,8,3);cyl(IR,.1,.56,1.1,.32,.32,.06,8,3);cyl(0x9a7a4a,.05,0,-1,.36,.26,.7,7,3)}};
+export function furnish(S){const M=mat();for(const k in KIT){const L=RAMP.kits.filter(q=>q[0]==k);if(!L.length)continue;const g=into(new Buf(900),()=>soft(KIT[k])).geo(),cells=new Map();for(const q of L){const c=Math.floor(q[1]/500)*999+Math.floor(q[3]/500);cells.has(c)?cells.get(c).push(q):cells.set(c,[q])}
+  const O=new T.Object3D();for(const Q of cells.values()){const m=new T.InstancedMesh(g,M,Q.length);Q.forEach((q,i)=>{O.position.set(q[1],q[2],q[3]);O.rotation.set(0,-q[4]+(q[5]%5?0:.04),0);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.receiveShadow=true;m.userData.near=130;S.add(m)}}}
+// ---- the leaves and the portcullis of each gate move; what you bump into moves with them
+export function gateLeaves(S,bump){const M=mat();for(const G of RAMP.gates){const w=G.W/2,h=G.H-1.2,g=new T.Group(),leaf=s=>{const b=into(new Buf(400),()=>soft(()=>{for(let i=0;i<5;i++)box(i%2?WD:0x5f4128,s*(w*(i+.5)/5),0,0,w/5+.02,h,.45,0,2);for(const y of[.12,.5,.84]){box(IR,s*w/2,h*y,.26,w*.98,.35,.1,0,3);box(IR,s*w/2,h*y,-.26,w*.98,.35,.1,0,3)}for(let i=0;i<4;i++)for(const y of[.25,.4,.62,.75])cyl(IR,s*w*(i+.7)/4.6,h*y,.24,.1,.1,.14,5,3);const R0=[];for(let i=0;i<=10;i++){const a=i*.6283;R0.push([s*w*.82+Math.cos(a)*.42,h*.36+Math.sin(a)*.42,.42])}tube(GO,R0,.07,.07,5,3)})).geo(),m=new T.Mesh(b,M);m.position.set(-s*w,0,0);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  G.L=[leaf(1),leaf(-1)];const pc=new T.Mesh(into(new Buf(500),()=>soft(()=>{for(let i=0;i<=8;i++){const u=(i/8-.5)*(G.W-.6);box(IR,u,0,0,.24,G.H,.24,0,3);cyl(IR,u,-.7,0,.02,.17,.7,4,3)}for(let j=0;j<6;j++)box(IR,0,.8+j*G.H/6,0,G.W-.6,.22,.3,0,3)})).geo(),M);pc.position.set(0,0,-G.t*.3);pc.castShadow=true;g.add(pc);G.pc=pc;
+  g.position.set(G.x,G.y,G.z);g.rotation.y=G.r;if((-G.S*G.nx+G.C*G.nz)<0)g.rotation.y+=Math.PI;S.add(g);G.g=g;
+  G.col=bump(G);place(G)}}
+const place=G=>{const a=G.k*1.48;G.L[0].rotation.y=a;G.L[1].rotation.y=-a;G.pc.position.y=G.k*(G.H-1.4);if(G.col)G.col.y1=G.k>.6?G.y-90:G.y+G.H};
+export function gateTick(d){for(const G of RAMP.gates){const t=G.open?1:0;if(G.k!=t){G.k=t>G.k?Math.min(1,G.k+d/2.6):Math.max(0,G.k-d/2);place(G)}}}

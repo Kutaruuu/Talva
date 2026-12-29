@@ -1,8 +1,10 @@
 // Shared state: the height grid, colliders and the custom building material.
 import * as T from 'three';
 import {D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
-export const N=2560,C=3,O=-3750,V=390,SZ=N*C;
-export const wx=x=>(x-1000)*3,wz=y=>(y-1250)*3;            // old map pixels -> world metres
+export const N=2560,C=6,O=-7500,V=560,SZ=N*C;
+export const wx=x=>(x-1000)*C,wz=y=>(y-1250)*C;
+// the middle of the capital, and how far the city reaches
+export const CCX=-1268,CCZ=-380,CITY=700;export const inCity=(x,z,m=0)=>Math.hypot(x-CCX,z-CCZ)<CITY+m;            // old map pixels -> world metres
 const pick=(()=>{try{return JSON.parse(localStorage.getItem('talva-set')||'{}')}catch{return{}}})();
 export const lite=pick.lite==1,early=pick;export const small=lite||matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -27,7 +29,7 @@ export async function loadMini(){const im=await createImageBitmap(await(await fe
 const bil=(a,x,z)=>{let u=(x-O)/C-.5,v=(z-O)/C-.5;u=u<0?0:u>N-1.01?N-1.01:u;v=v<0?0:v>N-1.01?N-1.01:v;const i=u|0,j=v|0,p=j*N+i;u-=i;v-=j;return(a[p]*(1-u)+a[p+1]*u)*(1-v)+(a[p+N]*(1-u)+a[p+N+1]*u)*v};
 export const h0=(x,z)=>x>15000&&G.ug?G.ug.h0(x,z):(bil(G.H,x,z)/65535*1.6-.2)*V;           // the ground as it was made
 // tiles of ground that have been dug into (ground.js): 24 m squares on the points of the height grid
-export const TS=24,TO=O+1.5,PG=320;const tileAt=(x,z)=>{const i=Math.floor((x-TO)/TS),j=Math.floor((z-TO)/TS);return i<0||j<0||i>=PG||j>=PG?null:G.PT[j*PG+i]};
+export const TS=24,TO=O+C/2,PG=640;const tileAt=(x,z)=>{const i=Math.floor((x-TO)/TS),j=Math.floor((z-TO)/TS);return i<0||j<0||i>=PG||j>=PG?null:G.PT[j*PG+i]};
 export const hy=(x,z)=>{if(x>15000&&G.ug)return G.ug.hy(x,z);if(G.PT){const t=tileAt(x,z);if(t)return t.hy(x,z)}return h0(x,z)};
 export const earth=(x,y,z)=>{if(x>15000&&G.ug)return G.ug.solid(x,y,z)>0;if(G.PT){const t=tileAt(x,z);if(t)return t.val(x,y,z)>0}return y<h0(x,z)};
 // inside a shaft or under an overhang: is there open space at y although the surface is higher up
@@ -136,11 +138,11 @@ let one=null,hard=true;
 export const soft=f=>{const o=hard;hard=false;const r=f();hard=o;return r};   // drawn, but you can pass through
 export const intoHard=(b,f)=>{one=b;const o=hard;hard=2;f();hard=o;one=null;return b};
 const phys=()=>hard===2||(hard&&!one);
-const CELL=400;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
+const CELL=520;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
 export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far}
 export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
-export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;scene.add(m);statics.push({m,x:b.x,z:b.z,R:430});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
 export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3)){const o=solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);if(tx!=1||tz!=1)o.bt=[y,h,2/(1+tx),2*tx/(1+tx),2/(1+tz),2*tz/(1+tz)]}const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
  for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m)}
 export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++){const o=post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n);o.tp=[y,h,r0/o.r,r1/o.r];o.sl=1}}else{const o=post(x+dx/2,z+dz/2,R*.98,y,y+h);if(Math.abs(r0-r1)>.12)o.tp=[y,h,r0/(R*.98),r1/(R*.98)];if(n<13)o.fc=Math.cos(Math.PI/n)}}const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
@@ -181,9 +183,9 @@ export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMa
  for(const m of crowds){const n=m.count;if(!m.visible||!n||m.parent!==S)continue;const h=book(m);if(!h.big)continue;
   // a whole crowd out of sight costs nothing: the library passes over it by itself
   if(m.frustumCulled&&!sd){SPH.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);if(!FR.intersectsSphere(SPH))continue}
-  if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
+  if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,nr=m.userData.near||1e9,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
    for(let i=0,o=0;i<n;i++,o+=4){const X=p[o]+mx,Y=p[o+1]+my,Z=p[o+2]+mz,r=p[o+3],D2=Math.sqrt((X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z)),u=-(r*1.05+1.5+D2*.05);
-    let ok=(r>=D2*k2||D2<130&&r>.25)&&ax*X+ay*Y+az*Z+ac>u&&bx*X+by*Y+bz*Z+bc>u&&cx*X+cy*Y+cz*Z+cc>u&&dx*X+dy*Y+dz*Z+dc>u;
+    let ok=D2<nr&&(r>=D2*k2||D2<130&&r>.25)&&ax*X+ay*Y+az*Z+ac>u&&bx*X+by*Y+bz*Z+bc>u&&cx*X+cy*Y+cz*Z+cc>u&&dx*X+dy*Y+dz*Z+dc>u;
     if(!ok&&cs&&r>.45){ok=true;for(let j=0;j<4;j++){const P=F2[j];if(P.normal.x*X+P.normal.y*Y+P.normal.z*Z+P.constant<-r){ok=false;break}}}
     if(!ok)continue;if(!B){k=n;break}const s=i*16,t=k*16;for(let j=0;j<16;j++)B[t+j]=A[s+j];if(D){D[k*3]=C[i*3];D[k*3+1]=C[i*3+1];D[k*3+2]=C[i*3+2]}k++}
    h.k=k;if(k&&B){h.at.clearUpdateRanges();h.at.addUpdateRange(0,k*16);h.at.needsUpdate=true;if(D){h.ct.clearUpdateRanges();h.ct.addUpdateRange(0,k*3);h.ct.needsUpdate=true}}}

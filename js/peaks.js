@@ -4,7 +4,7 @@ import {dead,onRoad,hy,sea,col,rng,G,Buf,into,box,cyl,gable,tube,blob,soft,post,
 import {torch} from './rooms.js';
 import {flags,smokes,crates} from './build.js';
 const O=new T.Object3D(),CC=new T.Color(),WD=0x6a4a2e,WDK=0x4a3422,ST=0xb9ab92,DK=0x857a68;
-export function summits(w){const R=rng(808);R();w.peaks.forEach(([x,z],i)=>{if(Math.hypot(x+1008,z-420)<30)return;const y=hy(x,z),snow=z<-1300,lo=Math.min(hy(x+4,z),hy(x-4,z),hy(x,z+4),hy(x,z-4)),k=i%8;
+export function summits(w){const R=rng(808);R();w.peaks.forEach(([x,z],i)=>{if(Math.hypot(x+2016,z-840)<40)return;const y=hy(x,z),snow=z<-2600,lo=Math.min(hy(x+4,z),hy(x-4,z),hy(x,z+4),hy(x,z-4)),k=i%8;
  // a levelled footing so nothing floats
  cyl(0x7d7264,x,lo-3,z,6.4,5.6,y-lo+3.2,9);const Y=y+.2;
  if(dead(x,z)>.1){const q=i%4,D1=0x5a5356,D2=0x443f45,D3=0x6b6468;if(q==0){for(let j=0;j<8;j++){const a=j*.785,h=[4.6,1.1,3.2,.6,5.2,2.1,0,3.6][j];if(h)box([D1,D2,D3][j%3],x+Math.cos(a)*4.3,Y-1,z+Math.sin(a)*4.3,1.4,h+1,1,-a+1.571+(j%3-1)*.2,0,.7,.8)}box(D2,x+1,Y-.2,z-.6,3.4,.8,1.2,.6)}

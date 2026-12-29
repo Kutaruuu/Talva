@@ -1,11 +1,11 @@
 // 觀景台: one wide terrace on the open peak south-west of 王都, arches set where the sun comes up and goes down, and the path up to it.
 import {hy,sea,onRoad,blocked,box,cyl,tube,annu,soft,setRoads,lamps,blob} from './core.js';
 import {over} from './mine.js';
-export const VP={x:-1008,z:420,R:17,y:0,E:.55,W:2.55,scopes:[]};
+export const VP={x:-2016,z:840,R:17,y:0,E:.55,W:2.55,scopes:[]};
 const ST=0xc9bba0,DK=0x9a8c76,WD=0x6a4a2e;
 export function viewpoint(){const{x:X,z:Z,R}=VP;let hi=-1e9,lo=1e9;for(let i=0;i<40;i++)for(const q of[0,.4,.7,1]){const a=i*.157,h=hy(X+Math.cos(a)*R*q,Z+Math.sin(a)*R*q);hi=Math.max(hi,h);lo=Math.min(lo,h)}const Y=VP.y=hi+.7;
  // the way up: cheapest walk over the grid from the nearest road
- const C=6,N=170,ox=X-N*C/2,oz=Z-N*C/2,D=new Float32Array(N*N).fill(1e9),F=new Int32Array(N*N).fill(-1),px=i=>ox+(i+.5)*C,Q=[],put=(d,k)=>{let i=Q.push([d,k])-1;while(i){const p=(i-1)>>1;if(Q[p][0]<=Q[i][0])break;[Q[p],Q[i]]=[Q[i],Q[p]];i=p}},get=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){let c=i*2+1;if(c>=Q.length)break;if(c+1<Q.length&&Q[c+1][0]<Q[c][0])c++;if(Q[i][0]<=Q[c][0])break;[Q[i],Q[c]]=[Q[c],Q[i]];i=c}}return r};
+ const C=9,N=180,ox=X-N*C/2,oz=Z-N*C/2,D=new Float32Array(N*N).fill(1e9),F=new Int32Array(N*N).fill(-1),px=i=>ox+(i+.5)*C,Q=[],put=(d,k)=>{let i=Q.push([d,k])-1;while(i){const p=(i-1)>>1;if(Q[p][0]<=Q[i][0])break;[Q[p],Q[i]]=[Q[i],Q[p]];i=p}},get=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){let c=i*2+1;if(c>=Q.length)break;if(c+1<Q.length&&Q[c+1][0]<Q[c][0])c++;if(Q[i][0]<=Q[c][0])break;[Q[i],Q[c]]=[Q[c],Q[i]];i=c}}return r};
  const c0=(N>>1)*N+(N>>1);D[c0]=0;put(0,c0);let end=-1;const HH=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)HH[j*N+i]=hy(px(i),oz+(j+.5)*C);
  while(Q.length){const[d,k]=get();if(d>D[k])continue;const i=k%N,j=k/N|0,x=px(i),z=oz+(j+.5)*C;if(Math.hypot(x-X,z-Z)>60&&onRoad(x,z,0)){end=k;break}for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const I=i+a,J=j+b;if(!a&&!b||I<1||J<1||I>=N-1||J>=N-1)continue;const q=J*N+I,l=Math.hypot(a,b)*C,s=Math.abs(HH[q]-HH[k])/l,u=px(I),v=oz+(J+.5)*C;if(sea(u,v)<5||over(u,v))continue;const e=d+l*(1+Math.pow(s*3.2,3))+(Math.hypot(u-X,v-Z)>R+8&&blocked(u,v,1.6)?60:0);if(e<D[q]){D[q]=e;F[q]=k;put(e,q)}}}
  let P=[];for(let k=end;k>=0;k=F[k])P.push([px(k%N),oz+((k/N|0)+.5)*C]);for(let n=0;n<3;n++)P=P.map((p,i)=>i&&i<P.length-1?[(P[i-1][0]+p[0]*2+P[i+1][0])/4,(P[i-1][1]+p[1]*2+P[i+1][1])/4]:p);

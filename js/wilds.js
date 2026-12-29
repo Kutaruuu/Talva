@@ -1,5 +1,5 @@
 // The open country: some hundreds of small places between the towns, chosen by the kind of land, each put together a little differently.
-import {box,cyl,gable,hip,dome,tube,blob,soft,face,hy,sea,col,dead,onRoad,blocked,zones,lamps,rng} from './core.js';
+import {inCity,box,cyl,gable,hip,dome,tube,blob,soft,face,hy,sea,col,dead,onRoad,blocked,zones,lamps,rng} from './core.js';
 import {smokes} from './build.js';
 export const SPOTS=[],WILD=[];                                 // people who belong there [x,z,angle,doing,options]
 const WD=0x6a4a2e,WDK=0x4a3422,DK=0x75716a,ST=0xa39b8a,GR=0x8d877b,HAY=0xc9a850,LF=0x5c7a3c,RED=0xa8482f,WH=0xe0d8c4;
@@ -63,9 +63,9 @@ export function wilds(w){const R=rng(9071);R();const pick=a=>a[R()*a.length|0];
   g=>{for(let i=0;i<3;i++){const u=(i-1)*7,r=R()*3;g.box(0x3a3630,u,-.3,(i%2)*4,5,1.6,2.6,r,2);g.tube(0x4a4238,[[u,1,(i%2)*4],[u+2,5+R()*2,(i%2)*4+1]],.3,.2,5);for(const s of[-1,1])g.cyl(0x2c2824,u+s*1.6,-.2,(i%2)*4+1.6,.9,.9,.3,9)}for(let i=0;i<9;i++)soft(()=>{const u=(R()-.5)*18,v=(R()-.5)*14;g.tube(0x4a4238,[[u,0,v],[u+.4,1.8,v+.2]],.05,.03,3);if(i%2)g.box(0x6a2a28,u+.6,1.2,v+.2,.8,.6,.04,R(),3)});g.r=12},
   g=>{const c=0x3a3640;g.cyl(c,0,-1.4,0,8,7.4,1.6,18,0);for(let i=0;i<9;i++){const a=i*.7,h=2+R()*5;g.cyl(c,Math.cos(a)*6.4,0,Math.sin(a)*6.4,.6,.5,h,8,0)}g.box(c,0,.2,0,2.4,1.2,1.4,0,0);soft(()=>{for(let i=0;i<5;i++)g.cyl(0x9a5af0,Math.cos(i*1.26)*1.6,.2,Math.sin(i*1.26)*1.6,.12,.02,.8,4,5)});g.lamp(0,2,0);g.r=10}];
  // ---- where. The land is walked in cells; a cell that holds nothing yet gets a place, if it is level enough
- const cnt=new Map(),near=(x,z,q)=>w.towns.some(t=>Math.hypot(t[0]-x,t[1]-z)<t[2]+q)||Math.hypot(x+640,z+190)<475+q;
- const Q=104;for(let cz=-2600;cz<3700;cz+=Q)for(let cx=-3300;cx<3300;cx+=Q){let ok=null;for(let k=0;k<9&&!ok;k++){const x=cx+R()*Q,z=cz+R()*Q,s=sea(x,z);if(s<16||near(x,z,14)||onRoad(x,z,9))continue;const y=hy(x,z);if(y<.8)continue;let lo=y,hi=y;for(let i=0;i<8;i++)for(const d of[7,13]){const h=hy(x+Math.cos(i*.785)*d,z+Math.sin(i*.785)*d);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>3.4||lo<.5||blocked(x,z,12))continue;ok=[x,z,hi-lo]}
-  if(!ok)continue;const[x,z]=ok,c=col(x,z),dd=dead(x,z);const snow=z<-1330&&c[2]>165||c[2]>185,sand=c[2]<165&&(c[0]>172&&c[0]-c[2]>40&&c[0]>c[1]*1.05||z>-450&&c[0]>162&&c[0]-c[2]>42&&c[0]>c[1]*1.05),mang=x<-2050&&z<20&&sea(x,z)<70;if(dd>.3){if(R()<.62)continue}else if(R()<.2)continue;
+ const cnt=new Map(),near=(x,z,q)=>w.towns.some(t=>Math.hypot(t[0]-x,t[1]-z)<t[2]+q)||inCity(x,z,q);
+ const Q=210;for(let cz=-5200;cz<7400;cz+=Q)for(let cx=-6600;cx<6600;cx+=Q){let ok=null;for(let k=0;k<9&&!ok;k++){const x=cx+R()*Q,z=cz+R()*Q,s=sea(x,z);if(s<16||near(x,z,14)||onRoad(x,z,9))continue;const y=hy(x,z);if(y<.8)continue;let lo=y,hi=y;for(let i=0;i<8;i++)for(const d of[7,13]){const h=hy(x+Math.cos(i*.785)*d,z+Math.sin(i*.785)*d);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>3.4||lo<.5||blocked(x,z,12))continue;ok=[x,z,hi-lo]}
+  if(!ok)continue;const[x,z]=ok,c=col(x,z),dd=dead(x,z);const snow=z<-2660&&c[2]>165||c[2]>185,sand=c[2]<165&&(c[0]>172&&c[0]-c[2]>40&&c[0]>c[1]*1.05||z>-900&&c[0]>162&&c[0]-c[2]>42&&c[0]>c[1]*1.05),mang=x<-4100&&z<40&&sea(x,z)<140;if(dd>.3){if(R()<.62)continue}else if(R()<.2)continue;
   const kind=dd>.3?'dark':snow?'snow':mang?'mang':sand?'sand':'green',L={dark:DARK,snow:SNOW,mang:MANG,sand:SAND,green:GREEN}[kind];
   // the one used least so far, and never the same as next door
   const nb=WILD.filter(q=>Math.hypot(q[0]-x,q[1]-z)<260).map(q=>q[3]),o=L.map((f,i)=>[i,(cnt.get(f)||0)+R()*1.4+(nb.includes(kind+i)?5:0)]).sort((a,b)=>a[1]-b[1])[0][0],f=L[o];cnt.set(f,(cnt.get(f)||0)+1);const g=site(x,z,R()*6.283);f(g);zones.push([x,z,(g.r||10)+1]);WILD.push([x,z,g.r||10,kind+o])}}

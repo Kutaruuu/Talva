@@ -1,14 +1,14 @@
 // Who each person is, where they stand, and what they would say about it.
-import {hy,sea,col,dead,wx,wz} from './core.js';
+import {CCX,CCZ,hy,sea,col,dead,wx,wz} from './core.js';
 import {PLACES} from './places.js';
 import {known,RANK,PAIRS} from './lore.js';
 import {GOODS} from './lines.js';
 import {GEN,ROLEGEN,LOCGEN,SELLGEN,CRYGEN,DUOGEN,free,take,make} from './chatter.js';
 const PL=PLACES.filter(p=>p.k=='place'&&p.r<4).map(p=>({n:p.n.replace(/（.*）/,''),x:wx(p.px),z:wz(p.py),zone:p.zone||150,r:p.r})),D=(p,x,z)=>Math.hypot(p.x-x,p.z-z),at=n=>PL.find(p=>p.n==n);
 // ---- where am I
-export function region(x,z,o={}){if(o.mine)return'mine';if(x>15000)return'under';if(Math.hypot(x+1008,z-420)<26)return'view';const q=(n,r)=>{const p=at(n);return p&&D(p,x,z)<r};
- if(q('苦他城',125))return'kuta';if(q('CK軍校',135))return'wall';if(Math.hypot(x+640,z+190)<480)return'cap';if(x>240&&x<860&&z<-1780)return'isle';if(q('倪哥海港要塞',340)||q('偷渡碼頭',240))return'stoneport';if(q('終極波軍團要塞',340))return'koko';if(z<-1330)return'snow';
- if(q('朋友狂歡會',190))return'bandit';if(q('DRG礦脈',230))return'minetop';if(q('艾力克斯主城',430))return'alex';if(q('朱利安要塞',380))return'stone';if(q('杰緒堡',330))return'pass';if(q('希格佛利德要塞舊址',420))return'desert';if(x<-2150&&z<20)return'mang';if(q('江海沙漠',470))return'sandw';if(dead(x,z)>.3)return x<0?'west':'dark';if(q('奈瑪沙漠',420))return'nama';if(x>1000&&z<450)return'coast';const c=col(x,z);if(c[0]>178&&c[0]-c[2]>48&&z>250)return'desert';if(x>330&&z>-520&&z<100)return'pass';return'valley'}
+export function region(x,z,o={}){if(o.mine)return'mine';if(x>15000)return'under';if(Math.hypot(x+2016,z-840)<40)return'view';const q=(n,r)=>{const p=at(n);return p&&D(p,x,z)<r};
+ if(q('苦他城',342))return'kuta';if(q('CK軍校',200))return'wall';if(Math.hypot(x-CCX,z-CCZ)<720)return'cap';if(x>480&&x<1720&&z<-3560)return'isle';if(q('倪哥海港要塞',612)||q('偷渡碼頭',432))return'stoneport';if(q('終極波軍團要塞',612))return'koko';if(z<-2660)return'snow';
+ if(q('朋友狂歡會',342))return'bandit';if(q('DRG礦脈',414))return'minetop';if(q('艾力克斯主城',774))return'alex';if(q('朱利安要塞',684))return'stone';if(q('杰緒堡',594))return'pass';if(q('希格佛利德要塞舊址',756))return'desert';if(x<-4300&&z<40)return'mang';if(q('江海沙漠',846))return'sandw';if(dead(x,z)>.3)return x<0?'west':'dark';if(q('奈瑪沙漠',756))return'nama';if(x>2000&&z<900)return'coast';const c=col(x,z);if(c[0]>178&&c[0]-c[2]>48&&z>500)return'desert';if(x>660&&z>-1040&&z<200)return'pass';return'valley'}
 const WHERE={cap:'王都',kuta:'苦他城',wall:'CK軍校這邊',isle:'三女島',stoneport:'海港這邊',koko:'軍團要塞這裡',snow:'極北',bandit:'狂歡會',minetop:'礦區',mine:'礦坑裡',under:'地下城',view:'觀景台',alex:'主城這一帶',stone:'石頭灣',pass:'長廊這邊',desert:'荒漠',mang:'紅樹林',sandw:'江海沙漠',nama:'奈瑪',coast:'東岸',valley:'達姆山谷',west:'西域',dark:'這片黑土'};
 // ---- things only people of that place would talk about
 const LOCAL={

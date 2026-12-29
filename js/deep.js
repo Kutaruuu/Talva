@@ -24,7 +24,7 @@ function drowned(x,z,k){const R=rng(911+k),y0=hy(x,z),ST=[0x8a9a8c,0x7a8a80,0x9a
  chest(x+2,y0+1.1,z,.2);SITES.push([x,z,38,'海底遺跡',y0]);lamps.push([x,y0+5,z,2],[x-12,y0+4,z+8,2])}
 export function seabed(w){const spot=(X,Z,d0,d1,R0)=>{for(let r=0;r<R0;r+=14)for(let i=0;i<20;i++){const a=i*.314+r,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r,h=hy(x,z);if(h>d0||h<d1||sea(x,z)>-16||SITES.some(s=>Math.hypot(s[0]-x,s[1]-z)<240))continue;if(Math.abs(hy(x+9,z)-hy(x-9,z))+Math.abs(hy(x,z+9)-hy(x,z-9))>9)continue;return[x,z]}return null};
  w.docks.forEach(([x,z,a],i)=>{const u=x+Math.cos(a)*130,v=z+Math.sin(a)*130,p=spot(u,v,-9,-34,520);if(p)i%3==1?drowned(...p,i):wreck(...p,i*1.7,.85+(i%3)*.16)});
- for(const[x,z]of[[-1500,1500],[1900,300],[200,1900]]){const p=spot(x,z,-12,-73,1500);if(p)drowned(...p,x)}}
+ for(const[x,z]of[[-3000,3000],[3800,600],[400,3800]]){const p=spot(x,z,-12,-73,3000);if(p)drowned(...p,x)}}
 // ---- plants and rocks: chosen by hashing the ground, so the same dive always finds the same garden
 const kinds=[
  {sw:1,d:[-1,-22],c:[0x5a8a3c,0x4a7a44],p:.62,s:[.7,1.5],f(){for(let i=0;i<9;i++){const a=i*2.4,r=.12+i*.05;tube(W,[[Math.cos(a)*r,-.2,Math.sin(a)*r],[Math.cos(a)*r*1.3,.6,Math.sin(a)*r*1.3],[Math.cos(a)*r*1.9,1.2,Math.sin(a)*r*1.9]],.045,.008,3)}}},     // seagrass

@@ -1,9 +1,9 @@
 // The Zombie King, taller than 星月城. One player's machine decides where it goes and what it does; everyone draws the same moves.
 import * as T from 'three';
-import {Buf,into,soft,box,blob,tube,cyl,hy} from './core.js';
+import {CCX,CCZ,Buf,into,soft,box,blob,tube,cyl,hy} from './core.js';
 import {raySeg} from './hunt.js';
 const FL=0x6b7a4e,FD=0x55613f,BN=0xcfc4a0,SO=0x8a2f3a,GL=0xd8ff5a,V=T.Vector3,UP=new V(0,1,0),R=Math.random;
-export const CX=-640,CZ=-190,K=1.32;                          // K: how much bigger than drawn
+export const CX=CCX,CZ=CCZ,K=1.32;                          // K: how much bigger than drawn
 const MP=0;
 const M=()=>{const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=m;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vG>5.5)totalEmissiveRadiance+=diffuseColor.rgb*1.6;else totalEmissiveRadiance+=diffuseColor.rgb*.08;')};return m};
 // limbs run up the y axis from 0 to L
