@@ -21,7 +21,7 @@ export function uses(U){const{P,BUF,SFX,toast,any}=U,say=(s)=>toast(s,1),sfx=(n,
  const spray=(x,y,z,c,n,v=3,s=.12,l=.7)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283;U.Gore.jet(x,y,z,Math.cos(a)*v*Math.random(),v*(.6+Math.random()),Math.sin(a)*v*Math.random(),Array.isArray(c)?c[i%c.length]:c,s*(.6+Math.random()*.8),l*(.6+Math.random()*.7))}};
  // the people close by turn round, and one of them says something
  const crowd=(x,y,z,r,act,lines,t=3)=>{const L=(U.folk?.near()||[]).filter(p=>p.shown&&!p.zed&&!p.lie&&p.role!='cast'&&Math.hypot(p.x-x,p.z-z)<r&&Math.abs((p.Y??p.y??0)-y)<4);for(const p of L){if(act&&p.act!=4&&p.act!=16){p.talk=t;p.greet=act}}if(lines&&L.length){const p=L[Math.random()*L.length|0];U.folk.speak(p,any(lines),3.6)}return L.length};
- const voice=(x,y,z,s,t=3.6)=>U.folk?.speak({x,y,z,Y:y,s:1,hi:1.9},s,t),rest=(o,eye=-.5,k={})=>{P.sit={x:o.x,y:o.y,z:o.z,eye,...k};if(o.a!==undefined)P.yaw=Math.atan2(-Math.cos(o.a),-Math.sin(o.a))};
+ const voice=(x,y,z,s,t=3.6)=>U.folk?.speak({x,y,z,Y:y,s:1,hi:1.9},s,t),rest=(o,eye=-.5,k={})=>{P.x=o.x;P.y=o.y;P.z=o.z;P.sit={x:o.x,y:o.y,z:o.z,eye,...k};if(o.a!==undefined)P.yaw=Math.atan2(-Math.cos(o.a),-Math.sin(o.a))};
  const where=q=>{const L=U.PLACES.filter(p=>p.k=='place').map(p=>{const x=wx(p.px),z=wz(p.py),d=Math.hypot(x-q.x,z-q.z);return{n:p.n,d,a:Math.atan2(z-q.z,x-q.x)}}).filter(p=>p.d>60).sort((a,b)=>a.d-b.d).slice(0,3);return L.map(p=>DIR[(Math.round(p.a/.7854)+8)%8]+'　'+p.n+'　'+Math.max(10,Math.round(p.d/10)*10)+' 步').join('　｜　')};
  const night=()=>{const h=U.hour();return h>22||h<5.5};
  const K=MODE.K,def=(n,s,go,x={})=>{K[n]={say:typeof s=='function'?s:()=>s,go,...x}};
@@ -50,7 +50,7 @@ export function uses(U){const{P,BUF,SFX,toast,any}=U,say=(s)=>toast(s,1),sfx=(n,
  def('stage','走上戲台',o=>U.step9(o.tx,o.ty+.05,o.tz,Math.atan2(-Math.cos(o.ta),-Math.sin(o.ta))));
  def('perform','表演',o=>wait(o,4,()=>{sfx('cheer',.7);crowd(o.x,o.y,o.z,34,6,['再來一個！','這個比剛才那齣好看！','他忘詞了對不對？好真實！','哇——！','請問這是劇情的一部分嗎？'],4);say(any(['你鞠了一個躬','你唸了一句台詞，全場安靜了一秒，然後爆出掌聲','你翻了一個跟斗。大概算是']))}));
  // ---- in the halls
- def('throne',()=>'坐上王座',o=>{rest(o,-.42,{out:[o.x+Math.cos(o.a)*3.2,o.z+Math.sin(o.a)*3.2,P.y]});const r=rankOf(U.Net.me.name||'');crowd(o.x,o.y,o.z,24,r=='lord'||r=='god'?21:0,r=='lord'||r=='god'?['大人，您終於坐下來了。','大人，今天的奏章都在這裡。','全體，行禮！']:['喂！那個位子不是你坐的！','……坐一下就好，我沒有看到。','拍完照就快點下來！','你看起來滿適合的，可是還是要下來。'],4)});
+ def('throne',()=>'坐上王座',o=>{rest(o,-.2,{out:[o.x+Math.cos(o.a)*3.2,o.z+Math.sin(o.a)*3.2,P.y]});const r=rankOf(U.Net.me.name||'');crowd(o.x,o.y,o.z,24,r=='lord'||r=='god'?21:0,r=='lord'||r=='god'?['大人，您終於坐下來了。','大人，今天的奏章都在這裡。','全體，行禮！']:['喂！那個位子不是你坐的！','……坐一下就好，我沒有看到。','拍完照就快點下來！','你看起來滿適合的，可是還是要下來。'],4)});
  def('books','抽一本書來看',o=>{sfx('page',.6);say(any(BOOK))});
  def('desk','看桌上的紙',o=>wait(o,1,()=>{sfx('page',.5);say(any(['一封寫到一半的信：「親愛的房東，關於上個月……」','一張帳單，最下面寫著「包括你踩壞的那塊地磚」','一張畫得很認真的貓','會議筆記，整頁只有「同意」和「餓」','一份食譜，鹽的份量改了五次']))}));
  def('seat9','坐下',o=>rest(o,-.6));
