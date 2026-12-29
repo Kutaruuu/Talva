@@ -28,7 +28,7 @@ export const SPEC={
  plas:{m:'plas',n:'紅電漿步槍',set:2,al:1,rate:.068,auto:1,pel:1,spread:.006,dmg:62,prc:2,fall:[200,400],kick:.0075,snd:'plas',range:500,shake:.24},
  ray:{m:'ray',n:'貫星狙擊砲',set:2,al:2,rate:1.3,auto:1,heavy:1,pel:1,spread:0,dmg:2600,prc:99,keep:1,ap:1,fall:[400,900],kick:.12,snd:'snipe',range:1500,shake:1.7},
  orb:{m:'orb',n:'能量聚爆砲',set:2,al:3,chg:3.2,rate:.18,heavy:1,pel:0,dmg:300,kick:.09,snd:'orb',range:900,shake:1.2},
- s1:{n:'電漿機砲',al:4,rate:.075,dmg:170,snd:'s1',m:0},s2:{n:'導引飛彈',al:4,rate:.75,dmg:2600,snd:'s2',m:0},s3:{n:'追蹤子母彈',al:4,rate:1.25,dmg:380,snd:'s3',m:0},m1:{n:'六管重機砲',al:4,rate:.07,dmg:240,snd:'gat',m:0},m2:{n:'肩射飛彈',al:4,rate:1.15,dmg:1150,snd:'gl',m:0},m3:{n:'胸口光束',al:4,rate:.075,dmg:1300,snd:'beam',m:0},m4:{n:'重拳',al:4,rate:.9,dmg:9000,snd:'crash',m:0},
+ s1:{n:'電漿機砲',al:4,rate:.075,dmg:170,snd:'s1',m:0},s2:{n:'導引飛彈',al:4,rate:.75,dmg:3300,snd:'s2',m:0},s3:{n:'追蹤子母彈',al:4,rate:1.25,dmg:450,snd:'s3',m:0},m1:{n:'六管重機砲',al:4,rate:.07,dmg:240,snd:'gat',m:0},m2:{n:'肩射飛彈',al:4,rate:1.15,dmg:1150,snd:'gl',m:0},m3:{n:'胸口光束',al:4,rate:.075,dmg:1300,snd:'beam',m:0},m4:{n:'重拳',al:4,rate:.9,dmg:9000,snd:'crash',m:0},
  deep:{m:'shotgun',n:'霰彈槍',rate:.74,pel:14,spread:.088,dmg:26,prc:3,fall:[9,20],kick:.085,snd:'shotgun',pump:1,range:32,shake:1.1},
  pistol:{m:'pistol',n:'手槍',rate:.13,pel:1,spread:.007,dmg:40,kick:.026,snd:'pistol',mag:17,rel:1.35,range:260,shake:.4},
  rev:{m:'rev',n:'左輪手槍',rate:.4,pel:1,spread:.0025,dmg:200,prc:8,keep:.95,ap:1,heavy:1,kick:.1,snd:'rev',mag:6,rel:2.15,range:320,shake:1.2},
