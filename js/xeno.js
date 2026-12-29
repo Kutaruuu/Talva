@@ -19,7 +19,7 @@ const on=(x,z)=>yT(x,Math.abs(z)/wide(x));export const HULL={wide:x=>wide(x),yT:
 // 0-2 belong to the giants on the ground; 3-8 are the nodes on the hull; 9 is the heart
 export const under=(x,z)=>yB(x,Math.abs(z)/wide(x))-13;
 // two on top, everything else hangs under the belly
-export const NODES={3:[-190,on(-190,-140)+13,-140],4:[330,on(330,60)+13,60],5:[-510,under(-510,0),0],6:[-400,under(-400,-135),-135],7:[-400,under(-400,135),135],8:[-205,under(-205,-165),-165],16:[-205,under(-205,165),165],17:[165,under(165,-78),-78],18:[165,under(165,78),78],19:[430,under(430,60),60],9:[-60,-low(-60)-30,0]};
+export const NODES={3:[-190,on(-190,-140)+13,-140],4:[330,on(330,60)+13,60],6:[-400,under(-400,-135),-135],7:[-400,under(-400,135),135],8:[-205,under(-205,-165),-165],16:[-205,under(-205,165),165],17:[165,under(165,-78),-78],18:[165,under(165,78),78],9:[-60,-low(-60)-30,0]};
 export function mothership(S){const g=new T.Group(),mt=metal(true);g.visible=false;g.scale.setScalar(MSK);S.add(g);
  const hull=make(60000,()=>{const N=small?20:34,VS=[0,.16,.34,.54,.76,1],b=(x,s,v,t)=>{const w=wide(x),f=fork(x),z=f+(w-f)*v;return[x,t?yT(x,z/w):yB(x,z/w),s*z]},q=(a,b1,c,d,h,m)=>{QB.quad(a,b1,c,d,h,m)};const QB={quad:(a,b,c,d,h,m)=>FACE(a,b,c,d,h,m)};
   for(let i=0;i<N;i++){const x0=-600+1200*i/N,x1=-600+1200*(i+1)/N;for(const s of[-1,1]){for(let k=0;k<5;k++){const h=[D3,D2,D3,D2,D1][k];q(b(x0,s,VS[k],1),b(x1,s,VS[k],1),b(x1,s,VS[k+1],1),b(x0,s,VS[k+1],1),i%5==2&&k<4?D4:h,3);q(b(x0,s,VS[k],0),b(x1,s,VS[k],0),b(x1,s,VS[k+1],0),b(x0,s,VS[k+1],0),k==1?D3:D1,3)}
