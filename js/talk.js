@@ -6,6 +6,7 @@ import {GOODS} from './lines.js';
 import {GEN,ROLEGEN,LOCGEN,SELLGEN,CRYGEN,DUOGEN,free,take,make} from './chatter.js';
 const PL=PLACES.filter(p=>p.k=='place'&&p.r<4).map(p=>({n:p.n.replace(/（.*）/,''),x:wx(p.px),z:wz(p.py),zone:p.zone||150,r:p.r})),D=(p,x,z)=>Math.hypot(p.x-x,p.z-z),at=n=>PL.find(p=>p.n==n);
 // ---- where am I
+import {MORE,BUSY,HOUSE,PAIRS2,ISLEGEN,ISLEKID} from './locals.js';
 export function region(x,z,o={}){if(o.mine)return'mine';if(x>15000)return'under';if(Math.hypot(x+2016,z-840)<40)return'view';const q=(n,r)=>{const p=at(n);return p&&D(p,x,z)<r};
  if(q('苦他城',342))return'kuta';if(q('CK軍校',200))return'wall';if(Math.hypot(x-CCX,z-CCZ)<720)return'cap';if(x>480&&x<1720&&z<-3560)return'isle';if(q('倪哥海港要塞',612)||q('偷渡碼頭',432))return'stoneport';if(q('終極波軍團要塞',612))return'koko';if(z<-2660)return'snow';
  if(q('朋友狂歡會',342))return'bandit';if(q('DRG礦脈',414))return'minetop';if(q('艾力克斯主城',774))return'alex';if(q('朱利安要塞',684))return'stone';if(q('杰緒堡',594))return'pass';if(q('希格佛利德要塞舊址',756))return'desert';if(x<-4300&&z<40)return'mang';if(q('江海沙漠',846))return'sandw';if(dead(x,z)>.3)return x<0?'west':'dark';if(q('奈瑪沙漠',756))return'nama';if(x>2000&&z<900)return'coast';const c=col(x,z);if(c[0]>178&&c[0]-c[2]>48&&z>500)return'desert';if(x>660&&z>-1040&&z<200)return'pass';return'valley'}
@@ -35,6 +36,7 @@ valley:['達姆山谷以前一直延伸到西邊的海，芒苦石之戰以後�
 west:['你怎麼會在這裡？這裡早就沒人住了。'],dark:['快離開這裡吧，這片土地什麼都長不出來。'],
 mine:['Rock and Stone！','新挖的坡道一路往下，走到底要好一陣子。','過了那塊橘色的牌子，就別再往下走了。','底下的牆壁會發綠光。那不是礦，是牠們的血。','凱門怪有一隻首領，背上長刺，比推車還大。','帶一盞燈籠下去，牠們就不敢靠近。','有人說最底下有一扇門，通到王都的正下方。','聽說最深的岔路裡，坐著一個戴頭盔的老礦工。沒有人敢去確認。','把吃的丟遠一點，凱門怪會先去追吃的。','寶石蟲不咬人，牠只是餓。','聽到沒有？牆壁在響。那是礦脈在呼吸。','凱門怪怕光，燈別熄就沒事。','東邊的支道昨天塌了一小段，繞路走。','今天的配額還差三車，腰都快斷了。','紅色的晶石會燙手，藍色的會讓你牙齒發酸。','紫色那一區很漂亮，可是待久了會做怪夢。','深度六？去過的人要嘛不講，要嘛講不停。','鑽頭工！鑽頭工！看清楚前面是牆還是我！','頭盔戴好，我親眼看過石頭砸下來。','撤離艙永遠不等人，跑就對了。','地面上的人都說礦坑很黑，其實看久了，什麼顏色都有。','有人在最西邊的艙裡放了一張沙發，坐了就不想起來。','那塊裂開的碑石？別碰，它會漏水。','敬卡爾！','推礦車有訣竅：想像前面有啤酒。','三分之二要上繳給石頭人軍團，我們挖的是寂寞。','升降機的繩子上個月換過了，應該啦。','沒有鬍子的人不能進這一區……開玩笑的。','聽說艾力克斯政要一個人下來過，還活著回去。','你聞到了嗎？那是新礦脈的味道。','我挖到一顆長得像我岳母的石頭。','升降機往下的時候不要往下看，往上的時候也不要。','今天的礦石特別重，還是我變老了？','上面在下雨嗎？底下永遠不知道天氣。','我進來的時候鬍子還是短的。','這條隧道是我爺爺挖的，彎成這樣是因為他喝醉了。','如果燈變成藍色，就是該跑了。','誰把推車停在鐵軌中間！喔，是我。','水晶敲下來的聲音很好聽，像酒杯。','聽說更深的地方有一整座城，我是說另外一座。','我跟搭檔用敲牆壁講話，三下是吃飯，四下也是吃飯。','別坐那顆石頭，那是蛋。','挖礦的人不迷信，但是出門一定先踩右腳。','今天是我第一千次下礦，沒有人記得，只有我自己。','底下沒有白天，所以我們每一餐都叫晚餐。','有人在牆上刻了一行字：「Karl 到此一遊」。','東區的回音會慢半拍，聽久了會想睡。','黃色那堆是金子？不是，那是硫磺，別舔。','我的鎬子比我太太還了解我，別跟她說。','石頭人來收帳的時候，一句話都不說，搬了就走。','深潛之前要先把該說的話說完，這是規矩。','這裡最貴的不是礦，是乾淨的襪子。','聽到「喀」的一聲就趴下，聽到兩聲就不用趴了。','苔蘚會發光的地方，水是可以喝的。','下面的蘑菇不要吃。下面的蘑菇真的不要吃。','新來的？跟著鐵軌走，鐵軌不會騙人。','我挖了二十年，最珍貴的發現是這條路可以抄近道。']};
 // ---- what they are doing right now
+for(const k in MORE)(LOCAL[k]??=[]).push(...MORE[k]);
 const DO={17:['掃了又髒，髒了又掃，這就是人生。','天亮前要把門口掃乾淨，這是我們這條街的規矩。','小心，剛掃好的，別踩。'],18:['這根釘子今天跟我有仇。','修好這個就可以休息了。','敲三下停一下，鄰居才不會來敲門。'],11:['借過借過！','這箱比看起來重。','中午前要送到，不然要扣錢。'],8:['趁太陽還沒曬到，趕快做完。','腰……我的腰……'],14:['等我看完這一行。','我在背今天要用的東西。'],7:['休息一下，喝口水。','工作到現在，總算可以坐……站著喝一口了。'],9:['這首是我自己寫的。','今晚想聽快的還是慢的？'],5:['來跳啊！','白天工作，晚上跳舞！'],6:['伸個懶腰，全身都醒了！']};
 const SUN={dawn:['快出來了快出來了！','我天還沒亮就來占位子了。','看！第一道光！','每天看，每天都不一樣。'],dusk:['太陽要從拱門中間落下去了，看！','今天的雲特別紅。','別眨眼，最後那一下最快。','看完日落再走回去，天剛好黑。'],night:['那一排光就是王都的城牆。','今晚的星星好多。','風大，衣服穿緊一點。']};
 // ---- by trade
@@ -86,7 +88,11 @@ const tpl=(p,T=TPL)=>{const c=ctx(p);for(let i=0;i<24;i++){const s=T[Math.random
 const own1=(L,p)=>{const a=L.filter(s=>free(s,p));return a.length&&Math.random()<.4+.6*a.length/L.length?take(any(a),p):madeUp(p)};
 const hourOf=h=>h<5||h>=19.5?'night':h<8.5?'dawn':h<14.5&&h>=11?'noon':h>=16.8?'dusk':null;
 // a line that suits this person, this spot and this hour
-function own(p,h){const g=p.g,t=hourOf(h),L=[];const add=(w,f)=>L.push([w,f]);const J=JOB[p.kid?'kid':p.role];if(p.kid){add(8,()=>own1(JOB.kid,p));add(4,()=>madeUp(p));}else{add(2.2,()=>madeUp(p));if(LOCAL[g])add(p.inn?2:4,()=>own1(LOCAL[g],p));if(J)add(p.role=='folk'?2.4:4.5,()=>own1(J,p));if(g=='view'&&SUN[t])add(4,()=>own1(SUN[t],p));else if(t&&!p.inn&&g!='mine'&&g!='under')add(1,()=>own1(HOUR[t],p));{const q=DO[p.doing];if(q)add(3.5,()=>own1(q,p))}if(p.shop)add(4,()=>own1(MARKET,p));if(p.inn)add(1.4,()=>own1(INDOOR,p));if(p.role!='dwarf'&&g!='mine')add(g=='under'||g=='view'?1.2:p.role=='folk'||p.role=='court'?4:1.6,()=>tpl(p))}let s=0;for(const l of L)s+=l[0];let r=Math.random()*s;for(const l of L)if((r-=l[0])<0)return l[1]();return tpl(p)}
+function own(p,h){const g=p.g,t=hourOf(h),L=[];const add=(w,f)=>L.push([w,f]);
+ // on the island people speak of nothing but the island, and not much of that
+ if(g=='isle'){const r=Math.random();if(p.kid&&r<.6)return own1(ISLEKID,p);if(p.jk&&BUSY[p.jk]&&r<.16)return own1(BUSY[p.jk],p);return r<.6?own1(LOCAL.isle,p):make(p,r<.86?ISLEGEN:LOCGEN.isle,base(p))||own1(LOCAL.isle,p)}
+ if(p.jk&&BUSY[p.jk])add(7,()=>own1(BUSY[p.jk],p));if(p.room&&HOUSE[p.room])add(9,()=>own1(HOUSE[p.room],p));
+const J=JOB[p.kid?'kid':p.role];if(p.kid){add(8,()=>own1(JOB.kid,p));add(4,()=>madeUp(p));}else{add(2.2,()=>madeUp(p));if(LOCAL[g])add(p.inn?2:4,()=>own1(LOCAL[g],p));if(J)add(p.role=='folk'?2.4:4.5,()=>own1(J,p));if(g=='view'&&SUN[t])add(4,()=>own1(SUN[t],p));else if(t&&!p.inn&&g!='mine'&&g!='under')add(1,()=>own1(HOUR[t],p));{const q=DO[p.doing];if(q)add(3.5,()=>own1(q,p))}if(p.shop)add(4,()=>own1(MARKET,p));if(p.inn)add(1.4,()=>own1(INDOOR,p));if(p.role!='dwarf'&&g!='mine')add(g=='under'||g=='view'?1.2:p.role=='folk'||p.role=='court'?4:1.6,()=>tpl(p))}let s=0;for(const l of L)s+=l[0];let r=Math.random()*s;for(const l of L)if((r-=l[0])<0)return l[1]();return tpl(p)}
 // ---- someone they know
 const place=(p,ch)=>{const S=[p.g];const h=ch.home.some(n=>{const q=at(n)||PLACES.find(q=>q.n==n);if(!q)return false;const x=q.x??wx(q.px),z=q.z??wz(q.py);return Math.hypot(x-p.x,z-p.z)<(q.zone||60)+(q.zone>60?60:25)});if(h)S.push('home');if(p.g=='minetop')S.push('mine');if(p.g=='koko')S.push('snow');return[S,h]};
 function recog(p,ch,all){const[S,h]=place(p,ch),L=ch.L,R=RANK[ch.r],role=p.kid?'kid':p.role,fill=s=>s.replaceAll('{c}',ch.c),pool=[];const put=(a,w)=>{if(a)for(let i=0;i<w;i++)pool.push(...a)};
@@ -100,10 +106,10 @@ export function answer(p,me,hour,peers=[]){who(p);const isle=p.g=='isle',c0=know
  if(ch){if(p.met!=ch.id){p.met=ch.id;p.kn=0}const k=p.kn||0,w=ch.id=='sweet';if(Math.random()<(k<1?1:k<2?.62:w?.16:.045)){p.kn=k+1;return recog(p,ch)}}
  if(p.role=='sell'){const G=GOODS[p.goods];const L=[...G.say.map(s=>s),...SELL].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,SELLGEN,base(p),G.n)||madeUp(p)}
  {const s=cov(p);if(s)return s}
- if(n==1&&!p.kid&&Math.random()<.26&&!['guard','watch','faith'].includes(p.role))return tpl(p,INTRO);
+ if(!isle&&n==1&&!p.kid&&Math.random()<.26&&!['guard','watch','faith'].includes(p.role))return tpl(p,INTRO);
  if(n==2&&me&&!ch&&Math.random()<.4){const L=HELLO(me).filter(s=>free(s,p));if(L.length)return take(any(L),p)}
- if(n>7&&Math.random()<.35)return own1(BYE,p);
- if(n>2&&Math.random()<.1){const s=tpl(p,AGAIN);return s.endsWith('，')?s+own(p,hour):s}
+ if(!isle&&n>7&&Math.random()<.35)return own1(BYE,p);
+ if(!isle&&n>2&&Math.random()<.1){const s=tpl(p,AGAIN);return s.endsWith('，')?s+own(p,hour):s}
  return own(p,hour)}
 const SELL=['謝謝光臨，慢走！','今天第一個客人就是你，好兆頭。','這是最後一份了……其實後面還有一箱。','不甜不用錢！啊，這個本來就不是甜的。','拿好，別急著走，再看看嘛。','我從天沒亮就開始準備了。','老客人都說，吃一次會想念一個月。','找你錢。啊，你沒付錢？算了，送你。','隔壁攤的比較貴，還比較小。','你眼光真好，我也最喜歡這個。'],
  CRY=['來喔來喔，走過路過不要錯過！','今天特價！……昨天也是特價！','看看不用錢！','最後十份！','隔壁沒有的，這裡有！','老闆不在家，便宜賣！','買兩個送一個微笑！','剛到的貨，還沒擺整齊！','客人，這邊這邊！','試吃！試吃！'];
@@ -113,9 +119,11 @@ export const mutter=(p,hour)=>{who(p);return cov(p)||own(p,hour)};
 const COVEN=['契約要念出聲才算數，念錯一個字也算，算對方的。','今天月光草漲了兩成，因為昨天是陰天。','三號櫃台收藥水，四號收抱怨，五號兩個都收。','中間那張圓桌有十三個位子，第十三個留給遲到的人。','水晶球只報價，不預測。預測要另外付錢。','掃帚請寄放在門口，上次有人騎進來撞倒了價目板。','金庫的門要三個巫女一起唸咒才會開，其中一個常常請假。','這份合約有三頁，第二頁是隱形的，記得也要看。','議價的時候不要摸帽子，摸帽子代表成交。','貓頭鷹只送信，不送貨，牠們很堅持。','大釜裡那鍋是樣品，不是湯。已經有人喝過了。','拍賣從月亮出來開始，到沒人出價為止。','我們只談生意，恩怨請到外面談。','每一筆交易都會寫在鑰匙型的羊皮紙上，因為裁紙的人手滑。','秤是準的，不準的是你帶來的東西。','龍鱗論片算，龍的心情另外算。','簽名要用自己的羽毛筆，借的筆簽出來會是別人的名字。','圓桌今天在談航線的事，已經談到第三壺茶了。'];
 DUO.push(['coven',['這個價錢，你是認真的？','我連帽子都戴正了。']],['coven',['合約第七條寫什麼？','寫著請看第八條。','第八條呢？','還沒寫。']],['coven',['月光草你要幾斤？','先給我看樣品。','樣品昨晚自己走掉了。']],['coven',['今天誰主持圓桌？','水晶球。','又是它。']],['coven',['你壓價壓得太狠了。','你開價開得也不溫柔。','……成交。']],['coven',['這批掃帚有保固嗎？','飛得回來就有。']],['coven',['南邊的船到了沒？','到了，貨沒到。','那船到了有什麼用？']],['coven',['你剛才摸帽子了。','我只是頭癢！','成交。']],['coven',['抽成多少？','一成。','上次是半成。','上次你有帶餅乾來。']]);
 const cov=p=>{if(!p.coven||Math.random()<.45)return null;const L=COVEN.filter(s=>free(s,p));return L.length?take(any(L),p):null};
-export function duo(p){who(p);const g=[p.g,p.shop?'market':0,p.inn?'court':0,p.coven?'coven':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(!L.length||Math.random()<.45){const s=make(p,DUOGEN,base(p));if(s)return s}const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
+export function duo(p){who(p);const g=p.g=='isle'?['isle']:[p.g,p.room||0,p.shop?'market':0,p.inn?'court':0,p.coven?'coven':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(p.g!='isle'&&(!L.length||Math.random()<.45)){const s=make(p,DUOGEN,base(p));if(s)return s}if(!L.length)return p.g=='isle'?PAIRS2[Math.random()*8|0][1]:null;const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
 export const hail=(p,me)=>{const c=known(me);if(!c)return null;who(p);if(p.g=='isle'&&!OFISLE.has(c.id))return null;return fresh((RANK[c.r].hail).map(s=>s.replaceAll('{c}',c.c)),p)};
 export const rankOf=me=>known(me)?.r;
 export const title=p=>{const I=who(p);return I.name};
 export const count=()=>Object.values(LOCAL).concat(Object.values(JOB),Object.values(HOUR),[MARKET,INDOOR,SELL,CRY,BYE]).reduce((s,a)=>s+a.length,0);
 export const GN=g=>GOODS[g].n;
+
+DUO.push(...PAIRS2);

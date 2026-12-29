@@ -115,6 +115,7 @@ const banner=(g,u,v,c)=>soft(()=>{g.put(WDK,u,4.7,v,1.9,.12,.12,2);g.put(c,u,1.9
 const hearth=(g,u,v)=>{gp('hearth',g,u,v-1.3,{r:2.6});g.put(0x6d675f,u,0,v,3.8,.4,1.3,0);for(const s of[-1,1])g.put(0x857b6c,u+s*1.55,.4,v,.7,2,1.2,0);g.put(0x857b6c,u,2.4,v,4,1,1.4,0);g.put(0x857b6c,u,3.4,v+.2,2.2,Math.max(.1,g.H-3.2),.9,0);soft(()=>{for(const s of[-.5,0,.5])g.cyl(0xffa03a,u+s,.4,v-.1,.3,.03,.9+Math.abs(s)*.4,5,5)});g.lamp(u,1.4,v-1)};
 const rug=(g,c,u,v,w,d)=>soft(()=>g.put(c,u,.02,v,w,.04,d,3));
 const bed=(g,u,v,c=RED)=>{g.put(WD,u,0,v,2,.55,2.8);g.put(0xe9e2d0,u,.55,v,1.9,.22,2.7,3);g.put(c,u,.62,v-.45,2,.22,1.8,3);g.put(WDK,u,0,v+1.4,2.1,1.7,.18)};
+export const KIT={shelf,table,chair,feast,hearth,rug,bed,plant,candle,desk,chest,banner,statue,armour,pile,gp,get STY(){return STY}};
 const ROOM=[
  g=>{const v=g.d-1.7;bed(g,0,v,g.R()<.5?RED:0x33506b);for(const s of[-1,1]){g.put(WDK,s*1.6,0,g.d-.6,.7,.7,.7);soft(()=>g.cyl(0xffc25a,s*1.6,.7,g.d-.6,.1,.03,.4,5,5))}rug(g,0x7a4a3a,0,v-3,3.6,2.4);g.put(WDK,-g.w/2+.7,0,g.d*.5,1,2.3,2.2);table(g,g.w/2-1.2,g.d*.45,1.6,1);chair(g,g.w/2-1.2,g.d*.45-1.1,-1)},                       // bedroom
  g=>{shelf(g,-g.w/2+.5,g.d/2,Math.min(8,g.d-3),1);shelf(g,g.w/2-.5,g.d/2,Math.min(8,g.d-3),-1);shelf(g,0,g.d-.5,g.w-3);rug(g,0x33506b,0,g.d*.5,3.4,3);table(g,0,g.d*.5,2.4);chair(g,-.6,g.d*.5+1.1);chair(g,.6,g.d*.5+1.1)},                                                                                                      // library
@@ -228,7 +229,7 @@ export function skyway(A,B,c,rc,clear,na,nb){for(const[p,n]of[[A,na],[B,nb]])if(
 // round keep: a ramped stair runs round the inside of the wall
 export function plan(x,z,r,y,top,shr){let da=0,bd=1e9;for(let i=0;i<48;i++){const a=i*.1309;for(let d=r+2;d<r+26;d+=1.5)if(onRoad(x+Math.cos(a)*d,z+Math.sin(a)*d,1)){if(d<bd){bd=d;da=a}break}}
  const n=Math.max(12,Math.round(6.283*r/5)),st=6.283/n,m=top>20?Math.max(1,Math.floor((top-1)/7)):1,q=r>34?3:r>25?2:1,T=(m-1)/q;
- if(top>20&&!shr&&r>=17){const R=r-1.38,big=r>45,mid=r>25,H=big?12:top>100?10.5:mid?10:8.5,m=Math.floor((top-8)/H)+1,wc=big?7:mid?4.6:r>19?3.4:2.6,ws=big?4.4:mid?3:r>19?2.4:1.9,hw=wc/2+.3+ws,rn=big?.56:mid?.54:.5,ns=Math.round(H/2/.36),b2=Math.sqrt(R*R-hw*hw)-.05,b1=b2-(big?4:mid?3:r>19?2.4:2.1),B=b1-ns*rn,ph=da+1.5708,no=Math.cos(Math.asin((hw+2.6)/R)+.04);
+ if(top>20&&!shr&&r>=12.5){const R=r-1.38,big=r>45,mid=r>25,H=big?12:top>100?10.5:mid?10:8.5,m=Math.floor((top-8)/H)+1,wc=big?7:mid?4.6:r>19?3.4:2.6,ws=big?4.4:mid?3:r>19?2.4:1.9,hw=wc/2+.3+ws,rn=big?.56:mid?.54:.5,ns=Math.round(H/2/.36),b2=Math.sqrt(R*R-hw*hw)-.05,b1=b2-(big?4:mid?3:r>19?2.4:2.1),B=b1-ns*rn,ph=da+1.5708,no=Math.cos(Math.asin((hw+2.6)/R)+.04);
   return{da,n,st,m,q:1,T:m-1,H,fl:{lw:big?3.8:mid?3:2.2,ft:big?5:mid?4.2:3.4,B,b1,b2,ph,ri:r-1.4,R,H,wc,ws,hw,rn,ns,q:R-(big?11:mid?7.5:5)},pass:(a,j)=>Math.cos(a-ph)>no?-1:y+(j+1)*H}}
  // height of the wall stair where it passes angle a, on turn j
  const pass=(a,j)=>{const f=(((a-da-st*1.2)/6.28319)%1+1)%1;return y+.3+(f+j)*q*(7*(m-1)-.3)/(m-1)};return{da,n,st,m,pass,q,T,H:7}}

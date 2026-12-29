@@ -89,7 +89,10 @@ export const indoors=(x,z)=>pads.some(p=>inPad(p,x,z,0));
 // the ground is cut down wherever it would come up through one of them; returns the grid boxes that changed
 export function carve(){const out=[];for(const p of pads){const R=Math.hypot(p[2],p[3])+4,i0=Math.max(0,Math.floor((p[0]-R-O)/C)),i1=Math.min(N-1,Math.ceil((p[0]+R-O)/C)),j0=Math.max(0,Math.floor((p[1]-R-O)/C)),j1=Math.min(N-1,Math.ceil((p[1]+R-O)/C)),t=((p[6]-.16)/V+.2)/1.6*65535;let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(G.H[j*N+i]>t&&inPad(p,O+(i+.5)*C,O+(j+.5)*C,3)){G.H[j*N+i]=t;hit=true}if(hit)out.push([i0,j0,i1,j1])}return out}
 export const zones=[];                                       // [x,z,r] kept clear: markets, stages, fields
-export const blocked=(x,z,R)=>{const y=hy(x,z);for(const q of zones)if((x-q[0])**2+(z-q[1])**2<(q[2]+R)**2)return true;if(indoors(x,z))return true;return push({x,z},R,y-.4,3)};
+// the reserved places are many by now: they are kept by squares of 24 metres
+const ZG=new Map();let zn=0;const zk=(i,j)=>i*8192+j;export function zoneAt(x,z,R=0){if(zn>zones.length){ZG.clear();zn=0}for(;zn<zones.length;zn++){const q=zones[zn];for(let i=Math.floor((q[0]-q[2])/24);i<=Math.floor((q[0]+q[2])/24);i++)for(let j=Math.floor((q[1]-q[2])/24);j<=Math.floor((q[1]+q[2])/24);j++){const L=ZG.get(zk(i,j));L?L.push(q):ZG.set(zk(i,j),[q])}}
+ for(let i=Math.floor((x-R)/24);i<=Math.floor((x+R)/24);i++)for(let j=Math.floor((z-R)/24);j<=Math.floor((z+R)/24);j++){const L=ZG.get(zk(i,j));if(L)for(const q of L)if((x-q[0])**2+(z-q[1])**2<(q[2]+R)**2)return true}return false}
+export const blocked=(x,z,R)=>{const y=hy(x,z);if(zoneAt(x,z,R))return true;if(indoors(x,z))return true;return push({x,z},R,y-.4,3)};
 // ---- roads, so nothing gets placed on them
 const RC=new Map(),RK=(i,j)=>i*4096+j;
 export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/3));for(let k=0;k<=n;k++){const x=a+(c-a)*k/n,z=b+(d-b)*k/n,q=RK(Math.floor(x/20),Math.floor(z/20));RC.has(q)?RC.get(q).push([x,z,W/2]):RC.set(q,[[x,z,W/2]])}}}
@@ -137,12 +140,16 @@ export class Buf{constructor(n=3000){this.n=0;this.a(n)}
 let one=null,hard=true;
 export const soft=f=>{const o=hard;hard=false;const r=f();hard=o;return r};   // drawn, but you can pass through
 export const intoHard=(b,f)=>{one=b;const o=hard;hard=2;f();hard=o;one=null;return b};
+// the same thing many times over: its shape is written once, at the origin, and drawn as a crowd; what one bumps into is noted for each of them
+const VOID={quad(){},tri(){},n:0};export const ghost=f=>{const a=one,o=hard;one=VOID;hard=2;try{return f()}finally{one=a;hard=o}};
+const KINDS9=new Map();export function many(key,shape,x,y,z,r,near=0,lite=null){let k=KINDS9.get(key);if(!k)KINDS9.set(key,k={shape,lite,near,L:[]});k.L.push([x,y,z,r])}
+export function manyMeshes(S,quiet){const M=mat(),o=new T.Object3D();for(const k of KINDS9.values()){const mk=(f,from,near)=>{const m=new T.InstancedMesh(quiet(()=>into(new Buf(4000),f)).geo(),M,k.L.length);k.L.forEach(([x,y,z,r],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;if(from)m.userData.from=from;if(near)m.userData.near=near;S.add(m)};mk(k.shape,0,k.near);if(k.lite)mk(k.lite,k.near-6,0)}KINDS9.clear()}
 const phys=()=>hard===2||(hard&&!one);
 const CELL=520;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
 export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far}
 export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
-export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
 export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3)){const o=solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);if(tx!=1||tz!=1)o.bt=[y,h,2/(1+tx),2*tx/(1+tx),2/(1+tz),2*tz/(1+tz)]}const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
  for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m)}
 export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++){const o=post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n);o.tp=[y,h,r0/o.r,r1/o.r];o.sl=1}}else{const o=post(x+dx/2,z+dz/2,R*.98,y,y+h);if(Math.abs(r0-r1)>.12)o.tp=[y,h,r0/(R*.98),r1/(R*.98)];if(n<13)o.fc=Math.cos(Math.PI/n)}}const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
@@ -169,7 +176,7 @@ export function lean(S){if((crowdT-=1)<0){crowdT=80;crowds.clear();S.traverse(m=
 // ---- a crowd is one drawing, so the card used to work through every shrub and window of a district when only its corner was in view. Before drawing, the
 // big crowds are thinned to what can be seen and is larger than a dot; right after, the full lists are back, so nothing else ever notices
 const FR=new T.Frustum(),FS=new T.Frustum(),PM=new T.Matrix4(),SPH=new T.Sphere(),was={x:1e9,y:0,z:0,a:0,b:0,c:0,f:0,K:0},back=[];let turn=0;export const thin={all:0,out:0};
-function book(m){const a=m.instanceMatrix,n=m.count,c=m.crowd,g=m.geometry;if(!c){if(!g.boundingSphere)g.computeBoundingSphere();const t=(g.index?.count??g.attributes.position.count)/3;m.crowd={v:-1,cv:-1,n:0,t,w:Math.max(1,Math.min(2.4,Math.sqrt(t/50))),full:n>7&&t*n>1500,big:!Object.values(g.attributes).some(q=>q.isInstancedBufferAttribute)};return book(m)}
+function book(m){const a=m.instanceMatrix,n=m.count,c=m.crowd,g=m.geometry;if(!c){if(!g.boundingSphere)g.computeBoundingSphere();const t=(g.index?.count??g.attributes.position.count)/3;m.crowd={v:-1,cv:-1,n:0,t,w:Math.max(1,Math.min(2.4,Math.sqrt(t/50))),full:!!(m.userData.from||m.userData.near)||n>1&&t*n>1500,big:!Object.values(g.attributes).some(q=>q.isInstancedBufferAttribute)};return book(m)}
  if(!c.big||c.v==a.version&&c.n==n)return c;const A=a.array,b=g.boundingSphere,o=b.center;if(!c.p||c.p.length<n*4){c.p=new Float32Array(n*4);if(c.full)c.at=new T.InstancedBufferAttribute(new Float32Array(Math.max(n,a.count)*16),16);if(c.full)c.at.usage=T.DynamicDrawUsage;if(c.full&&m.instanceColor){c.ct=new T.InstancedBufferAttribute(new Float32Array(Math.max(n,a.count)*3),3);c.ct.usage=T.DynamicDrawUsage}if(c.full&&!c.bye){c.bye=1;m.addEventListener('dispose',()=>{m.instanceMatrix=c.at;if(c.ct)m.instanceColor=c.ct})}}
  if(m.frustumCulled&&!m.boundingSphere)m.computeBoundingSphere();const p=c.p;for(let i=0,k=0,q=0;i<n;i++,k+=16,q+=4){const s=Math.sqrt(Math.max(A[k]*A[k]+A[k+1]*A[k+1]+A[k+2]*A[k+2],A[k+4]*A[k+4]+A[k+5]*A[k+5]+A[k+6]*A[k+6],A[k+8]*A[k+8]+A[k+9]*A[k+9]+A[k+10]*A[k+10]));p[q]=A[k]*o.x+A[k+4]*o.y+A[k+8]*o.z+A[k+12];p[q+1]=A[k+1]*o.x+A[k+5]*o.y+A[k+9]*o.z+A[k+13];p[q+2]=A[k+2]*o.x+A[k+6]*o.y+A[k+10]*o.z+A[k+14];p[q+3]=s*b.radius}
  c.v=a.version;c.n=n;c.seen=-1;return c}
@@ -183,10 +190,10 @@ export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMa
  for(const m of crowds){const n=m.count;if(!m.visible||!n||m.parent!==S)continue;const h=book(m);if(!h.big)continue;
   // a whole crowd out of sight costs nothing: the library passes over it by itself
   if(m.frustumCulled&&!sd){SPH.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);if(!FR.intersectsSphere(SPH))continue}
-  if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,nr=m.userData.near||1e9,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
+  if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,nr=m.userData.near||1e9,fm=m.userData.from||0,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
    for(let i=0,o=0;i<n;i++,o+=4){const X=p[o]+mx,Y=p[o+1]+my,Z=p[o+2]+mz,r=p[o+3],D2=Math.sqrt((X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z)),u=-(r*1.05+1.5+D2*.05);
-    let ok=D2<nr&&(r>=D2*k2||D2<130&&r>.25)&&ax*X+ay*Y+az*Z+ac>u&&bx*X+by*Y+bz*Z+bc>u&&cx*X+cy*Y+cz*Z+cc>u&&dx*X+dy*Y+dz*Z+dc>u;
-    if(!ok&&cs&&r>.45){ok=true;for(let j=0;j<4;j++){const P=F2[j];if(P.normal.x*X+P.normal.y*Y+P.normal.z*Z+P.constant<-r){ok=false;break}}}
+    let ok=D2<nr&&D2>=fm&&(r>=D2*k2||D2<130&&r>.25)&&ax*X+ay*Y+az*Z+ac>u&&bx*X+by*Y+bz*Z+bc>u&&cx*X+cy*Y+cz*Z+cc>u&&dx*X+dy*Y+dz*Z+dc>u;
+    if(!ok&&cs&&r>.45&&D2>=fm&&D2<nr){ok=true;for(let j=0;j<4;j++){const P=F2[j];if(P.normal.x*X+P.normal.y*Y+P.normal.z*Z+P.constant<-r){ok=false;break}}}
     if(!ok)continue;if(!B){k=n;break}const s=i*16,t=k*16;for(let j=0;j<16;j++)B[t+j]=A[s+j];if(D){D[k*3]=C[i*3];D[k*3+1]=C[i*3+1];D[k*3+2]=C[i*3+2]}k++}
    h.k=k;if(k&&B){h.at.clearUpdateRanges();h.at.addUpdateRange(0,k*16);h.at.needsUpdate=true;if(D){h.ct.clearUpdateRanges();h.ct.addUpdateRange(0,k*3);h.ct.needsUpdate=true}}}
   thin.all+=n*h.t;thin.out+=h.k*h.t;back.push(m,m.instanceMatrix,m.instanceColor,n);if(h.k){if(h.at)m.instanceMatrix=h.at;if(h.ct)m.instanceColor=h.ct;m.count=h.k}else m.visible=false}
