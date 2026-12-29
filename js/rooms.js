@@ -9,6 +9,8 @@ export function torch(x,y,z,inn=0){soft(()=>{box(0x3a2c20,x,y-.9,z,.14,1,.14,0,2
 export const ring=(c,x,y,z,w,h,d,t,r,m=0)=>{const C=Math.cos(r),S=Math.sin(r);for(const s of[-1,1]){const v=s*(d/2-t/2),u=s*(w/2-t/2);box(c,x+v*S,y,z+v*C,w,h,t,r,m);box(c,x+u*C,y,z-u*S,t,h,d-2*t,r,m)}};
 const DW=4.6,DH=5.6,TH=1.3,TILTED=false;
 export const storeys=h=>{const n=Math.max(1,Math.min(9,Math.round(h/7)));return[n,h/n]};
+// steps before the doors, laid once the ground is known; a door high above the street gets a landing and proper stairs instead (main.js)
+export const DOORSTEP=[];
 // square keep: walls with doorways, floors, stairs. flat = you can climb out onto the roof
 // holes: openings higher up for bridges, {k side, t position along it, Y sill, s storey}
 export function keep(x,z,w,d,r,y,h,c,doors,flat,theme,holes=[]){
@@ -34,7 +36,7 @@ export function keep(x,z,w,d,r,y,h,c,doors,flat,theme,holes=[]){
  for(let k=0;k<4;k++){const{L,o}=side(k),R=k<2?r:r+1.5708,s=Math.sign(o),B=(a0,a1,Y,H)=>{if(a1-a0<.02||H<.02)return;const p=at(k,(a0+a1)/2,o),l=a1-a0;box(c,p[0],Y,p[1],k<2?l:TH,H,k<2?TH:l,r)},O=[...(doors.includes(k)?[{t:0,w:dw(k),b:y-2,e:y+dh(k)}]:[]),...holes.filter(g=>g.k==k).map(g=>({t:g.t,w:4.2,b:g.Y,e:g.Y+4.4}))];
   const X=[...new Set([-L/2,L/2,...O.flatMap(g=>[g.t-g.w/2,g.t+g.w/2])])].sort((a,b)=>a-b);
   for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i],m=(a+b)/2;let Y=y-2;for(const g of O.filter(g=>Math.abs(m-g.t)<g.w/2).sort((a,b)=>a.b-b.b)){B(a,b,Y,g.b-Y);Y=g.e}B(a,b,Y,y+h-Y)}
-  if(doors.includes(k)){const DW=dw(k),DH=dh(k),p=at(k,0,o+s*.5);box(DK,p[0],y+DH,p[1],DW+2,1,1.6,R);soft(()=>{for(const e of[-1,1]){const j=at(k,e*(DW/2+.3),o+s*.7);box(DK,j[0],y,j[1],.7,DH,.5,R);const f=at(k,e*(DW/2-.12),o-s*(TH/2+1.15));box(WD,f[0],y+.3,f[1],k<2?.2:2.3,DH-.5,k<2?2.3:.2,r,2)}});for(const e of[-1,1]){const j=at(k,e*(DW/2+2),o+s*1.05);torch(j[0],y+3.6,j[1])}{const o1=at(k,0,o+s*3),df=y+.3-hy(o1[0],o1[1]);for(let i=1;i<Math.min(14,df/.45);i++){const p=at(k,0,o+s*(1.4+i*.8));box(DK,p[0],y+.3-i*.45-3,p[1],k<2?DW+2:.82,3,k<2?.82:DW+2,r)}}}}
+  if(doors.includes(k)){const DW=dw(k),DH=dh(k),p=at(k,0,o+s*.5);box(DK,p[0],y+DH,p[1],DW+2,1,1.6,R);soft(()=>{for(const e of[-1,1]){const j=at(k,e*(DW/2+.3),o+s*.7);box(DK,j[0],y,j[1],.7,DH,.5,R);const f=at(k,e*(DW/2-.12),o-s*(TH/2+1.15));box(WD,f[0],y+.3,f[1],k<2?.2:2.3,DH-.5,k<2?2.3:.2,r,2)}});for(const e of[-1,1]){const j=at(k,e*(DW/2+2),o+s*1.05);torch(j[0],y+3.6,j[1])}{const o1=at(k,0,o+s*3),df=y+.3-hy(o1[0],o1[1]);DOORSTEP.push([at(k,0,o+s*.5),df,()=>{for(let i=1;i<Math.min(14,df/.45);i++){const p=at(k,0,o+s*(1.4+i*.8));box(DK,p[0],y+.3-i*.45-3,p[1],k<2?DW+2:.82,3,k<2?.82:DW+2,r)}}])}}}
  const rail=(a,Y,b,l,e)=>{bx(WDK,a,Y+.85,b,l,.14,e,2);bx(0xcbbd9f,a,Y,b,l>e?l:.12,.86,l>e?.12:e,3)};
  const floor=(k,top)=>{const Y=top-.4,o=S0+((k-1)%2)*2.9,cc=k==n?DK:FL,m=k==n?0:2,e=(L-run)/2;if(k<n&&LV[k]){const w=De-o-2.9;bx(cc,0,Y,o/2,L,.4,o,m);bx(cc,0,Y,o+2.9+w/2,L,.4,w,m);for(const s of[-1,1])bx(cc,s*(run/2+e/2),Y,o+1.45,e,.4,2.9,m);if(LV[k]==1){rail(0,top,De-.1,L,.2);return}
    const g=4.4;for(const s of[-1,1]){bx(cc,s*(L/2-g/2),Y,(De+D)/2,g,.4,D-De,m);rail(s*(L/2-g),top,(De+D-g)/2,.2,D-De-g)}bx(cc,0,Y,D-g/2,L-2*g,.4,g,m);rail(0,top,De-.1,L-2*g,.2);rail(0,top,D-g,L-2*g,.2);for(const s of[-1,1]){const p=f(s*(L/2-g),D-g),q2=f(s*(L/2-g),De);for(const c of[p,q2]){cyl(DK,c[0],Y-.5,c[1],.45,.8,.5,8,0);cyl(0xd3c6aa,c[0],Y-(gapd(k))*H+.4,c[1],.45,.4,gapd(k)*H-.9,8,0)}}return}bx(cc,0,Y,o/2,L,.4,o,m);bx(cc,0,Y,(o+2.9+D)/2,L,.4,D-o-2.9,m);for(const s of[-1,1])bx(cc,s*(run/2+e/2),Y,o+1.45,e,.4,2.9,m)};
@@ -153,7 +155,7 @@ const ROOM=[
 ];        // chapel
 // ---- ground floor halls: v = 0 is where you come in, the far end holds what the hall is for
 // the way through a hall, kept clear, and what kind of hall this is
-const lane9=(g,T,W,V)=>{const a=g.pt(0,-1),b=g.pt(0,V-(T=='throne'?9:3)),m=g.pt(0,V/2);lanes.push([a[0],a[1],b[0],b[1],T=='throne'?7:T=='market'?3.4:2.9]);if(T=='ballroom')lanes.push([m[0],m[1],m[0]+.1,m[1],Math.min(W,V)*.62]);if(T=='training')lanes.push([m[0],m[1],m[0]+.1,m[1],Math.min(9,W*.4)]);zones9.push([m[0],m[1],Math.max(W,V)/2,T])};
+const lane9=(g,T,W,V)=>{const a=g.pt(0,-1),b=g.pt(0,V-(T=='throne'?9:3)),m=g.pt(0,V/2);lanes.push([a[0],a[1],b[0],b[1],T=='throne'?7:T=='market'?3.4:2.9]);if(T=='ballroom')lanes.push([m[0],m[1],m[0]+.1,m[1],Math.min(W,V)*.62]);if(T=='training')lanes.push([m[0],m[1],m[0]+.1,m[1],Math.min(9,W*.4)]);zones9.push({pt:g.pt,W,V,T})};
 // the roof of a hall rests on ribs that spring from the walls and meet at the ridge; only very wide halls have a row of columns on either side, far apart
 const vault=(g,W,V,cu,big,v1)=>{if(V<9||W<11||g.H<5)return;const wood=STY.indexOf(g.sty)%2==0,q=wood?0x4a3020:0xb9ad94,q2=wood?0x2f1f16:0x8d8576,m=wood?2:0,H=g.H-.25,h0=big?H*.62:H*.5,n=Math.max(2,Math.round((v1-3)/(big?10.5:7.5))),pw=big?.5:.36;
  for(let i=0;i<=n;i++){const v=3+i/n*(v1-3);if(i==0&&V<14)continue;for(const s of[-1,1]){

@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {ghost,many,manyMeshes,hy,h0,sea,G,Buf,into,box,cyl,gable,hip,dome,tube,blob,soft,rng,col,dead,onRoad,blocked,zones,lamps,post,mat,small,inCity,CCX,CCZ,statics} from './core.js';
 import {prop,MODE} from './acts.js';
+import {onCourt} from './terrace.js';
 import {torch,rooms} from './rooms.js';
 import {SPOTS} from './wilds.js';
 import {people,smokes} from './build.js';
@@ -49,15 +50,20 @@ let FD9=[];const inField=(x,z,R)=>FD9.some(([a,b,r,W,D])=>{const dx=x-a,dz=z-b;i
 const placed=[],UNEVEN=new Set(['hopscotch','orchard','sheepfold','stones','camp']),SEEDED=new Set(['ringtree','bed','garden','corner','tub']);
 const HUSH=()=>[lamps,SPOTS,people,smokes];const quiet=f=>{const n=HUSH().map(a=>a.length);MODE.mute=1;const r=f();MODE.mute=0;HUSH().forEach((a,i)=>a.length=n[i]);return r};
 export const crowdsIn=S=>manyMeshes(S,quiet);
-export function put9(k,x,z,a,o={}){const R=ZR[k]*(o.k==2?.78:1);if(!o.force){if(sea(x,z)<R+2||dead(x,z)>.25||onRoad(x,z,R*(o.rr??.92))||riverAt(x,z,R+2)||blocked(x,z,R)||inField(x,z,R))return false;const e=[[R,0],[-R,0],[0,R],[0,-R]].map(p=>hy(x+p[0],z+p[1]));if(Math.max(...e)-Math.min(...e)>Math.min(2.2,.4+R*.26))return false}{const y=hy(x,z),flat=!UNEVEN.has(k);if(flat){const v=Math.abs(Math.round(x+z))%4,at=(X,Z,A,Y)=>{const g=F(X,Z,A,Y);g.v=v;return g};ghost(()=>BIG[k](at(x,z,a,y),o.k??0));many('g'+k+(o.k??0)+(SEEDED.has(k)?v:''),()=>BIG[k](at(0,0,0,0),o.k??0),x,y,z,-a,ZR[k]>4?760:560)}else BIG[k](F(x,z,a),o.k??0)}zones.push([x,z,R]);placed.push([x,z]);return true}
-// the open ground before a gate: water in the middle, trees and beds down both sides, everything turned towards the way in
-export function forecourt(x,z,nx,nz,e0,L,hw,k=0){const at=(e,o)=>[x+nx*e-nz*o,z+nz*e+nx*o],a=Math.atan2(nz,nx);const t=(n,e,o,b,op)=>{const p=at(e,o);if(onRoad(...p,ZR[n]*.7+(op?.m??0)))return false;return put9(n,p[0],p[1],b,op)};
- const W=e=>hw+(e-e0)*.24;for(const s of[-1,1]){let i=k;for(let e=e0+7;e<e0+L-3;e+=8.4){const n=['ringtree','bed','hedge','ringtree','pergola','bed'][i++%6];t(n,e,s*(W(e)-3.4),a-s*1.5708)}
-  for(let e=e0+5;e<e0+L;e+=12.5){const p=at(e,s*Math.max(8.4,hw*.42));if(!onRoad(...p,.7)&&!blocked(...p,.6)){const y=hy(...p);cyl(ST3,p[0],y-.6,p[1],.5,.42,1.2,8,0);cyl(IR,p[0],y+.6,p[1],.1,.08,2.8,6,3);torch(p[0],y+3.7,p[1])}}}
- const e=e0+L*.58;for(const o of[0,14,-14,18,-18]){if(Math.abs(o)>W(e)-5)continue;if(t('fountain',e,o,a,{k:k%3,m:.6}))break}
- for(const[n,u,s]of[['sundial',.3,1],['swing',.8,-1],['wishtree',.84,1],['puppets',.5,-1],['corner',.92,1],['hopscotch',.36,-1]]){const q=at(e0+L*u,s*(W(e0+L*u)*.62));if((n.length+k)%2||L>60)t(n,e0+L*u,s*W(e0+L*u)*.62,Math.atan2(at(e0+L*u,0)[1]-q[1],at(e0+L*u,0)[0]-q[0]))}}
+export function put9(k,x,z,a,o={}){const R=ZR[k]*(o.k==2?.78:1);if(!o.force){if(!o.court&&onCourt(x,z,R))return false;if(sea(x,z)<R+2||dead(x,z)>.25||onRoad(x,z,R*(o.rr??.92))||riverAt(x,z,R+2)||blocked(x,z,R)||inField(x,z,R))return false;const e=[[R,0],[-R,0],[0,R],[0,-R]].map(p=>hy(x+p[0],z+p[1]));if(Math.max(...e)-Math.min(...e)>Math.min(2.2,.4+R*.26))return false}{const y=hy(x,z),flat=!UNEVEN.has(k);if(flat){const v=Math.abs(Math.round(x+z))%4,at=(X,Z,A,Y)=>{const g=F(X,Z,A,Y);g.v=v;return g};ghost(()=>BIG[k](at(x,z,a,y),o.k??0));many('g'+k+(o.k??0)+(SEEDED.has(k)?v:''),()=>BIG[k](at(0,0,0,0),o.k??0),x,y,z,-a,ZR[k]>4?760:560)}else BIG[k](F(x,z,a),o.k??0)}zones.push([x,z,R]);placed.push([x,z]);return true}
+// the open ground before a gate. One axis runs from the door outward; both sides of it are the same: lights along the way, then benches and beds, then trees.
+const PAVE=()=>{const c=[0xb3ab9b,0x9b9385,0xa89f90];for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(c[(i*2+j)%3],-3.3+i*2.2,-.3,-3.3+j*2.2,2.1,.36,2.1,0)};
+export function forecourt(x,z,nx,nz,e0,L,hw,k=0,flat=0){const at=(e,o)=>[x+nx*e-nz*o,z+nz*e+nx*o],a=Math.atan2(nz,nx),r=Math.atan2(nx,nz),E=e0+(flat?50:L),mid=e0+(flat?31:L*.52);
+ const put=(n,e,o,b)=>{const p=at(e,o);return !onRoad(...p,ZR[n]*.7)&&put9(n,p[0],p[1],b,{court:1})};
+ // both or neither
+ const pair=(n,e,o,turn)=>{const P=[-1,1].map(s=>at(e,s*o));if(P.some(p=>onRoad(...p,ZR[n]*.8)||blocked(...p,ZR[n])||sea(...p)<8))return;for(const s of[-1,1])put(n,e,s*o,turn===undefined?a-s*1.5708:turn)};
+ const heart=k%3==2?'wishtree':'fountain',ok=put(heart,mid,0,a)||put(heart,mid+4,0,a);
+ pair('hedge',e0+8.5,flat?14:hw*.75);
+ if(flat){pair('ringtree',mid-11,15.5);pair('bed',mid,15.5);pair('ringtree',mid+11,15.5)}else for(let e=e0+17,i=0;e<E-4;e+=11,i++)pair(i%2?'bed':'ringtree',e,hw*.82);
+ for(let e=e0+9;e<E-2;e+=9.5)for(const s of[-1,1]){if(ok&&Math.abs(e-mid)<4.5)continue;const p=at(e,s*7.4);if(onRoad(...p,.7)||blocked(...p,.6))continue;const y=hy(...p);cyl(ST3,p[0],y-.6,p[1],.5,.42,1.2,8,0);cyl(IR,p[0],y+.6,p[1],.1,.08,2.8,6,3);torch(p[0],y+3.7,p[1])}
+ if(flat)for(let e=e0+7;e<E;e+=8.8)for(const o of Math.abs(e-mid)<10?[-8.8,0,8.8]:[0]){const p=at(e,o);if(!onRoad(...p,3))many('pave9',PAVE,p[0],hy(...p),p[1],r,300)}}
 const SQ=['fountain','ringtree','corner','bed','maypole','puppets','wishtree','sundial','swing','hopscotch','ringtree','bed','laundry','garden','pergola'],WAY=['orchard','hives','sheepfold','garden','stones','sawyer','camp','shrine9','orchard','laundry','wishtree','garden','pergola','ringtree'];
-export function courts(w){FD9=w.fields||[];for(const p of w.plaza||[])forecourt(...p,Math.abs(Math.round(p[0]))%3)}
+export function courts(w){FD9=w.fields||[];for(const p of w.plaza||[])forecourt(...p,Math.abs(Math.round(p[0]))%3,1)}
 export function plazas(w){
  const R=rng(5151);R();const live=w.towns.filter(t=>t[4]%2==0);let n=0;
  for(const[ti,t]of live.entries()){const snow=col(t[0],t[1])[2]>168,m=t[3]>=60?16:t[3]>=38?11:t[3]>=13?6:4;let c=0,k=ti;for(let i=0;i<150&&c<m;i++){const a=i*2.4+ti,d=4+i*Math.max(.5,t[2]/90),x=t[0]+Math.cos(a)*d,z=t[1]+Math.sin(a)*d;let nm=t[3]<13?['garden','laundry','ringtree','hives','swing','sundial','orchard','fountain'][k%8]:SQ[(k+(c>0?ti:0))%SQ.length];if(c==0&&t[3]>=13)nm='fountain';if(snow&&(nm=='bed'||nm=='garden'||nm=='hives'||nm=='orchard'))nm='sawyer';if(put9(nm,x,z,a+3.1416,{k:nm=='fountain'?t[3]>60?ti%2:2:0})){c++;k++;n++}}}
