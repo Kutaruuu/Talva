@@ -113,8 +113,9 @@ const D=[
 const FOR={};const list=t=>FOR[t]??=(()=>{const a=D.filter(d=>d[2].split(' ').includes(t));return a.length>4?a:[...a,...D.filter(d=>d[2].split(' ').includes('any')&&!a.includes(d))]})();
 // ways that must stay open in the storey being built: [x0,z0,x1,z1,width], and which hall is where
 export const lanes=[],zones9=[];
-export function dress(o,k,R,sp){const t9=performance.now();try{return dress9(o,k,R,sp)}finally{globalThis.__dt?.push([o.th,k,performance.now()-t9])}}
-function dress9(o,k,R,sp){const Y=o.y+(k?k*o.H:.3),X=o.x,Z=o.z;if(o.LV?.[k]==1&&k){lanes.length=zones9.length=0;return 0}
+// a storey is furnished a few pieces at a time, so that walking up to a castle never stops the picture
+export function dress(o,k,R,sp){const g=dress9(o,k,R,sp,lanes.splice(0),zones9.splice(0));return g}
+function*dress9(o,k,R,sp,lanes,zones9){const Y=o.y+(k?k*o.H:.3),X=o.x,Z=o.z;if(o.LV?.[k]==1&&k)return 0;
  const S=6,cell=new Map(),fl=new Map(),put=(M,q,x0,x1,z0,z1)=>{for(let i=Math.floor(x0/S);i<=Math.floor(x1/S);i++)for(let j=Math.floor(z0/S);j<=Math.floor(z1/S);j++){const e=i*9000+j,L=M.get(e);L?L.push(q):M.set(e,[q])}};
  for(const q of around(X,Z,o.r+2)){const r=q.r??Math.hypot(q.w,q.d);if(Math.abs(q.y1-Y)<.3&&!(q.w<1.2||q.d<1.2||q.r<1.5))put(fl,q,q.x-r,q.x+r,q.z-r,q.z+r);else if(q.y1>Y+.32&&q.y0<Y+2.6)put(cell,q,q.x-r-4,q.x+r+4,q.z-r-4,q.z+r+4)}
  const dist=(q,x,z)=>{const a=x-q.x,b=z-q.z;if(q.r!==undefined)return Math.hypot(a,b)-q.r;const u=Math.abs(a*q.c-b*q.s)-q.w,v=Math.abs(a*q.s+b*q.c)-q.d;return u<0&&v<0?Math.max(u,v):Math.hypot(Math.max(u,0),Math.max(v,0))},at=(M,x,z)=>M.get(Math.floor(x/S)*9000+Math.floor(z/S))||[];
@@ -122,20 +123,20 @@ function dress9(o,k,R,sp){const Y=o.y+(k?k*o.H:.3),X=o.x,Z=o.z;if(o.LV?.[k]==1&&
  const pts=[];if(!k)for(const d of o.dr)lanes.push([d[0],d[1],d[0]-d[2]*Math.min(11,o.r*.7),d[1]-d[3]*Math.min(11,o.r*.7),2.4]);for(const p of o.tour?.[k]||[])pts.push([p[0],p[1],2.6]);for(const p of o.open9||[])if(Math.abs(p[2]-Y)<3)pts.push([p[0],p[1],4.4]);
  for(const g of[o.legs?.[k],o.legs?.[k-1]])if(g)for(let i=1;i<g.length;i++)lanes.push([...g[i-1],...g[i],1.9]);
  const mine=[],ok=(P,q)=>{const[x,z]=P;if(P[3]<q+1.05)return false;for(const L of lanes)if(seg(L,x,z)<q+L[4]/2)return false;for(const p of pts)if(Math.hypot(p[0]-x,p[1]-z)<q+p[2])return false;for(const m of mine)if(Math.hypot(m[0]-x,m[1]-z)<q+m[2]+1.1)return false;for(const s of sp)if(Math.hypot(s[1]-x,s[3]-z)<q+.5)return false;for(const[u,v]of[[q,0],[-q,0],[0,q],[0,-q],[q*.7,q*.7],[-q*.7,q*.7],[q*.7,-q*.7],[-q*.7,-q*.7]])if(!floor(x+u,z+v))return false;return true};
- let area0=0;const C=[],r=o.r,f=o.fp;for(let a=-r;a<=r;a+=2.1)for(let b=-r;b<=r;b+=2.1){const u=a+(R()-.5)*1.4,v=b+(R()-.5)*1.4;if(f?Math.abs(u)>f[0]-2||Math.abs(v)>f[1]-2:Math.hypot(u,v)>r-3)continue;const x=f?X+u*f[2]+v*f[3]:X+u,z=f?Z-u*f[3]+v*f[2]:Z+v;if(!floor(x,z))continue;let d=9;for(const c of at(cell,x,z)){d=Math.min(d,dist(c,x,z));if(d<1.7)break}if(d<1.7)area0++;else C.push([x,z,R(),d])}const area=(C.length+area0)*4.4;
- C.sort((a,b)=>a[2]-b[2]);const bag={},base=f?Math.atan2(f[3],f[2]):0,cap=[Math.min(46,area/190),Math.min(48,area/120),Math.min(100,area/46),Math.min(80,area/50)];
+ yield;let area0=0;const C=[],r=o.r,f=o.fp;for(let a=-r;a<=r;a+=2.1)for(let b=-r;b<=r;b+=2.1){const u=a+(R()-.5)*1.4,v=b+(R()-.5)*1.4;if(f?Math.abs(u)>f[0]-2||Math.abs(v)>f[1]-2:Math.hypot(u,v)>r-3)continue;const x=f?X+u*f[2]+v*f[3]:X+u,z=f?Z-u*f[3]+v*f[2]:Z+v;if(!floor(x,z))continue;let d=9;for(const c of at(cell,x,z)){d=Math.min(d,dist(c,x,z));if(d<1.7)break}if(d<1.7)area0++;else C.push([x,z,R(),d])}const area=(C.length+area0)*4.4;
+ yield;C.sort((a,b)=>a[2]-b[2]);const bag={},base=f?Math.atan2(f[3],f[2]):0,cap=[Math.min(46,area/190),Math.min(48,area/120),Math.min(100,area/46),Math.min(80,area/50)];
  const T0=x=>{for(const q of zones9)if(Math.hypot(q[0]-x[0],q[1]-x[1])<q[2])return q[3];return(o.th||'any').startsWith('shrine')?'temple':k&&o.th=='coven'?'coven':o.th||'any'};
- [[3.3,4.6],[1.95,3],[1.45,1.95],[.7,1.45]].forEach(([lo,hi],w)=>{let n=0;for(const p of C){if(n>=cap[w])break;const T=T0(p);if(!ok(p,w?lo+.05:3.4))continue;const B=bag[T+w]??=[];if(!B.length){B.push(...list(T).filter(d=>d[1]>lo&&d[1]<=hi&&!(ONE.has(d[0])&&mine.some(m=>m[3]==d[0]))&&mine.filter(m=>m[3]==d[0]).length<(w?7:3)));for(let i=B.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[B[i],B[j]]=[B[j],B[i]]}if(!B.length)continue}
+ let w=-1;for(const[lo,hi]of[[3.3,4.6],[1.95,3],[1.45,1.95],[.7,1.45]]){w++;let n=0,s9=0;for(const p of C){if(n>=cap[w])break;if(++s9%60==0)yield;const T=T0(p);if(!ok(p,w?lo+.05:3.4))continue;const B=bag[T+w]??=[];if(!B.length){B.push(...list(T).filter(d=>d[1]>lo&&d[1]<=hi&&!(ONE.has(d[0])&&mine.some(m=>m[3]==d[0]))&&mine.filter(m=>m[3]==d[0]).length<(w?7:3)));for(let i=B.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[B[i],B[j]]=[B[j],B[i]]}if(!B.length)continue}
    const d=B[B.length-1];if(!ok(p,d[1])){if(R()<.3)B.unshift(B.pop());continue}B.pop();n++;const rot=f?base+Math.floor(R()*4)*1.5708:Math.round((Math.atan2(p[0]-X,p[1]-Z))/.3927)*.3927,cs=Math.cos(rot),sn=Math.sin(rot);
-   c={Y,r:rot,R,sp,P:(u,v)=>[p[0]+u*cs+v*sn,p[1]-u*sn+v*cs]};d[3]();mine.push([p[0],p[1],d[1],d[0]])}});
+   c={Y,r:rot,R,sp,P:(u,v)=>[p[0]+u*cs+v*sn,p[1]-u*sn+v*cs]};d[3]();mine.push([p[0],p[1],d[1],d[0]]);yield}}
  // over the larger groups something hangs from the ceiling, so that a wide low floor is not one dark lid
- const j9=(()=>{let j=k+1;while(j<(o.n||0)&&o.LV?.[j]==1)j++;return j-k})(),up=(o.H||7)*j9;if(area>700&&up>6.5&&up<16&&o.LV?.[k+1]!==2)soft(()=>{let i=0;for(const m of mine){if(m[2]<2||i>46)continue;i++;const T=Y+up-.7,q=[[0x54366e,0x7a5fa0],[0x2f5a5a,0x5a9a90],[0x7a2b46,0xb85a78],[0x33506b,0x6a90b8],[0xa8702a,0xd8b060]][i%5],n=8,rr=m[2]*1.15,h=Math.min(1.7,up*.18);
+ const j9=(()=>{let j=k+1;while(j<(o.n||0)&&o.LV?.[j]==1)j++;return j-k})(),up=(o.H||7)*j9;yield;if(area>700&&up>6.5&&up<16&&o.LV?.[k+1]!==2)soft(()=>{let i=0;for(const m of mine){if(m[2]<2||i>46)continue;i++;const T=Y+up-.7,q=[[0x54366e,0x7a5fa0],[0x2f5a5a,0x5a9a90],[0x7a2b46,0xb85a78],[0x33506b,0x6a90b8],[0xa8702a,0xd8b060]][i%5],n=8,rr=m[2]*1.15,h=Math.min(1.7,up*.18);
   const cd=(u,v,d)=>box(K,m[0]+u,T-d,m[1]+v,.05,d,.05,0);
   if(i%3==1){for(const[u,v,d]of[[0,0,2.2],[1.1,.4,1.5],[-.7,.9,1.8],[-.5,-1,1.2]]){cd(u,v,d);const c9=q[(u>0)+0];cyl(K,m[0]+u,T-d-.05,m[1]+v,.16,.16,.08,8,3);cyl(o.th=='coven'?0xd8b8ff:0xffd890,m[0]+u,T-d-.75,m[1]+v,.2,.3,.36,8,5);cyl(o.th=='coven'?0xb890f0:0xf0b050,m[0]+u,T-d-.39,m[1]+v,.3,.18,.34,8,5);cyl(c9,m[0]+u,T-d-1.05,m[1]+v,.03,.1,.3,5,3)}}
   else if(i%3==2){const w=Math.min(5,rr*1.3);for(const e of[-1,1]){box(K,m[0],T-.55,m[1]+e*rr*.55,w+.5,.1,.1,0);for(const s of[-1,1])box(K,m[0]+s*w*.45,T-.5,m[1]+e*rr*.55,.05,.6,.05,0);for(let g=0;g<3;g++){const u=(g-1)*w/3;box(q[(g+(e>0))%2],m[0]+u,T-2.4-(g==1?.5:0),m[1]+e*rr*.55,w/3-.25,1.85+(g==1?.5:0),.06,0,3);box(G,m[0]+u,T-2.45-(g==1?.5:0),m[1]+e*rr*.55,w/3-.2,.12,.09,0,3)}}}
   else{box(K,m[0],T-1.2,m[1],.06,1.4,.06,0);for(let e=0;e<8;e++){const a=e*TAU/8;box(G,m[0]+Math.cos(a)*1.3,T-1.3,m[1]+Math.sin(a)*1.3,1,.1,.1,-a+1.571,3);cyl([0xffc25a,0xc89aff][o.th=='coven'?e%2:0],m[0]+Math.cos(a)*1.3,T-1.2,m[1]+Math.sin(a)*1.3,.1,.03,.4,5,5)}}
   if(i%4==0)lamps.push([m[0],Y+Math.min(4.6,up-2),m[1],1])}});
- lanes.length=zones9.length=0;globalThis.__dr?.push([o.th,k,mine.length,Math.round(area),mine]);return mine.length}
+ globalThis.__dr?.push([o.th,k,mine.length,Math.round(area),mine]);return mine.length}
 const ONE=new Set(['bones','carousel','stagedais','bellframe','horseman']);
 export const PIECES=D;
 
