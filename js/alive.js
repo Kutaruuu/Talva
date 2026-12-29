@@ -67,6 +67,7 @@ const LIMB=`attribute float p,k;attribute vec4 aA;attribute vec4 aB;varying vec4
   else if(act==25.){LL=.25-h*.5;LR=-.3+h*.4;AL=.5+h;AR=1.7-h;HD=.2;}
   else if(act==26.){AL=1.7+.6*sin(t*9.);AR=1.7-.6*sin(t*9.);HD=.35*sin(t*9.);LL=.2;LR=-.2;}
   else if(act==27.){AL=1.42;AR=1.5;HD=-.05;LL=.18;LR=-.2;}else if(act==28.){float q=fract(t*.8);AR=1.38+.12*sin(t);AL=1.3;LL=.35;LR=-.35;v.x+=(p>0.&&p!=1.&&p!=2.?1.:.5)*.3*smoothstep(.0,.16,q)*(1.-smoothstep(.2,.6,q));}
+  else if(act==31.){AR=2.45;AL=.05;}
   else if(act==29.){AL=1.1;AR=.7;LL=.22;LR=-.3;dy=-.04;}else if(act==30.){AR=1.1+.5*sin(t*6.);AL=1.1+.5*sin(t*6.+3.14);HD=-.15;}
   if(act==7.||act==19.){float d=smoothstep(.72,.8,fract(t*.12))*(1.-smoothstep(.92,.99,fract(t*.12)));AR=mix(1.15,2.15,d);HD=d*.25;}
   if(prop==21.)AR=1.75+.08*sin(t*2.);if(act==11.){AL=1.25;AR=1.25;}if(act==14.){AL=1.1;AR=1.1;HD=-.3;}

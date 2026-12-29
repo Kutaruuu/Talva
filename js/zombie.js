@@ -74,7 +74,7 @@ export function zombie(S,X){                                    // X: everything
   else p.hp-=dmg}
  const civ=()=>{if(s.on)s.cv++;X.civ?.()};s.civ=civ;s.killNpc=(p,d,b)=>killNpc(p,d,b);
  // ---- your own shots
- const scare=(x,z,r,m)=>{if(!s.on||m)for(const p of near())if(!p.inn&&(p.x-x)**2+(p.z-z)**2<r*r)p.pn=Math.max(p.pn||0,3+R()*4)};
+ const scare=(x,z,r,m)=>{if(!s.on)X.army?.noise?.(x,z);if(!s.on||m)for(const p of near())if(!p.inn&&(p.x-x)**2+(p.z-z)**2<r*r)p.pn=Math.max(p.pn||0,3+R()*4)};
  // a tongue of fire over whatever stands in the open; in ordinary life only
  s.scare=scare;
  // the miners: mine weapons (hunt.js) ask here whether one of them stands in the line, and what it does to him
