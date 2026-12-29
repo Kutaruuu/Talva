@@ -1,7 +1,7 @@
 // The outside of the capital's castles, a hand's breadth at a time: buttresses with sloped shoulders, corbels under the battlements, pointed hoods and sills,
 // bay windows, balconies, long banners and proper portals. And roofs that are built up in steps instead of being one plain cone.
 import {box,cyl,annu,tube,soft,onRoad,small} from './core.js';
-const ST=0xa39f95,LT=0xb6b1a4,DK=0x75716a,BK=0x25262a,WDK=0x4a3422,WD=0x6a4a2e,GO=0xc9a24a,IR=0x2c2a28,PL=0xcdbf9f;
+const ST=0xa39f95,LT=0xb6b1a4,DK=0x75716a,BK=0x25262a,WDK=0x4a3422,WD=0x6a4a2e,GO=0xc9a24a,IR=0x2c2a28,SK=0xb9b4a8,PL=0xcdbf9f;
 const CLO=[0x8e2f2a,0x33506b,0x4d6b3f,0x6a4a8c,0xa8803c,0x2f6a68],TAU=6.28319;
 export const dim=(c,k=.8)=>((c>>16&255)*k|0)<<16|((c>>8&255)*k|0)<<8|((c&255)*k|0);
 // ---- roofs
@@ -21,6 +21,15 @@ function bayWindow(W,a,Y,rc,k){const c=k%2?PL:LT;W(DK,a,Y-2.7,.55,1.9,2.7,.9,0,2
 function balcony(W,a,Y,cl,k){W(DK,a,Y-.45,1.15,6.4,.45,2.5);for(const u of[-2.5,0,2.5])W(DK,a+u,Y-2.3,.5,.6,1.9,.8,0,1,2.6);W(LT,a,Y+.95,2.25,6.4,.22,.26);for(const s of[-1,1]){W(LT,a+s*3.05,Y+.95,1.15,.26,.22,2.4);W(LT,a+s*3.05,Y,2.25,.4,1.35,.4)}for(let i=0;i<9;i++)W(LT,a-2.6+i*.65,Y,2.25,.2,.95,.2,3);
  W(DK,a,Y,.1,2.6,4.4,.5);W(BK,a,Y,.2,1.7,3.6,.5,3);W(0xf0c070,a,Y+1.6,.26,1.3,1.7,.5,4);W(DK,a,Y+4.4,.1,2.6,1.3,.5,0,.1,1);W(cl,a,Y-6.6,2.48,2.6,6,.1,3);W(GO,a,Y-4.2,2.55,1,1,.06,3);W(GO,a,Y-6.8,2.48,2.6,.22,.14,3)}
 function banner(W,a,Y,l,cl,c2){W(IR,a,Y,.5,3,.2,.2,3);W(cl,a,Y-l,.42,2.4,l,.1,3);W(c2,a,Y-l*.5,.5,1.2,1.2,.06,3);W(c2,a,Y-l,.44,2.4,.3,.14,3);W(cl,a,Y-l-1.5,.42,2.4,1.5,.1,3,1,1)}
+// the way into a great hall: a porch of clustered piers and a steep gable, arches stepping back to the door, knights of stone, banners, fire bowls
+export function gateway9(W,cl,[w,h]){const u=w/2;for(const s of[-1,1]){for(const[a,v,q]of[[u+.75,.5,1.5],[u+2.2,.9,1.7],[u+3.9,1.3,2]]){W(LT,s*a,-.4,v,q,h+2.4,v*2);W(DK,s*a,-.5,v,q+.5,1.5,v*2+.5);W(DK,s*a,h+1.7,v,q+.4,.8,v*2+.4)}W(LT,s*(u+3.9),h+2.4,1.3,1.7,6.4,2.4,0,.05,.05);W(GO,s*(u+3.9),h+8.6,1.3,.3,1.3,.3,3);
+  // a knight on a pedestal, his sword before him
+  const p=s*(u+7.4);W(DK,p,-.6,2.2,2.9,3.4,2.9);W(LT,p,2.8,2.2,2.3,.4,2.3);W(SK,p,3.2,2.2,1.5,2.4,1.1,0,.85,.9);W(SK,p,5.6,2.2,1.35,1.9,1.05,0,1.25,1.1);W(SK,p,7.5,2.2,.75,.95,.8);W(DK,p,8.3,2.2,.85,.6,.9,0,.3,.3);W(DK,p,3.3,3.1,.26,3.2,.14);W(DK,p,6.2,3.1,1.1,.22,.2);for(const e of[-1,1])W(SK,p+e*.95,5.7,2.5,.45,1.7,.6);
+  W(IR,s*(u+5.4),-.4,4.6,.4,2.2,.4,3,1.6,1.6);W(IR,s*(u+5.4),1.8,4.6,1.3,.4,1.3,3,1.2,1.2);W(0xff8a2a,s*(u+5.4),2.2,4.6,.9,1.3,.9,5,.1,.1);
+  W(cl,s*(u+7.4),11,.5,2.6,8.5,.12,3);W(GO,s*(u+7.4),14.5,.6,1.2,1.2,.1,3);W(GO,s*(u+7.4),19.4,.5,3,.3,.3,3)}
+ // the arches
+ for(let q=0;q<3;q++){const R1=u+.7+q*1.35,v=.55+q*.42;for(let i=0;i<=10;i++){const a=i/10*3.1416;W(q%2?DK:LT,Math.cos(a)*R1,h-1.2+Math.sin(a)*R1*.62-.55,v,1.35+q*.14,1.25,v*1.6)}}
+ W(DK,0,h+u*.5+1.5,1.1,w+9.6,.7,2.2);W(LT,0,h+u*.5+2.2,1,w+9,(w+9)*.62,1.6,0,.02,1);W(DK,0,h+u*.5+2.9,1.9,w+5,(w+5)*.56,.14,3,.02,1);W(cl,0,h+u*.5+3.2,2.02,w*.42,w*.52,.12,3);W(GO,0,h+u*.5+3.9,2.12,w*.2,w*.24,.1,3);W(GO,0,h+u*.5+2.2+(w+9)*.62-.4,1,.5,2.2,.5,3,.1,.1)}
 function portal(W,cl){for(const s of[-1,1]){W(LT,s*3.4,-.2,.75,1.1,7.2,1.3);W(DK,s*3.4,-.3,.8,1.5,1.2,1.7);W(LT,s*3.4,7,.75,1.2,3,1.3,0,.12,.12)}W(LT,0,6.6,.6,7.6,4.6,1.1,0,.04,1);W(DK,0,7,1.18,5,3,.1,3,.04,1);W(cl,0,7.1,1.26,1.5,1.8,.12,3);W(GO,0,7.6,1.34,.7,.8,.08,3)}
 const stretch=(W,ok,solidW,L,n,y,h,o)=>{const{rc,sd,k,rows,edge=[1,n-1]}=o,cl=CLO[(sd+k)%6],cl2=k%2?GO:LT;
  const mids=[];for(let i=edge[0];i<=edge[1];i++)mids.push(i);const pos=i=>o.pos?o.pos(i):(i/n-.5)*L,used=new Set();
@@ -30,12 +39,12 @@ const stretch=(W,ok,solidW,L,n,y,h,o)=>{const{rc,sd,k,rows,edge=[1,n-1]}=o,cl=CL
  // corbels carrying the walk of the battlements
  const nc=Math.max(3,Math.round(L/2.15));if(!small)soft(()=>{for(let i=0;i<nc;i++){const a=o.round?i/nc*L:((i+.5)/nc-.5)*L;if(ok(a,.4,h-3.6,h-1.2))W(DK,a,h-3.3,.34,.75,1.95,.5,0,1.05,2.3)}})};
 // a square keep. doors and holes as keep() takes them; skip: sides that stay plain
-export function dress(x,z,w,d,r,y,h,doors,holes,rc,sd=0,towers=false,skip=[]){const C=Math.cos(r),S=Math.sin(r);
- for(let k=0;k<4;k++){if(skip.includes(k))continue;const ax=k>1,s=k%2?1:-1,L=ax?d:w,o=(ax?w:d)/2,R=ax?r+1.5708:r,at=(a,v)=>{const u=ax?s*(o+v):a,q=ax?a:s*(o+v);return[x+u*C+q*S,z-u*S+q*C]},W=(c,a,Y,v,l,hh,e,m=0,tx=1,tz=1)=>{const p=at(a,v);box(c,p[0],y+Y,p[1],l,hh,e,R,m,tx,tz)},H=holes.filter(g=>g.k==k),D=doors.includes(k),
-  ok=(a,m,y0,y1)=>Math.abs(a)+m<L/2+1.5&&!(D&&y0<12&&Math.abs(a)<m+4.6)&&!H.some(g=>Math.abs(g.t-a)<m+3.6&&y0<g.Y-y+6.5&&y1>g.Y-y-2),n=Math.max(1,Math.round(L/10)),rows=Math.max(1,Math.floor((h-5-7)/9.5-1e-6)+1);
+export function dress(x,z,w,d,r,y,h,doors,holes,rc,sd=0,towers=false,skip=[],grand=null){const C=Math.cos(r),S=Math.sin(r);
+ for(let k=0;k<4;k++){if(skip.includes(k))continue;const ax=k>1,s=k%2?1:-1,L=ax?d:w,o=(ax?w:d)/2,R=ax?r+1.5708:r,at=(a,v)=>{const u=ax?s*(o+v):a,q=ax?a:s*(o+v);return[x+u*C+q*S,z-u*S+q*C]},W=(c,a,Y,v,l,hh,e,m=0,tx=1,tz=1)=>{const p=at(a,v);box(c,p[0],y+Y,p[1],l,hh,e,R,m,tx,tz)},H=holes.filter(g=>g.k==k),D=doors.includes(k),g9=grand&&k==doors[0],
+  ok=(a,m,y0,y1)=>Math.abs(a)+m<L/2+1.5&&!(D&&y0<(g9?21:12)&&Math.abs(a)<m+(g9?9.4:4.6))&&!H.some(g=>Math.abs(g.t-a)<m+3.6&&y0<g.Y-y+6.5&&y1>g.Y-y-2),n=Math.max(1,Math.round(L/10)),rows=Math.max(1,Math.floor((h-5-7)/9.5-1e-6)+1);
   stretch(W,ok,(c,a,Y,v,l,hh,e)=>{const p=at(a,v+.9);onRoad(p[0],p[1],.9)?0:W(c,a,Y,v,l,hh,e)},L,n,y,h,{rc,sd,k,rows,towers});
-  soft(()=>{for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const a=((i+.5)/n-.5)*L,Y=7+j*9.5;if(!ok(a,.4,Y,Y+4)&&!(D&&j==0&&Math.abs(a)>4.6))continue;W(DK,a,Y+3.45,.16,2.3,1.25,.5,0,.1,1);W(LT,a,Y-.85,.3,2.7,.36,.9);if(j==rows-1){W(LT,a-1.35,Y-.5,.2,.4,4,.5);W(LT,a+1.35,Y-.5,.2,.4,4,.5)}}
-   for(const e of D?[[-L/2-.8,-4.3],[4.3,L/2+.8]]:[[-L/2-.8,L/2+.8]])if(e[1]>e[0])W(DK,(e[0]+e[1])/2,-.6,.4,e[1]-e[0],2.3,1.1,0,1,.35);if(D)portal(W,CLO[(sd+k)%6])})}
+  soft(()=>{for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const a=((i+.5)/n-.5)*L,Y=7+j*9.5;if(!ok(a,.4,Y,Y+4)&&!(D&&j==0&&Math.abs(a)>(g9?9.4:4.6)))continue;W(DK,a,Y+3.45,.16,2.3,1.25,.5,0,.1,1);W(LT,a,Y-.85,.3,2.7,.36,.9);if(j==rows-1){W(LT,a-1.35,Y-.5,.2,.4,4,.5);W(LT,a+1.35,Y-.5,.2,.4,4,.5)}}
+   for(const e of D?[[-L/2-.8,g9?-9:-4.3],[g9?9:4.3,L/2+.8]]:[[-L/2-.8,L/2+.8]])if(e[1]>e[0])W(DK,(e[0]+e[1])/2,-.6,.4,e[1]-e[0],2.3,1.1,0,1,.35);if(D)g9?gateway9(W,CLO[(sd+k)%6],grand):portal(W,CLO[(sd+k)%6])})}
  // dressed stones up the corners
  if(!towers&&!small)soft(()=>{for(const a of[-1,1])for(const b of[-1,1])for(let j=0;j*2.5<h-5;j++){const q=j%2,X=a*(w/2-(q?.55:.95)),Z=b*(d/2-(q?.95:.55));box(j%3?LT:ST,x+X*C+Z*S,y+j*2.5+.6,z-X*S+Z*C,q?1.5:2.3,1.9,q?2.3:1.5,r)}})}
 // a round keep. da: the angles of its doors
