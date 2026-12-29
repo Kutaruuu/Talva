@@ -58,8 +58,8 @@ export function dress(x,z,w,d,r,y,h,doors,holes,rc,sd=0,towers=false,skip=[],gra
  // dressed stones up the corners
  if(!towers&&!small)soft(()=>{for(const a of[-1,1])for(const b of[-1,1])for(let j=0;j*2.5<h-5;j++){const q=j%2,X=a*(w/2-(q?.55:.95)),Z=b*(d/2-(q?.95:.55));box(j%3?LT:ST,x+X*C+Z*S,y+j*2.5+.6,z-X*S+Z*C,q?1.5:2.3,1.9,q?2.3:1.5,r)}})}
 // a round keep. da: the angles of its doors
-export function dressRound(x,z,r,y,h,da,holes,rc,sd=0,plain=false){const L=TAU*r,W=(c,a,Y,v,l,hh,e,m=0,tx=1,tz=1)=>{const t=a/r,q=r+v;box(c,x+Math.cos(t)*q,y+Y,z+Math.sin(t)*q,l,hh,e,-t+1.5708,m,tx,tz)},off=(a,b)=>{const t=Math.abs(((a/r-b)%TAU+TAU*1.5)%TAU-Math.PI);return t*r},
-  ok=(a,m,y0,y1)=>!(y0<12&&da.some(b=>off(a,b)<m+4.8))&&!holes.some(g=>off(a,g.a)<m+3.8&&y0<g.Y-y+6.5&&y1>g.Y-y-2),n=Math.max(5,Math.round(r*.55)),rows=Math.max(1,Math.floor((h-4-7.4)/9.5-1e-6)+1);
+export function dressRound(x,z,r,y,h,da,holes,rc,sd=0,plain=false,gw=0){const L=TAU*r,W=(c,a,Y,v,l,hh,e,m=0,tx=1,tz=1)=>{const t=a/r,q=r+v;box(c,x+Math.cos(t)*q,y+Y,z+Math.sin(t)*q,l,hh,e,-t+1.5708,m,tx,tz)},off=(a,b)=>{const t=Math.abs(((a/r-b)%TAU+TAU*1.5)%TAU-Math.PI);return t*r},
+  ok=(a,m,y0,y1)=>!(y0<12&&da.some(b=>off(a,b)<m+4.8))&&!(gw&&y0<22&&off(a,da[0])<m+gw/2+9.6)&&!holes.some(g=>off(a,g.a)<m+3.8&&y0<g.Y-y+6.5&&y1>g.Y-y-2),n=Math.max(5,Math.round(r*.55)),rows=Math.max(1,Math.floor((h-4-7.4)/9.5-1e-6)+1);
  stretch(W,ok,(c,a,Y,v,l,hh,e)=>{const t=a/r,q=r+v+.9;onRoad(x+Math.cos(t)*q,z+Math.sin(t)*q,.9)?0:W(c,a,Y,v,l,hh,e)},L,n,y,h,{rc,sd,k:0,rows,round:true,pos:i=>i/n*L,edge:[0,n-1]});
  soft(()=>{for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const a=(i+.5)/n*L,Y=7.4+j*9.5;if(!ok(a,.4,Y,Y+4))continue;W(DK,a,Y-.4,.02,2.2,4.1,.3,3);W(BK,a,Y,.1,1.3,3.4,.3,(i+j)%3?3:4);W(DK,a,Y+3.45,.16,2.4,1.25,.5,0,.1,1);W(LT,a,Y-.85,.3,2.7,.36,.9)}for(let k=16.5;k<h-5;k+=19)annu(DK,x,y+k,z,r-.4,r+.35,.7,40,0);
-  for(const b of da)portal((c,a,...q)=>W(c,a+b*r,...q),CLO[sd%6])})}
+  for(const b of gw?da.slice(1):da)portal((c,a,...q)=>W(c,a+b*r,...q),CLO[sd%6])})}

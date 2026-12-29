@@ -1,6 +1,6 @@
 // Fields with something growing on them, and the places where people meet: fountains, flower beds, swings, a maypole, a puppet stage, a wishing tree
 import * as T from 'three';
-import {ghost,many,manyMeshes,hy,h0,sea,G,Buf,into,box,cyl,gable,hip,dome,tube,blob,soft,rng,col,dead,onRoad,blocked,zones,lamps,post,mat,small,inCity,CCX,CCZ,statics} from './core.js';
+import {face,zoneAt,fieldAt,ghost,many,manyMeshes,hy,h0,sea,G,Buf,into,box,cyl,gable,hip,dome,tube,blob,soft,rng,col,dead,onRoad,blocked,zones,lamps,post,mat,small,inCity,CCX,CCZ,statics} from './core.js';
 import {prop,MODE} from './acts.js';
 import {onCourt} from './terrace.js';
 import {torch,rooms} from './rooms.js';
@@ -46,7 +46,7 @@ export const BIG={
  shrine9(g){g.B(ST3,0,-.6,0,2.8,1,2.8,0);for(const f of[-1,1])for(const s of[-1,1])g.C(ST2,f*1,.4,s*1,.16,.14,2.2,6,0);hip(0x4d5a60,g.x,g.y+2.6,g.z,3.2,1.4,3.2,g.r);g.C(0xe6dcc6,0,.4,0,.4,.2,1.3,8,0);soft(()=>{g.O(0xe6dcc6,0,1.9,0,.2);for(const s of[-1,1])g.C(0xffc25a,.6,.4,s*.6,.08,.03,.3,5,5)});lamps.push([g.x,g.y+1.6,g.z,0]);g.P('shrine',1.7,0)},
  garden(g){g.B(0x6b4f36,0,-.3,0,7,.42,5,2);for(let r=0;r<5;r++)soft(()=>{for(let i=0;i<8;i++)g.O([0x6c9a3a,0x8ab04a,0xd86a3a,0x5f8a5a,0xb04a7a][r],-1.9+r*.95,.28,-3+i*.86,.26,.8)});for(const s of[-1,1]){g.B(WD,0,.2,s*3.7,.12,.12,5.2);for(const f of[-2.4,0,2.4])g.B(WDK,f,-.4,s*3.7,.14,1,.14)}g.C(WD,2,-.1,4.4,.42,.36,.7,8);g.P('garden',0,3.2,{r:3.4})}};
 const ZR={fountain:5.2,ringtree:2.7,bed:2.7,hedge:2.9,swing:2.4,maypole:3.4,puppets:3,wishtree:2.6,sundial:1.6,pergola:3.2,hopscotch:3.4,corner:4.4,laundry:3.2,hives:2.4,orchard:7,sheepfold:6,stones:5.2,sawyer:2.8,camp:5.4,shrine9:2.2,garden:4.6};
-let FD9=[];const inField=(x,z,R)=>FD9.some(([a,b,r,W,D])=>{const dx=x-a,dz=z-b;if(Math.abs(dx)+Math.abs(dz)>110)return false;const c=Math.cos(r),s=Math.sin(r);return Math.abs(dx*c+dz*s)<W/2+R*.8&&Math.abs(-dx*s+dz*c)<D/2+R*.8});
+const inField=(x,z,R)=>fieldAt(x,z,R*.9);
 const placed=[],UNEVEN=new Set(['hopscotch','orchard','sheepfold','stones','camp']),SEEDED=new Set(['ringtree','bed','garden','corner','tub']);
 const HUSH=()=>[lamps,SPOTS,people,smokes];const quiet=f=>{const n=HUSH().map(a=>a.length);MODE.mute=1;const r=f();MODE.mute=0;HUSH().forEach((a,i)=>a.length=n[i]);return r};
 export const crowdsIn=S=>manyMeshes(S,quiet);
@@ -63,7 +63,7 @@ export function forecourt(x,z,nx,nz,e0,L,hw,k=0,flat=0){const at=(e,o)=>[x+nx*e-
  for(let e=e0+9;e<E-2;e+=9.5)for(const s of[-1,1]){if(ok&&Math.abs(e-mid)<4.5)continue;const p=at(e,s*7.4);if(onRoad(...p,.7)||blocked(...p,.6))continue;const y=hy(...p);cyl(ST3,p[0],y-.6,p[1],.5,.42,1.2,8,0);cyl(IR,p[0],y+.6,p[1],.1,.08,2.8,6,3);torch(p[0],y+3.7,p[1])}
  if(flat)for(let e=e0+7;e<E;e+=8.8)for(const o of Math.abs(e-mid)<10?[-8.8,0,8.8]:[0]){const p=at(e,o);if(!onRoad(...p,3))many('pave9',PAVE,p[0],hy(...p),p[1],r,300)}}
 const SQ=['fountain','ringtree','corner','bed','maypole','puppets','wishtree','sundial','swing','hopscotch','ringtree','bed','laundry','garden','pergola'],WAY=['orchard','hives','sheepfold','garden','stones','sawyer','camp','shrine9','orchard','laundry','wishtree','garden','pergola','ringtree'];
-export function courts(w){FD9=w.fields||[];for(const p of w.plaza||[])forecourt(...p,Math.abs(Math.round(p[0]))%3,1)}
+export function courts(w){for(const p of w.plaza||[])forecourt(...p,Math.abs(Math.round(p[0]))%3,1)}
 export function plazas(w){
  const R=rng(5151);R();const live=w.towns.filter(t=>t[4]%2==0);let n=0;
  for(const[ti,t]of live.entries()){const snow=col(t[0],t[1])[2]>168,m=t[3]>=60?16:t[3]>=38?11:t[3]>=13?6:4;let c=0,k=ti;for(let i=0;i<150&&c<m;i++){const a=i*2.4+ti,d=4+i*Math.max(.5,t[2]/90),x=t[0]+Math.cos(a)*d,z=t[1]+Math.sin(a)*d;let nm=t[3]<13?['garden','laundry','ringtree','hives','swing','sundial','orchard','fountain'][k%8]:SQ[(k+(c>0?ti:0))%SQ.length];if(c==0&&t[3]>=13)nm='fountain';if(snow&&(nm=='bed'||nm=='garden'||nm=='hives'||nm=='orchard'))nm='sawyer';if(put9(nm,x,z,a+3.1416,{k:nm=='fountain'?t[3]>60?ti%2:2:0})){c++;k++;n++}}}
@@ -89,14 +89,60 @@ const BY={
  nets(g){for(const s of[-1,1])g.C(WDK,0,-.3,s,.08,.07,2.3,5);soft(()=>{g.T(WD,[[0,1.9,-1.1],[0,1.9,1.1]],.05,.05);for(let i=0;i<5;i++)g.B(0x6f8a86,.02,.55+(i%2)*.2,-.8+i*.4,.36,1.3,.04,3);for(let i=0;i<3;i++)g.O([0xc8553a,0xe8d8a0,0x3f7896][i],.35,.05,-.6+i*.5,.16)})}};
 const solid9=(g,h,w,d)=>g.C(0,0,-.1,0,.55,.55,h,6);
 export function frontage(){const R=rng(6161);R();const T0=['barrels','crates','pots','logs','bench9','broom','sacks','ladder','planter','butt','stand9','cart9','pots','planter','coop'];let n=0;for(const L of DOORS.values())for(const o of L){const c=col(o[0],o[1]),snow=c[2]>168,shore=sea(o[0],o[1])<130;for(const s of[-1,1]){if(R()<.3)continue;const u=s*(1.75+R()*.9),x=o[0]-o[3]*u-o[2]*.05,z=o[1]+o[2]*u-o[3]*.05,y=hy(x,z);if(sea(x,z)<2||onRoad(x,z,.35)||blocked(x,z,.4)||Math.abs(y-hy(o[0],o[1]))>.7||dead(x,z)>.25)continue;let k=T0[R()*T0.length|0];if(shore&&R()<.3)k='nets';if(snow&&(k=='pots'||k=='planter'||k=='coop'))k='logs';const a=Math.atan2(-o[3],-o[2]),v=R()*3|0;const at=(X,Z,A,Y)=>{const g=F(X,Z,A,Y);g.v=v;return g};ghost(()=>BY[k](at(x,z,a,y)));many('b'+k+v,()=>BY[k](at(0,0,0,0)),x,y,z,-a,210);n++}}G.front=n;return n}
-// ---- crops. One patch is seven metres square; a field is laid with as many as fit, and only fields near by are drawn
-export function greens(S,w){const M=mat(),RR=rng(909);RR();const row=(f)=>into(new Buf(500),()=>{for(let r=0;r<5;r++)f(-2.8+r*1.4,r)}).geo(),W3=0xffffff;
- const GEO=[row((z,r)=>{for(let i=0;i<4;i++){box([0xd8b44a,0xcaa53e,0xe2c25c][(i+r)%3],-2.6+i*1.75,-.35,z+((i+r)%2-.5)*.14,1.7,1.15+((i*3+r)%3)*.12,.55,0,3,.96,.5)}}),row((z,r)=>{box(0x5a4430,0,-.4,z,7,.5,.75,0,2,1,.6);for(let i=0;i<7;i++)blob([0x7aa64a,0x68943c,0x8ab45a][(i+r)%3],-3+i,.26,z,.3,.75,i+r)}),row((z,r)=>{box(0x6b4f36,0,-.4,z,7,.55,.8,0,2,1,.45);for(let i=0;i<6;i++)if((i+r)%2)cyl(0x7aa04a,-2.8+i*1.1,.1,z,.16,0,.34,4,3)}),row((z,r)=>{for(let i=0;i<5;i++){const x=-2.8+i*1.4;cyl(0x6c8a3a,x,-.3,z,.05,.04,1.9,3,3);cyl(0x7a9a42,x,.2,z,.34,.05,1.1,4,3);r%2?cyl(0xf0c030,x,1.55,z,.3,.3,.06,6,3):cyl(0xe0c050,x+.08,1,z,.09,.05,.4,4,3)}}),row((z,r)=>{if(r%2)return;for(let i=0;i<3;i++)box(0x5a4030,-2.8+i*2.8,-.4,z,.1,1.8,.1,0,2);tube(0x6a5a40,[[-3.4,1.2,z],[3.4,1.2,z]],.03,.03,3);for(let i=0;i<6;i++){blob([0x6c9a42,0x5a8436][i%2],-3+i*1.2,.85,z,.52,.9,i+r);if(i%2)blob(0x6a3a7a,-3+i*1.2,.6,z+.35,.15,1.3,i)}})];
- const RAIL=into(new Buf(200),()=>{box(0x5a4028,-2,-.6,0,.16,1.7,.16,0,2);box(0x7a5c3a,0,.35,0,4,.12,.08,0,2);box(0x7a5c3a,0,.78,0,4,.12,.08,0,2)}).geo(),cells=[0,1,2,3,4,5].map(()=>new Map()),add=(k,x,z,r,pitch,roll,s)=>{const key=Math.floor(x/420)*999+Math.floor(z/420),m=cells[k];(m.get(key)||m.set(key,[]).get(key)).push([x,z,r,pitch,roll,s])};
- let far=0;(w.fields||[]).forEach(([x,z,a,W,D,k],fi)=>{const c=col(x,z),snow=c[2]>165;if(snow&&fi%3)return;if(snow)k=2;const C=Math.cos(a),Z=Math.sin(a),q=(u,v)=>[x+u*C-v*Z,z+u*Z+v*C],nu=Math.max(1,Math.floor((W-1)/7)),nv=Math.max(1,Math.floor((D-1)/7));
-  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=(i-(nu-1)/2)*7,v=(j-(nv-1)/2)*7,p=q(u,v);if(onRoad(...p,4)||sea(...p)<6||riverAt(...p,4)||zones.some(o=>Math.abs(o[0]-p[0])<o[2]+3&&Math.abs(o[1]-p[1])<o[2]+3))continue;const e=3,A=q(u+e,v),B=q(u-e,v),E=q(u,v+e),H=q(u,v-e);add(k,p[0],p[1],-a,Math.atan2(hy(...A)-hy(...B),2*e),-Math.atan2(hy(...E)-hy(...H),2*e),.92+RR()*.16)}
-  if(fi%2==0)for(const[L,o,t]of[[W,D/2+.8,0],[W,-D/2-.8,0],[D,W/2+.8,1],[D,-W/2-.8,1]]){const n=Math.floor(L/4);for(let i=0;i<n;i++){if(!t&&o>0&&i==n>>1)continue;const u=(i-(n-1)/2)*4,p=t?q(o,u):q(u,o),A=t?q(o,u+2):q(u+2,o),B=t?q(o,u-2):q(u-2,o);if(onRoad(...p,2.4)||riverAt(...p,2)||sea(...p)<4)continue;add(5,p[0],p[1],-a-(t?1.5708:0),Math.atan2(hy(...A)-hy(...B),4),0,1)}}
-  const f=fi%7,e=q((RR()-.5)*W*.5,(RR()-.5)*D*.4),y=hy(...e);if(f==1&&!snow){cyl(WDK,e[0],y-.4,e[1],.08,.07,2.6,5,2);soft(()=>{box(WDK,e[0],y+1.5,e[1],1.7,.1,.1,-a,2);box([0x8e4a38,0x3f6673,0x8b7a42][fi%3],e[0],y+.95,e[1],.62,.75,.26,-a,3,1.25,1);blob(0xe0c890,e[0],y+1.98,e[1],.23,1,fi);cyl(0xc9a85a,e[0],y+2.1,e[1],.42,.4,.05,8,3);cyl(0xb8953e,e[0],y+2.14,e[1],.22,.08,.28,7,3)});prop('scarecrow',e[0],e[1],undefined,{r:2.6})}
-  else if(f==4){const p=q(W/2-4,-D/2+4);if(!onRoad(...p,2)&&!riverAt(...p,3)){const Y=hy(...p);cyl(0xc9ab5e,p[0],Y-.3,p[1],1.7,1.6,1.7,9,3);cyl(0xb8994e,p[0],Y+1.4,p[1],1.7,.1,1.5,9,3);prop('hay',p[0],p[1],undefined,{r:3.2})}}
-  if(fi%6==0&&far<150){far++;const p=q(-W*.2,D*.18),t=RR()*6.28;SPOTS.push([p[0],p[1],t,'hoe',{role:'farm',hat:30,hrs:[[5.5,11.6],[13,18.6]]}]);if(fi%12==0){const b=q(W*.2,-D*.2);SPOTS.push([b[0],b[1],t+2,'hoe',{role:'farm',hat:30,hrs:[[5.5,11.6],[13,18.6]]}])}}});
- cells.forEach((m,k)=>{for(const[key,L]of m){const I=new T.InstancedMesh(k==5?RAIL:GEO[k],M,L.length);L.forEach(([x,z,r,p,o,s],i)=>{O.position.set(x,hy(x,z),z);O.rotation.set(o,r,p,'YZX');O.scale.set(1,s,1);O.updateMatrix();I.setMatrixAt(i,O.matrix);const c=.9+(i*37%10)*.02;I.setColorAt(i,CC.setRGB(c,c,c*.98))});O.rotation.order='XYZ';I.receiveShadow=true;I.castShadow=false;I.visible=false;S.add(I);SW.push([I,null,(Math.floor(L[0][0]/420)+.5)*420,(Math.floor(L[0][1]/420)+.5)*420,8.5])}})}
+// ---- crops. Close by a field is laid with patches of seven metres, plant by plant; further off with tiles of fourteen, a few ridges in the same colours; and beyond that
+// it is painted on the land. What grows where was decided with the land: grain, maize and pumpkins in the middle, rye in the snow, rice by the rivers, cotton and melons in the
+// dry south, vines and lavender on the warm coasts and on 三女島
+const row=(f,n=5)=>into(new Buf(500),()=>{const s=7/n;for(let r=0;r<n;r++)f(-3.5+(r+.5)*s,r)}).geo(),EARTH=(z,h=.5,c=0x6b4f36)=>box(c,0,-.45,z,7,h+.1,.85,0,2,1,.5);
+const CROP=[
+ // 0 wheat
+ [()=>row((z,r)=>{for(let i=0;i<4;i++)box([0xd8b44a,0xcaa53e,0xe2c25c][(i+r)%3],-2.6+i*1.75,-.35,z+((i+r)%2-.5)*.14,1.7,1.15+((i*3+r)%3)*.12,.55,0,3,.96,.5)}),[0xd2ae48,0xc6a240],1],
+ // 1 cabbage
+ [()=>row((z,r)=>{EARTH(z,.45,0x5a4430);for(let i=0;i<7;i++)blob([0x7aa64a,0x68943c,0x8ab45a][(i+r)%3],-3+i,.26,z,.3,.75,i+r)}),[0x6f9a44,0x5a4430],.5],
+ // 2 young plants
+ [()=>row((z,r)=>{EARTH(z);for(let i=0;i<6;i++)if((i+r)%2)cyl(0x7aa04a,-2.8+i*1.1,.1,z,.16,0,.34,4,3)}),[0x6b4f36,0x72803c],.3],
+ // 3 sunflowers
+ [()=>row((z,r)=>{for(let i=0;i<5;i++){const x=-2.8+i*1.4,h=1.7+(i*7+r*3)%4*.09;cyl(0x5f8a3a,x,-.3,z,.05,.04,h+.3,3,3);blob(0x5f8a3a,x+.1,.75,z,.32,.45,i+r);cyl(0xf0c030,x,h-.05,z,.4,.36,.09,7,3,1,.05,.16);cyl(0x5a3a1e,x+.03,h+.03,z+.1,.17,.15,.07,6,3,1,.02,.05)}}),[0x64883a,0xe8bc34],1.5],
+ // 4 vines on wires
+ [()=>row((z,r)=>{for(let i=0;i<3;i++)box(0x5a4030,-2.8+i*2.8,-.4,z,.1,1.8,.1,0,2);tube(0x6a5a40,[[-3.4,1.2,z],[3.4,1.2,z]],.03,.03,3);for(let i=0;i<6;i++){blob([0x6c9a42,0x5a8436][i%2],-3+i*1.2,.85,z,.52,.9,i+r);if(i%2)blob(0x6a3a7a,-3+i*1.2,.6,z+.35,.17,1.3,i)}},3),[0x5c8838,0x6b5a3c],1.2],
+ // 5 maize
+ [()=>row((z,r)=>{for(let i=0;i<5;i++){const x=-2.8+i*1.4+(r%2)*.3,h=2+(i*5+r*3)%4*.12;cyl(0x6f9436,x,-.3,z,.07,.04,h,4,3);for(const s of[-1,1])tube(0x82a63e,[[x,.5+(s>0?.3:0),z],[x+.35,1.2+(s>0?.3:0),z+s*.35],[x+.55,.9+(s>0?.3:0),z+s*.6]],.1,.02,3,3);cyl(0xe6c24a,x+.1,.95,z+.08,.09,.06,.36,5,3);cyl(0xcdb46a,x,h-.35,z,.05,.12,.35,4,3)}}),[0x74963a,0x5f8030],1.7],
+ // 6 pumpkins
+ [()=>row((z,r)=>{EARTH(z,.3,0x6a5236);for(let i=0;i<4;i++){const x=-2.7+i*1.8+(r%2)*.7;blob(0x5a8436,x+.5,.12,z+.2,.55,.35,i+r);if((i*3+r)%4!=1){const k=.26+(i+r)%3*.09;blob([0xe07a24,0xd86a1c,0xeb9434][(i+r)%3],x,.1+k*.5,z,k,.75,i,0,.06);cyl(0x5a7030,x,.1+k*1.1,z,.05,.03,.16,4,3)}}},4),[0x667c34,0xd07428],.35],
+ // 7 lavender
+ [()=>row((z,r)=>{for(let i=0;i<6;i++){const x=-2.95+i*1.18;blob(0x71865a,x,.1,z,.42,.6,i+r);for(let k=0;k<4;k++){const a=k*1.6+i;cyl(k%2?0x8a6ac0:0x7656ae,x+Math.cos(a)*.22,.25,z+Math.sin(a)*.22,.05,.08,.5,4,3,1,Math.cos(a)*.14,Math.sin(a)*.14)}}}),[0x7c60b2,0x6f7d58],.6],
+ // 8 rice standing in water
+ [()=>into(new Buf(500),()=>{box(0x6f98a0,0,-.12,0,6.5,.16,6.5,0,3);for(const s of[-1,1]){box(0x6a5636,s*3.4,-.5,0,.42,.85,7,0,3,.6,1);box(0x6a5636,0,-.5,s*3.4,7,.85,.42,0,3,1,.6)}for(let i=0;i<6;i++)for(let j=0;j<6;j++){const x=-2.6+i*1.04,z=-2.6+j*1.04;for(const s of[-1,1])cyl([0x86ac44,0x9cbb52][(i+j)%2],x,0,z,.07,.01,.62,3,3,0,s*.13,.05*s)}}).geo(),[0x7da24a,0x6f98a0],.35],
+ // 9 tulips, one colour to a row
+ [()=>row((z,r)=>{EARTH(z,.3,0x5a4632);const c=[0xd8433c,0xf0c23c,0xe887a8,0xf2ede2,0x8d4aa0,0xe8743a,0xd8433c][r];for(let i=0;i<8;i++){const x=-3.1+i*.88;cyl(0x5f8f42,x,0,z,.09,.03,.42,4,3);cyl(c,x,.4,z,.07,.12,.2,5,3)}},7),[0xd0584c,0xe0b040],.45],
+ // 10 cotton
+ [()=>row((z,r)=>{for(let i=0;i<5;i++){const x=-2.8+i*1.4+(r%2)*.4;blob(0x6a7a3e,x,.42,z,.44,.9,i+r);for(let k=0;k<4;k++){const a=k*1.6+i+r;blob(0xf4f1e8,x+Math.cos(a)*.33,.55+k%2*.25,z+Math.sin(a)*.33,.13,.9,k)}}}),[0x747f48,0xe8e4d8],.8],
+ // 11 green barley
+ [()=>row((z,r)=>{for(let i=0;i<4;i++)box([0x8fae4c,0x9ebb58,0x7f9f42][(i+r)%3],-2.6+i*1.75,-.35,z+((i+r)%2-.5)*.14,1.72,.95+((i*3+r)%3)*.1,.6,0,3,.96,.55)}),[0x90ad4e,0x7f9d44],.8],
+ // 12 melons on sand
+ [()=>row((z,r)=>{for(let i=0;i<4;i++){const x=-2.7+i*1.8+(r%2)*.8;blob(0x6e8c3e,x+.55,.08,z+.15,.5,.3,i+r);if((i+r)%3){blob(0x3f6a2c,x,.2,z,.33,.8,i,0,.03);box(0x8fb04a,x,.44,z,.5,.02,.08,i,3)}}},4),[0x6a8640,0xb89a62],.3],
+ // 13 flax in flower
+ [()=>row((z,r)=>{for(let i=0;i<4;i++){box([0x7f9a5a,0x8aa562][(i+r)%2],-2.6+i*1.75,-.35,z,1.72,.85,.62,0,3,.96,.6);for(let k=0;k<3;k++)blob(0x7a94d8,-3.1+i*1.75+k*.5,.56,z+((k+r)%2-.5)*.4,.11,.7,k)}}),[0x8098a8,0x7f9a5a],.7],
+ // 14 winter rye, the snow lying between the rows
+ [()=>row((z,r)=>{box(0xe6ecef,0,-.4,z+.7,7,.52,.7,0,3,1,.6);for(let i=0;i<9;i++)for(const s of[-1,1])cyl([0x7d9a56,0x8ea85e][(i+r)%2],-3.1+i*.78,.0,z,.07,.01,.36,3,3,0,s*.12,0)}),[0x90a56c,0xdfe6e8],.25],
+ // 15 kale and leeks under a little snow
+ [()=>row((z,r)=>{EARTH(z,.42,0x5e5044);for(let i=0;i<6;i++){const x=-2.9+i*1.16;if(r%2){blob([0x4f7a52,0x5f8a5c][i%2],x,.32,z,.33,1,i+r);blob(0xeef2f4,x,.56,z,.2,.4,i)}else{cyl(0xe8ecd8,x,.0,z,.07,.07,.24,4,3);for(const s of[-1,1])cyl(0x5f8a6a,x,.2,z,.07,.01,.5,3,3,0,s*.2,0)}}}),[0x5a7f58,0x5e5044],.45],
+ // 16 hops climbing on poles
+ [()=>row((z,r)=>{for(let i=0;i<3;i++){const x=-2.4+i*2.4;cyl(0x6a4f34,x,-.4,z,.07,.05,4.4,5,2);for(let k=0;k<5;k++)blob([0x6f9a40,0x84ab4c][k%2],x+Math.cos(k*2.2)*.18,.5+k*.75,z+Math.sin(k*2.2)*.18,.42-k*.03,1,k+i)}tube(0x5a4a3a,[[-3.5,3.9,z],[3.5,3.9,z]],.025,.025,3,3)},3),[0x6c9340,0x6a5a3c],3.2]];
+// a tile for the distance: ridges in the two colours of the crop
+const mix9=(a,b,k)=>[16,8,0].reduce((s,o)=>s|Math.round((a>>o&255)*(1-k)+(b>>o&255)*k)<<o,0);
+const FAR=([,[c1,c2],h],k)=>into(new Buf(200),()=>{if(k==8){box(c2,0,-.3,0,13.8,.34,13.8,0,3);for(let i=0;i<10;i++)box(c1,0,0,-6.3+i*1.4,13.2,.28,.7,0,3,1,.4);return}
+ // as many rows as close by, each no more than two slopes; the second colour (flowers, soil, bolls) only tints them
+ const n=k==4||k==16?6:k==6||k==12?8:10,s=14/n,w=s*(h>1.1?.36:.44),up=[3,7,9,10,13].includes(k);for(let i=0;i<n;i++){const z=-7+(i+.5)*s,c=k==9?[0xd8433c,0xf0c23c,0xe887a8,0xf2ede2,0x8d4aa0,0xe8743a,0xd8433c][i%7]:c1,A=mix9(c,c2,up?.42:.12+(i*5%3)*.05),B=mix9(c,c2,up?.6:.3),t=h*.85;if(k==14)face([-7,.12,z+s*.5+.35],[7,.12,z+s*.5+.35],[7,.12,z+s*.5-.35],[-7,.12,z+s*.5-.35],0xe6ecef,3);for(let j=0;j<2;j++){const x0=-7+j*7,x1=x0+7,e=(i*3+j*5)%4*.03*h;face([x0,-.25,z+w],[x1,-.25,z+w],[x1,t+e,z+w*.2],[x0,t+e,z+w*.2],A,3);face([x1,-.25,z-w],[x0,-.25,z-w],[x0,t+e,z-w*.2],[x1,t+e,z-w*.2],B,3);face([x0,t+e,z+w*.2],[x1,t+e,z+w*.2],[x1,t+e,z-w*.2],[x0,t+e,z-w*.2],mix9(c,c2,up?.55:.08),3)}}}).geo();
+export function greens(S,w){const M=mat(),RR=rng(909);RR();
+ const RAIL=into(new Buf(200),()=>{box(0x5a4028,-2,-.6,0,.16,1.7,.16,0,2);box(0x7a5c3a,0,.35,0,4,.12,.08,0,2);box(0x7a5c3a,0,.78,0,4,.12,.08,0,2)}).geo(),L7=new Map(),L14=new Map(),LR=new Map(),put=(m,k,x,z,...e)=>{const q=k+'|'+Math.floor(x/900)+'|'+Math.floor(z/900);(m.get(q)||m.set(q,[]).get(q)).push([x,z,...e])};
+ let far=0,big=0;(w.fields||[]).forEach(([x,z,a,W,D,k,b],fi)=>{const C=Math.cos(a),Z=Math.sin(a),q=(u,v)=>[x+u*C-v*Z,z+u*Z+v*C],nu=Math.max(1,Math.round(W/7)),nv=Math.max(1,Math.round(D/7)),su=W/nu,sv=D/nv,bad=(p,m)=>onRoad(...p,m)||sea(...p)<6||riverAt(...p,m)||zoneAt(...p,3),
+   tilt=(u,v,e)=>{const A=q(u+e,v),B=q(u-e,v),E=q(u,v+e),H=q(u,v-e);return[Math.atan2(hy(...A)-hy(...B),2*e),-Math.atan2(hy(...E)-hy(...H),2*e)]};if(b)big++;
+  const OK=new Set();for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=(i-(nu-1)/2)*su,v=(j-(nv-1)/2)*sv,p=q(u,v);if(bad(p,4))continue;OK.add(i*99+j);put(L7,k,p[0],p[1],-a,...tilt(u,v,3),.92+RR()*.16,su/7,sv/7)}
+  for(let i=0;i+1<nu+(nu%2);i+=2)for(let j=0;j+1<nv+(nv%2);j+=2){const n=[[0,0],[1,0],[0,1],[1,1]].filter(([e,f])=>OK.has((i+e)*99+j+f)).length;if(n<3)continue;const u=(i+.5-(nu-1)/2)*su,v=(j+.5-(nv-1)/2)*sv,p=q(u,v);put(L14,k,p[0],p[1],-a,...tilt(u,v,6),1,su/7,sv/7)}
+  // rails round some of the small ones; the great fields lie open
+  if(!b&&fi%2==0)for(const[L,o,t]of[[W,D/2+.8,0],[W,-D/2-.8,0],[D,W/2+.8,1],[D,-W/2-.8,1]]){const n=Math.floor(L/4);for(let i=0;i<n;i++){if(!t&&o>0&&i==n>>1)continue;const u=(i-(n-1)/2)*4,p=t?q(o,u):q(u,o),A=t?q(o,u+2):q(u+2,o),B=t?q(o,u-2):q(u-2,o);if(onRoad(...p,2.4)||riverAt(...p,2)||sea(...p)<4)continue;put(LR,0,p[0],p[1],-a-(t?1.5708:0),Math.atan2(hy(...A)-hy(...B),4),0,1,1,1)}}
+  const f=fi%7,e=q((RR()-.5)*W*.5,(RR()-.5)*D*.4),y=hy(...e);if(f==1&&k!=14&&k!=8&&!bad(e,3)){cyl(WDK,e[0],y-.4,e[1],.08,.07,2.6,5,2);soft(()=>{box(WDK,e[0],y+1.5,e[1],1.7,.1,.1,-a,2);box([0x8e4a38,0x3f6673,0x8b7a42][fi%3],e[0],y+.95,e[1],.62,.75,.26,-a,3,1.25,1);blob(0xe0c890,e[0],y+1.98,e[1],.23,1,fi);cyl(0xc9a85a,e[0],y+2.1,e[1],.42,.4,.05,8,3);cyl(0xb8953e,e[0],y+2.14,e[1],.22,.08,.28,7,3)});prop('scarecrow',e[0],e[1],undefined,{r:2.6})}
+  else if((k==0||k==11)&&fi%3==0){const p=q(W/2+2.6,-D/2+4);if(!bad(p,3)&&!fieldAt(...p,1.6)){const Y=hy(...p);cyl(0xc9ab5e,p[0],Y-.3,p[1],1.7,1.6,1.7,9,3);cyl(0xb8994e,p[0],Y+1.4,p[1],1.7,.1,1.5,9,3);prop('hay',p[0],p[1],undefined,{r:3.2})}}
+  if((b?fi%4==0:fi%6==0)&&far<170){far++;const p=q(-W*.2,D*.18),t=RR()*6.28;SPOTS.push([p[0],p[1],t,'hoe',{role:'farm',hat:30,hrs:[[5.5,11.6],[13,18.6]]}]);if(fi%12==0){const b=q(W*.2,-D*.2);SPOTS.push([b[0],b[1],t+2,'hoe',{role:'farm',hat:30,hrs:[[5.5,11.6],[13,18.6]]}])}}});
+ const G7=new Map(),G14=new Map(),geo=(m,k,f)=>m.get(k)||m.set(k,f()).get(k),lay=(m,g,near,from)=>{for(const[key,L]of m){const k=+key.split('|')[0],I=new T.InstancedMesh(g(k),M,L.length);L.forEach(([x,z,r,p,o,s,su,sv],i)=>{O.position.set(x,hy(x,z),z);O.rotation.set(o,r,p,'YZX');O.scale.set(su,s,sv);O.updateMatrix();I.setMatrixAt(i,O.matrix);const c=.9+(i*37%10)*.02;I.setColorAt(i,CC.setRGB(c,c,c*.98))});O.rotation.order='XYZ';I.receiveShadow=true;I.castShadow=false;I.userData.near=near;if(from)I.userData.from=from;S.add(I)}};
+ lay(L7,k=>geo(G7,k,CROP[k][0]),small?46:84,0);lay(L14,k=>geo(G14,k,()=>FAR(CROP[k],k)),small?220:430,small?40:76);lay(LR,()=>RAIL,small?90:170,0);G.crops=[w.fields.length,big,[...L7.values()].reduce((s,a)=>s+a.length,0)]}

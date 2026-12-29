@@ -1,7 +1,7 @@
 // Rivers: from the springs in the mountains down to the sea, with a bridge wherever a road crosses. Where the ground under one is torn open or heaped up,
 // the water is gone, and for a stretch below there is nothing left to flow.
 import * as T from 'three';
-import {hy,h0,G,sea,box,cyl,blob,tube,soft,onRoad,slab,lamps,zones,rng,dead,col,small} from './core.js';
+import {cuts,O,C as CS,N,V,hy,h0,G,sea,box,cyl,blob,tube,soft,onRoad,slab,lamps,zones,rng,dead,col,small} from './core.js';
 import {torch} from './rooms.js';
 const RV=[],CELL=new Map(),K=(i,j)=>i*8192+j,S1=0x9d978a,S2=0x857f74,WD=0x7a5636,WDK=0x4a3422;
 export const DECKS=[];const DC=new Map();
@@ -9,7 +9,9 @@ export const DECKS=[];const DC=new Map();
 export function riverAt(x,z,m=0){const a=Math.floor(x/16),b=Math.floor(z/16);let best=null,bd=1e9;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){const L=CELL.get(K(i,j));if(L)for(const p of L){if(p.dry)continue;const d=Math.hypot(p.x-x,p.z-z)-p.w/2;if(d<m&&d<bd){bd=d;best=p}}}return best}
 export const deckAt=(x,z)=>{const L=DC.get(K(Math.floor(x/16),Math.floor(z/16)));if(L)for(const o of L){const dx=x-o.x,dz=z-o.z,u=dx*o.c+dz*o.s,v=-dx*o.s+dz*o.c;if(Math.abs(u)<o.l/2+.2&&Math.abs(v)<o.w/2)return o.y}return null};
 export const ground=(x,z)=>Math.max(hy(x,z),deckAt(x,z)??-1e9);
-export function riverbeds(w){(w.rivers||[]).forEach((P,ri)=>{const L=P.map(([x,z,y,wd],i)=>({x,z,y,w:wd,i,r:ri,dry:0,h:h0(x,z)}));RV.push(L);for(const p of L){const k=K(Math.floor(p.x/16),Math.floor(p.z/16));CELL.has(k)?CELL.get(k).push(p):CELL.set(k,[p])}
+// the ground is a grid six metres wide, a young river hardly wider: wherever a corner of that grid stands in the water it is pushed down below it
+function dig(P){for(const[x,z,y,wd]of P){const R=wd/2+3.4,i0=Math.max(0,Math.floor((x-R-O)/CS-.5)),i1=Math.min(N-1,Math.ceil((x+R-O)/CS-.5)),j0=Math.max(0,Math.floor((z-R-O)/CS-.5)),j1=Math.min(N-1,Math.ceil((z+R-O)/CS-.5));let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(O+(i+.5)*CS-x,O+(j+.5)*CS-z);if(d>R)continue;const t=((y-(d<wd/2?1:.5))/V+.2)/1.6*65535;if(G.H[j*N+i]>t){G.H[j*N+i]=Math.max(0,t);hit=true}}if(hit)cuts.push([i0,j0,i1,j1])}}
+export function riverbeds(w){(w.rivers||[]).forEach((P,ri)=>{dig(P);const L=P.map(([x,z,y,wd],i)=>({x,z,y,w:wd,i,r:ri,dry:0,h:h0(x,z)}));RV.push(L);for(const p of L){const k=K(Math.floor(p.x/16),Math.floor(p.z/16));CELL.has(k)?CELL.get(k).push(p):CELL.set(k,[p])}
   // the spring: a ring of stones, reeds along the banks
   const s=L[0];for(let i=0;i<9;i++){const a=i*.7,X=s.x+Math.cos(a)*(4.6+i%2),Z=s.z+Math.sin(a)*(4.6+i%2);blob([0x8a8175,0x776e62,0x9a9184][i%3],X,hy(X,Z)+.2,Z,1.1+i%3*.5,.75,i,0)}
   const R=rng(77+ri*13);R();for(let i=3;i<L.length-2;i++){if(R()<.42){const p=L[i],q=L[i+1],l=Math.hypot(q.x-p.x,q.z-p.z)||1,s9=R()<.5?-1:1,o=p.w/2+.2+R()*1.6,x=p.x-(q.z-p.z)/l*o*s9,z=p.z+(q.x-p.x)/l*o*s9;if(onRoad(x,z,3))continue;const y=hy(x,z);if(R()<.4)blob([0x8a8175,0x776e62][i%2],x,y+.05,z,.5+R()*.8,.65,i,0);else if(p.y>1&&dead(x,z)<.2)soft(()=>{for(let k=0;k<5;k++){const a=k*1.3;tube(k%2?0x7d8f4a:0x68803e,[[x+Math.cos(a)*.35,y-.2,z+Math.sin(a)*.35],[x+Math.cos(a)*.55,y+1.1+k*.13,z+Math.sin(a)*.55]],.04,.015,3,3)}if(i%3==0)cyl(0x6a4a30,x,y+1.2,z,.07,.07,.35,5,3)})}}});

@@ -1,4 +1,5 @@
 // Who each person is, where they stand, and what they would say about it.
+import {born,wish,gossip} from './bday.js';
 import {CCX,CCZ,hy,sea,col,dead,wx,wz} from './core.js';
 import {PLACES} from './places.js';
 import {known,RANK,PAIRS} from './lore.js';
@@ -102,6 +103,7 @@ let LASTN='';
 const OFISLE=new Set(['stone','zhi','lai','moon','sweet']),SNUB=c=>[`${c}？那是對岸的頭銜，在這裡不能換飯吃。`,`你說你是${c}？上個月也有三個人這樣說。`,`${c}……沒聽過。下一位。`,`在王都他們會跟你行禮吧？在這裡，你要自己排隊。`,`我不管你是誰，碼頭那邊要收錢。`,`${c}？小聲點，在這裡有名字不是好事。`];
 export const idOf=me=>known(me)?.id;
 export function answer(p,me,hour,peers=[]){who(p);const isle=p.g=='isle',c0=known(me),ch=isle&&c0&&!OFISLE.has(c0.id)?null:c0,n=p.n=(p.n||0)+1;if(isle&&c0&&!ch&&!p.snub){p.snub=1;if(Math.random()<.35)return fresh(SNUB(c0.c),p)}if(LASTN!=me)LASTN=me;
+ if(!isle||ch){const B=born();if(B.length){if(ch&&B.includes(ch.id)){if(Math.random()<(p.bd?.3:1)){p.bd=1;return fresh(wish(ch.id,p),p)}}else if(!isle&&p.g!='under'&&!p.bd&&Math.random()<.3){p.bd=1;return fresh(gossip(any(B),p),p)}}}
  for(const q of peers){const o=known(q);if(ch&&o&&!p.pp&&Math.random()<.45&&(p.pp=1)){const P=PAIRS.find(P=>P[0]==ch.id&&P[1]==o.id||P[1]==ch.id&&P[0]==o.id);if(P)return fresh(P[2],p)}if(o&&!ch&&!isle&&!p.pr&&Math.random()<.3&&(p.pr=1))return fresh([`站在你旁邊的，是${o.c}吧？！`,`你認識${o.c}？可以幫我介紹一下嗎？`,`跟你一起來的那位……是${o.c}？`],p)}
  if(ch){if(p.met!=ch.id){p.met=ch.id;p.kn=0}const k=p.kn||0,w=ch.id=='sweet';if(Math.random()<(k<1?1:k<2?.62:w?.16:.045)){p.kn=k+1;return recog(p,ch)}}
  if(p.role=='sell'){const G=GOODS[p.goods];const L=[...G.say.map(s=>s),...SELL].filter(s=>free(s,p));return L.length&&Math.random()<.4?take(any(L),p):make(p,SELLGEN,base(p),G.n)||madeUp(p)}
@@ -120,7 +122,7 @@ const COVEN=['契約要念出聲才算數，念錯一個字也算，算對方的
 DUO.push(['coven',['這個價錢，你是認真的？','我連帽子都戴正了。']],['coven',['合約第七條寫什麼？','寫著請看第八條。','第八條呢？','還沒寫。']],['coven',['月光草你要幾斤？','先給我看樣品。','樣品昨晚自己走掉了。']],['coven',['今天誰主持圓桌？','水晶球。','又是它。']],['coven',['你壓價壓得太狠了。','你開價開得也不溫柔。','……成交。']],['coven',['這批掃帚有保固嗎？','飛得回來就有。']],['coven',['南邊的船到了沒？','到了，貨沒到。','那船到了有什麼用？']],['coven',['你剛才摸帽子了。','我只是頭癢！','成交。']],['coven',['抽成多少？','一成。','上次是半成。','上次你有帶餅乾來。']]);
 const cov=p=>{if(!p.coven||Math.random()<.45)return null;const L=COVEN.filter(s=>free(s,p));return L.length?take(any(L),p):null};
 export function duo(p){who(p);const g=p.g=='isle'?['isle']:[p.g,p.room||0,p.shop?'market':0,p.inn?'court':0,p.coven?'coven':0,'*'],L=DUO.filter(d=>g.includes(d[0])&&!(p.g=='mine'&&d[0]=='*')&&free(d[1].join('|'),p));if(p.g!='isle'&&(!L.length||Math.random()<.45)){const s=make(p,DUOGEN,base(p));if(s)return s}if(!L.length)return p.g=='isle'?PAIRS2[Math.random()*8|0][1]:null;const own1=L.filter(d=>d[0]!='*'),d=own1.length&&Math.random()<.6?any(own1):L.length?any(L):null;if(!d)return null;take(d[1].join('|'),p);return d[1]}
-export const hail=(p,me)=>{const c=known(me);if(!c)return null;who(p);if(p.g=='isle'&&!OFISLE.has(c.id))return null;return fresh((RANK[c.r].hail).map(s=>s.replaceAll('{c}',c.c)),p)};
+export const hail=(p,me)=>{const c=known(me);if(!c)return null;who(p);if(born().includes(c.id)&&(p.g!='isle'||OFISLE.has(c.id))&&Math.random()<.7)return fresh(wish(c.id,p),p);if(p.g=='isle'&&!OFISLE.has(c.id))return null;return fresh((RANK[c.r].hail).map(s=>s.replaceAll('{c}',c.c)),p)};
 export const rankOf=me=>known(me)?.r;
 export const title=p=>{const I=who(p);return I.name};
 export const count=()=>Object.values(LOCAL).concat(Object.values(JOB),Object.values(HOUR),[MARKET,INDOOR,SELL,CRY,BYE]).reduce((s,a)=>s+a.length,0);

@@ -1,4 +1,5 @@
 // Shared state: the height grid, colliders and the custom building material.
+import {VERSION} from './version.js';
 import * as T from 'three';
 import {D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
 export const N=2560,C=6,O=-7500,V=560,SZ=N*C;
@@ -18,14 +19,16 @@ export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // the ruins, the ground and the falling walls share one allowance of time per frame, so that no frame pays for all of them at once
 export const G={left:6,room:b=>Math.max(.7,Math.min(b,G.left)),load:0,fx:1,now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
 export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+// the files of the land carry the version too: a browser that kept old ones would put new houses on old ground
+export const DATA=f=>f+'?v='+VERSION;
 export async function loadHeights(prog){
- const r=await fetch('height.png'),b=await r.blob();prog();
+ const r=await fetch(DATA('height.png')),b=await r.blob();prog();
  const im=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  G.H=new Uint16Array(N*N);G.SD=new Uint8Array(N*N);const h=320,c=document.createElement('canvas');c.width=N;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
  for(let y=0;y<N;y+=h){g.drawImage(im,0,-y);const d=g.getImageData(0,0,N,h).data;for(let i=0,k=y*N;i<d.length;i+=4,k++){G.H[k]=d[i]<<8|d[i+1];G.SD[k]=d[i+2]}}
  im.close?.();
 }
-export async function loadMini(){const im=await createImageBitmap(await(await fetch('mini.jpg')).blob()),c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);G.mini=g.getImageData(0,0,1024,1024).data}
+export async function loadMini(){const im=await createImageBitmap(await(await fetch(DATA('mini.jpg'))).blob()),c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);G.mini=g.getImageData(0,0,1024,1024).data}
 const bil=(a,x,z)=>{let u=(x-O)/C-.5,v=(z-O)/C-.5;u=u<0?0:u>N-1.01?N-1.01:u;v=v<0?0:v>N-1.01?N-1.01:v;const i=u|0,j=v|0,p=j*N+i;u-=i;v-=j;return(a[p]*(1-u)+a[p+1]*u)*(1-v)+(a[p+N]*(1-u)+a[p+N+1]*u)*v};
 export const h0=(x,z)=>x>15000&&G.ug?G.ug.h0(x,z):(bil(G.H,x,z)/65535*1.6-.2)*V;           // the ground as it was made
 // tiles of ground that have been dug into (ground.js): 24 m squares on the points of the height grid
@@ -87,12 +90,16 @@ export const dead=(x,z)=>{const[x0,z0,x1,z1]=DD.b,i=Math.floor((x-x0)/(x1-x0)*25
 export const pads=[];const inPad=(p,x,z,m)=>{const X=x-p[0],Z=z-p[1];return p[3]?Math.abs(X*p[4]-Z*p[5])<p[2]+m&&Math.abs(X*p[5]+Z*p[4])<p[3]+m:X*X+Z*Z<(p[2]+m)**2};
 export const indoors=(x,z)=>pads.some(p=>inPad(p,x,z,0));
 // the ground is cut down wherever it would come up through one of them; returns the grid boxes that changed
-export function carve(){const out=[];for(const p of pads){const R=Math.hypot(p[2],p[3])+4,i0=Math.max(0,Math.floor((p[0]-R-O)/C)),i1=Math.min(N-1,Math.ceil((p[0]+R-O)/C)),j0=Math.max(0,Math.floor((p[1]-R-O)/C)),j1=Math.min(N-1,Math.ceil((p[1]+R-O)/C)),t=((p[6]-.16)/V+.2)/1.6*65535;let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(G.H[j*N+i]>t&&inPad(p,O+(i+.5)*C,O+(j+.5)*C,3)){G.H[j*N+i]=t;hit=true}if(hit)out.push([i0,j0,i1,j1])}return out}
+export const cuts=[];
+export function carve(){const out=cuts.slice();for(const p of pads){const R=Math.hypot(p[2],p[3])+4,i0=Math.max(0,Math.floor((p[0]-R-O)/C)),i1=Math.min(N-1,Math.ceil((p[0]+R-O)/C)),j0=Math.max(0,Math.floor((p[1]-R-O)/C)),j1=Math.min(N-1,Math.ceil((p[1]+R-O)/C)),t=((p[6]-.16)/V+.2)/1.6*65535;let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(G.H[j*N+i]>t&&inPad(p,O+(i+.5)*C,O+(j+.5)*C,3)){G.H[j*N+i]=t;hit=true}if(hit)out.push([i0,j0,i1,j1])}return out}
 export const zones=[];                                       // [x,z,r] kept clear: markets, stages, fields
 // the reserved places are many by now: they are kept by squares of 24 metres
 const ZG=new Map();let zn=0;const zk=(i,j)=>i*8192+j;export function zoneAt(x,z,R=0){if(zn>zones.length){ZG.clear();zn=0}for(;zn<zones.length;zn++){const q=zones[zn];for(let i=Math.floor((q[0]-q[2])/24);i<=Math.floor((q[0]+q[2])/24);i++)for(let j=Math.floor((q[1]-q[2])/24);j<=Math.floor((q[1]+q[2])/24);j++){const L=ZG.get(zk(i,j));L?L.push(q):ZG.set(zk(i,j),[q])}}
  for(let i=Math.floor((x-R)/24);i<=Math.floor((x+R)/24);i++)for(let j=Math.floor((z-R)/24);j<=Math.floor((z+R)/24);j++){const L=ZG.get(zk(i,j));if(L)for(const q of L)if((x-q[0])**2+(z-q[1])**2<(q[2]+R)**2)return true}return false}
-export const blocked=(x,z,R)=>{const y=hy(x,z);if(zoneAt(x,z,R))return true;if(indoors(x,z))return true;return push({x,z},R,y-.4,3)};
+// ---- fields, so that nothing is put down among the crops
+const FG=new Map();export function setFields(w){for(const f of w.fields||[]){const R=Math.hypot(f[3],f[4])/2+12;for(let i=Math.floor((f[0]-R)/64);i<=Math.floor((f[0]+R)/64);i++)for(let j=Math.floor((f[1]-R)/64);j<=Math.floor((f[1]+R)/64);j++){const k=zk(i,j),L=FG.get(k);L?L.push(f):FG.set(k,[f])}}}
+export function fieldAt(x,z,R=0){const L=FG.get(zk(Math.floor(x/64),Math.floor(z/64)));if(L)for(const[a,b,r,W,D]of L){const dx=x-a,dz=z-b,c=Math.cos(r),s=Math.sin(r);if(Math.abs(dx*c+dz*s)<W/2+R&&Math.abs(-dx*s+dz*c)<D/2+R)return true}return false}
+export const blocked=(x,z,R)=>{const y=hy(x,z);if(zoneAt(x,z,R))return true;if(fieldAt(x,z,R*.9))return true;if(indoors(x,z))return true;return push({x,z},R,y-.4,3)};
 // ---- roads, so nothing gets placed on them
 const RC=new Map(),RK=(i,j)=>i*4096+j;
 export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/3));for(let k=0;k<=n;k++){const x=a+(c-a)*k/n,z=b+(d-b)*k/n,q=RK(Math.floor(x/20),Math.floor(z/20));RC.has(q)?RC.get(q).push([x,z,W/2]):RC.set(q,[[x,z,W/2]])}}}
@@ -101,11 +108,12 @@ export const lamps=[];                                     // [x,y,z,indoors] ev
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
 export function patch(m,whole){const nw=whole==3,ck='p'+(+whole||0);if(nw)whole=0;m.customProgramCacheKey=()=>ck;m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
- vM=m;vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
+ vM=mod(m,8.);vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
  q_=instanceMatrix*q_;n_=mat3(instanceMatrix)*n_;
  #endif
  ${whole==2?'vP=q_.xyz;vN=normalize(n_);':'vP=(modelMatrix*q_).xyz;vN=normalize(mat3(modelMatrix)*n_);'}`);
+ s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z-=gl_Position.w*(mod(floor(m/8.),4.)*8.+floor(m/32.))*1.5e-7;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying float vM;varying vec3 vP,vN;uniform float night;uniform vec4 burn;float hs(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
  ${whole?'':nw?glslOf(true):glsl}
@@ -129,10 +137,14 @@ export const depths=S=>S.traverse(o=>{if(o.isMesh&&o.castShadow&&o.material?.use
 export const mat=()=>patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
 // ---- fast mesh writer
 const tc=new T.Color(),cc=new Map(),rgb=h=>{let c=cc.get(h);if(!c){tc.set(h);cc.set(h,c=[tc.r*255|0,tc.g*255|0,tc.b*255|0])}return c};
+// Two surfaces a hand apart look the same to the depth buffer from far away, and flicker. So thin things (frames, panes, bands, signs) carry a rank in
+// the m attribute, and the shader brings them forward by a few of its smallest steps: nothing one can see close by, but it settles who is in front
+// And two surfaces in exactly the same plane are told apart by the order they were built in: what comes later lies on top, always, instead of both taking turns
+let BI=0,cyc=0,sub=0,lx=1e9,lz=0;const rank=(t,m,x,z)=>{const k=Math.min(3,(t<.14?3:t<.42?2:t<1?1:0)+(m==4?1:0));if(k<2||Math.abs(x-lx)+Math.abs(z-lz)>7)sub=0;else sub=Math.min(7,sub+1);lx=x;lz=z;BI=k<2?k+4*(cyc=cyc+1&7):k+4*sub},plainRank=()=>{BI=4*(cyc=cyc+1&7);sub=0};
 export class Buf{constructor(n=3000){this.n=0;this.a(n)}
  a(n){const g=(o,A,k)=>{const b=new A(n*k);if(o)b.set(o.subarray(0,this.n*k));return b};this.p=g(this.p,Float32Array,3);this.nr=g(this.nr,Int8Array,4);this.c=g(this.c,Uint8Array,4);this.m=g(this.m,Uint8Array,1);this.cap=n}
  tri(a,b,c,h,m){if(this.n+3>this.cap)this.a(this.cap*2);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z);if(l<1e-7)return;x=x/l*127;y=y/l*127;z=z/l*127;const k=rgb(h);
-  for(const q of[a,b,c]){const i=this.n++;this.p.set(q,i*3);this.nr[i*4]=x;this.nr[i*4+1]=y;this.nr[i*4+2]=z;this.c[i*4]=k[0];this.c[i*4+1]=k[1];this.c[i*4+2]=k[2];this.c[i*4+3]=255;this.m[i]=m}}
+  for(const q of[a,b,c]){const i=this.n++;this.p.set(q,i*3);this.nr[i*4]=x;this.nr[i*4+1]=y;this.nr[i*4+2]=z;this.c[i*4]=k[0];this.c[i*4+1]=k[1];this.c[i*4+2]=k[2];this.c[i*4+3]=255;this.m[i]=m+BI*8}}
  quad(a,b,c,d,h,m){this.tri(a,b,c,h,m);this.tri(a,c,d,h,m)}
  geo(){const g=new T.BufferGeometry(),n=this.n;g.setAttribute('position',new T.BufferAttribute(this.p.slice(0,n*3),3));g.setAttribute('normal',new T.BufferAttribute(this.nr.slice(0,n*4),4,true));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n*4),4,true));g.setAttribute('m',new T.BufferAttribute(this.m.slice(0,n),1));return g}}
 // primitives; y is the bottom, r follows three's rotation.y
@@ -146,24 +158,28 @@ const KINDS9=new Map();export function many(key,shape,x,y,z,r,near=0,lite=null){
 export function manyMeshes(S,quiet){const M=mat(),o=new T.Object3D();for(const k of KINDS9.values()){const mk=(f,from,near)=>{const m=new T.InstancedMesh(quiet(()=>into(new Buf(4000),f)).geo(),M,k.L.length);k.L.forEach(([x,y,z,r],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;if(from)m.userData.from=from;if(near)m.userData.near=near;S.add(m)};mk(k.shape,0,k.near);if(k.lite)mk(k.lite,k.near-6,0)}KINDS9.clear()}
 const phys=()=>hard===2||(hard&&!one);
 const CELL=520;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
-export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far*(t.m.visible?1.14:1)}
+export function trim(c,far){for(const t of trims){const D=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9),lo=t.m.userData.big;if(lo&&t.m.geometry)t.m.geometry.setDrawRange(0,D>(t.lo?560:620)?(t.lo=1,lo):(t.lo=0,Infinity))}for(const t of statics)if(!t.m.userData.f&&t.m.userData.big&&t.m.geometry){const D=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9);t.m.geometry.setDrawRange(0,D>(t.lo?900:980)?(t.lo=1,t.m.userData.big):(t.lo=0,Infinity))}for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far*(t.m.visible?1.14:1)}
 export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
-export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
-export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3)){const o=solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);if(tx!=1||tz!=1)o.bt=[y,h,2/(1+tx),2*tx/(1+tx),2/(1+tz),2*tz/(1+tz)]}const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
- for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m)}
-export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++){const o=post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n);o.tp=[y,h,r0/o.r,r1/o.r];o.sl=1}}else{const o=post(x+dx/2,z+dz/2,R*.98,y,y+h);if(Math.abs(r0-r1)>.12)o.tp=[y,h,r0/(R*.98),r1/(R*.98)];if(n<13)o.fc=Math.cos(Math.PI/n)}}const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
+// the large triangles of a shape first, the small ones (sides of frames, edges of beams) after them: from a distance, and for shadows, only the first part is drawn
+export function bigFirst(g,A){const p=g.attributes.position.array,n=p.length/9,L=[],R=[];for(let i=0;i<n;i++){const o=i*9,a=p[o+3]-p[o],b=p[o+4]-p[o+1],c=p[o+5]-p[o+2],d=p[o+6]-p[o],e=p[o+7]-p[o+1],f=p[o+8]-p[o+2];(Math.hypot(b*f-c*e,c*d-a*f,a*e-b*d)/2>A?L:R).push(i)}
+ const O=L.concat(R);for(const k in g.attributes){const at=g.attributes[k],s=at.itemSize*3,src=at.array,dst=new src.constructor(src.length);for(let i=0;i<n;i++)dst.set(src.subarray(O[i]*s,O[i]*s+s),i*s);at.array=dst}return L.length*3}
+export const shadeBig=(m,k)=>{m.onBeforeShadow=(r,o,c,s,g)=>g.setDrawRange(0,k);m.onAfterShadow=(r,o,c,s,g)=>g.setDrawRange(0,Infinity);return m};
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const g9=b.geo(),big=bigFirst(g9,d?.32:.9),m=new T.Mesh(g9,M);if(!d)shadeBig(m,big);m.userData.big=big;m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3)){const o=solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);if(tx!=1||tz!=1)o.bt=[y,h,2/(1+tx),2*tx/(1+tx),2/(1+tz),2*tz/(1+tz)]}rank(Math.min(w,d,h),m,x,z);const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
+ for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m);BI=0}
+export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++){const o=post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n);o.tp=[y,h,r0/o.r,r1/o.r];o.sl=1}}else{const o=post(x+dx/2,z+dz/2,R*.98,y,y+h);if(Math.abs(r0-r1)>.12)o.tp=[y,h,r0/(R*.98),r1/(R*.98)];if(n<13)o.fc=Math.cos(Math.PI/n)}}plainRank();if(Math.max(r0,r1)<.6)BI+=1;const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
  for(let i=0;i<n;i++){const j=(i+1)%n;B.quad(a[j],a[i],b[i],b[j],c,m);if(cap&&r1>.01)B.tri([x+dx,y+h,z+dz],b[j],b[i],c,m)}}
 // a ring-shaped floor: from a0 to a1, r0 (inner) to r1 (outer), top at y+h
-export function annu(c,x,y,z,r0,r1,h,n=28,m=2,a0=0,a1=6.28319){const B=reg(x,z),P=(a,q,Y)=>[x+Math.cos(a)*q,Y,z+Math.sin(a)*q],t=y+h;for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,k=(a+b)/2,w=2*r1*Math.sin((b-a)/2);B.quad(P(a,r0,t),P(b,r0,t),P(b,r1,t),P(a,r1,t),c,m);B.quad(P(a,r1,y),P(b,r1,y),P(b,r0,y),P(a,r0,y),c,m);B.quad(P(a,r0,y),P(b,r0,y),P(b,r0,t),P(a,r0,t),c,m);B.quad(P(b,r1,y),P(a,r1,y),P(a,r1,t),P(b,r1,t),c,m);if(phys()){const q=(r0+r1)/2;slab(x+Math.cos(k)*q,z+Math.sin(k)*q,w+.3,r1-r0,-k+1.5708,t,h)}}}
-export function gable(c,x,y,z,w,h,d,r=0,e=0xcdbd9c,m=1){if(phys())solid(x,z,w,d,r,y,y+.05,h);const B=reg(x,z),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const a=p(-w,-d,y),b=p(w,-d,y),q=p(w,d,y),s=p(-w,d,y),t=p(-w,0,y+h),u=p(w,0,y+h);B.quad(b,a,t,u,c,m);B.quad(s,q,u,t,c,m);B.tri(a,s,t,e,2);B.tri(q,b,u,e,2);B.quad(a,b,q,s,c,3)}
+export function annu(c,x,y,z,r0,r1,h,n=28,m=2,a0=0,a1=6.28319){plainRank();const B=reg(x,z),P=(a,q,Y)=>[x+Math.cos(a)*q,Y,z+Math.sin(a)*q],t=y+h;for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,k=(a+b)/2,w=2*r1*Math.sin((b-a)/2);B.quad(P(a,r0,t),P(b,r0,t),P(b,r1,t),P(a,r1,t),c,m);B.quad(P(a,r1,y),P(b,r1,y),P(b,r0,y),P(a,r0,y),c,m);B.quad(P(a,r0,y),P(b,r0,y),P(b,r0,t),P(a,r0,t),c,m);B.quad(P(b,r1,y),P(a,r1,y),P(a,r1,t),P(b,r1,t),c,m);if(phys()){const q=(r0+r1)/2;slab(x+Math.cos(k)*q,z+Math.sin(k)*q,w+.3,r1-r0,-k+1.5708,t,h)}}}
+export function gable(c,x,y,z,w,h,d,r=0,e=0xcdbd9c,m=1){if(phys())solid(x,z,w,d,r,y,y+.05,h);plainRank();const B=reg(x,z),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const a=p(-w,-d,y),b=p(w,-d,y),q=p(w,d,y),s=p(-w,d,y),t=p(-w,0,y+h),u=p(w,0,y+h);B.quad(b,a,t,u,c,m);B.quad(s,q,u,t,c,m);B.tri(a,s,t,e,2);B.tri(q,b,u,e,2);B.quad(a,b,q,s,c,3)}
 export function hip(c,x,y,z,w,h,d,r=0,k=.35){if(phys()){const o=w>d?solid(x,z,w,d,r,y,y+.05,h):solid(x,z,d,w,r+1.5708,y,y+.05,h);o.hp=1}const B=reg(x,z),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const lw=w>d?(w-d*.9):0,ld=d>w?(d-w*.9):0,a=p(-w,-d,y),b=p(w,-d,y),q=p(w,d,y),s=p(-w,d,y),A=p(-lw,-ld,y+h),E=p(lw,ld,y+h);
  if(w>d){B.quad(b,a,A,E,c,1);B.quad(s,q,E,A,c,1);B.tri(a,s,A,c,1);B.tri(q,b,E,c,1)}else{B.quad(a,s,E,A,c,1);B.quad(q,b,A,E,c,1);B.tri(b,a,A,c,1);B.tri(s,q,E,c,1)}}
 export function dome(c,x,y,z,r,n=18,m=3,sy=1){if(phys())for(let i=0;i<4;i++)post(x,z,r*Math.cos(i*.36),y+r*sy*Math.sin(i*.36),y+r*sy*Math.sin((i+1)*.36)).dm=[y,r,sy];const B=reg(x,z),R=5,P=(i,j)=>{const a=i/n*6.28319,b=j/R*1.5708;return[x+Math.cos(a)*Math.cos(b)*r,y+Math.sin(b)*r*sy,z+Math.sin(a)*Math.cos(b)*r]};for(let j=0;j<R;j++)for(let i=0;i<n;i++)B.quad(P(i+1,j),P(i,j),P(i,j+1),P(i+1,j+1),c,m)}
 export function tube(c,P,r0,r1,n=4,m=3){if(phys()&&Math.max(r0,r1)>.2)for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],q=r0+(r1-r0)*(i-.5)/(P.length-1),l=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.ceil(l/Math.max(.5,q)));for(let k=0;k<n;k++){const t=(k+.5)/n,y0=a[1]+(b[1]-a[1])*k/n,y1=a[1]+(b[1]-a[1])*(k+1)/n;post(a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t,q,Math.min(y0,y1)-q*(l>1),Math.max(y0,y1)+q*(l>1))}}const B=one||reg(P[0][0],P[0][2]);let pr=null;P.forEach((p,i)=>{const q=P[Math.min(i+1,P.length-1)],o=P[Math.max(i-1,0)],d=new T.Vector3(q[0]-o[0],q[1]-o[1],q[2]-o[2]).normalize(),a=new T.Vector3(Math.abs(d.y)>.9?1:0,Math.abs(d.y)>.9?0:1,0).cross(d).normalize(),b=d.clone().cross(a),r=r0+(r1-r0)*i/(P.length-1),R=[];
  for(let k=0;k<n;k++){const t=k/n*6.28319,e=Math.cos(t)*r,f=Math.sin(t)*r;R.push([p[0]+a.x*e+b.x*f,p[1]+a.y*e+b.y*f,p[2]+a.z*e+b.z*f])}if(pr)for(let k=0;k<n;k++){const j=(k+1)%n;B.quad(pr[k],pr[j],R[j],R[k],c,m)}pr=R})}
 export function blob(c,x,y,z,r,sy=1,seed=1,m=3,j=.25){if(phys()&&r>.4)post(x,z,r*.85,y-r*sy*.8,y+r*sy*.8);const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position,B=reg(x,z),f=(i)=>{const a=p.getX(i),b=p.getY(i),d=p.getZ(i),k=1+j*(Math.abs(Math.sin(a*7.1+b*13.7+d*5.3+seed*2.7))-.5)*2;return[x+a*r*k,y+b*r*sy*k,z+d*r*k]};for(let i=0;i<p.count;i+=3)B.tri(f(i),f(i+1),f(i+2),c,m)}
-export const face=(a,b,c,d,h,m)=>reg(a[0],a[2]).quad(a,b,c,d,h,m);
+export const face=(a,b,c,d,h,m)=>{plainRank();reg(a[0],a[2]).quad(a,b,c,d,h,m);BI=0};
 
 // ---- what goes to the graphics card. Crowds of the same thing are drawn from lists of positions; most of these lists are refreshed every frame out of
 // habit. Here, right before drawing, a list that has not changed is held back, of the others only the part in use is sent, and empty ones are not drawn
@@ -189,7 +205,7 @@ export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMa
  const[a,b,c,d]=L,ax=a.normal.x,ay=a.normal.y,az=a.normal.z,ac=a.constant,bx=b.normal.x,by=b.normal.y,bz=b.normal.z,bc=b.constant,cx=c.normal.x,cy=c.normal.y,cz=c.normal.z,cc=c.constant,dx=d.normal.x,dy=d.normal.y,dz=d.normal.z,dc=d.constant;thin.all=thin.out=0;
  for(const m of crowds){const n=m.count;if(!m.visible||!n||m.parent!==S)continue;const h=book(m);if(!h.big)continue;
   // a whole crowd out of sight costs nothing: the library passes over it by itself
-  if(m.frustumCulled&&!sd){SPH.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);if(!FR.intersectsSphere(SPH))continue}
+  if(m.frustumCulled&&(!sd||m.userData.near)){SPH.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);if(m.userData.near&&Math.hypot(SPH.center.x-x,SPH.center.y-y,SPH.center.z-z)-SPH.radius>m.userData.near){back.push(m,m.instanceMatrix,m.instanceColor,n);m.visible=false;continue}if(!sd&&!FR.intersectsSphere(SPH))continue}
   if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,nr=m.userData.near||1e9,fm=m.userData.from||0,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
    for(let i=0,o=0;i<n;i++,o+=4){const X=p[o]+mx,Y=p[o+1]+my,Z=p[o+2]+mz,r=p[o+3],D2=Math.sqrt((X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z)),u=-(r*1.05+1.5+D2*.05);
     let ok=D2<nr&&D2>=fm&&(r>=D2*k2||D2<130&&r>.25)&&ax*X+ay*Y+az*Z+ac>u&&bx*X+by*Y+bz*Z+bc>u&&cx*X+cy*Y+cz*Z+cc>u&&dx*X+dy*Y+dz*Z+dc>u;
