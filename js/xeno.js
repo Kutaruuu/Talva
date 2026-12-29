@@ -74,17 +74,31 @@ export const carrier=()=>make(6000,()=>{tube(D2,[[34,0,0],[24,1,0],[4,2,0],[-22,
 export const walker={hull:()=>make(1800,()=>{cyl(D1,0,-1.4,0,3,4,1.5,10,3);cyl(D2,0,.1,0,4,2.5,1.7,10,3);cyl(D3,0,1.8,0,1.9,1.3,1,8,3);for(let i=0;i<10;i++){const a=i*.628;box(RE,Math.cos(a)*3.95,-.1,Math.sin(a)*3.95,.5,.24,1.3,-a,6)}for(const s of[-1,1]){tube(D4,[[1.4,1.6,s*1.5],[7.4,1.3,s*1.5]],.42,.3,8);tube(RE,[[7.4,1.3,s*1.5],[7.7,1.3,s*1.5]],.24,.1,8,6)}blob(RE,2.6,2.3,0,.55,.8,2,6,.05)}),
  leg:()=>make(300,()=>{tube(D2,[[0,0,0],[.12,.5,0],[0,1,0]],.09,.055,6);tube(D4,[[.1,.08,0],[.17,.5,0]],.026,.026,4)})};
 export const pod=()=>make(900,()=>{tube(D2,[[0,0,0],[0,2.4,0],[0,6.2,0],[0,8.4,0]],2.1,.5,8);cyl(D1,0,-1,0,.9,2.1,1.2,8,3);for(let i=0;i<4;i++){const a=i*1.571+.4;box(D3,Math.cos(a)*2,.4,Math.sin(a)*2,1.6,4.6,.3,-a,3,.4,1);box(RE,Math.cos(a+.78)*1.9,1.6,Math.sin(a+.78)*1.9,.24,2.2,.6,-a-.78,6)}});
-// ---- the one you fly: a slim dart with swept-forward wings. Nose at -z, like everything held or worn
-export const craft=()=>make(5200,()=>{const W=0xe6ecf2,W2=0x9aa8b6,K=0x1b2027,CY=0x2ad0ff,ring=(x,y,z,r,w,c,m,n=18)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*6.28319;P.push([x+Math.cos(a)*r,y+Math.sin(a)*r,z])}tube(c,P,w,w,5,m)};
- // a split needle of a hull with the light showing through the gap
- for(const s of[-1,1]){tube(W,[[s*.16,.1,-9],[s*.42,.22,-5.4],[s*.72,.3,-1.4],[s*.62,.22,2.6],[s*.3,.16,4.4]],.1,.5,7);tube(K,[[s*.3,-.28,-6.6],[s*.62,-.36,-2],[s*.5,-.3,3.4]],.14,.42,6)}tube(CY,[[0,.12,-8.4],[0,.2,-3.6],[0,.2,3.8]],.05,.2,6,6);
- tube(0x0e1420,[[0,.44,-4.4],[0,.86,-2.6],[0,.92,-.8],[0,.6,1.4]],.16,.42,9);tube(CY,[[0,.62,-4.3],[0,1.06,-2.6],[0,1.13,-1]],.03,.05,4,6);
- // blades that hang beside it, held by nothing but light
- for(const s of[-1,1]){const b=[[s*1.7,.05,3.4],[s*3.4,-.05,1.4],[s*5.6,-.35,-2.2],[s*6.5,-.6,-6.4]];tube(W,b,.6,.05,4);tube(K,b.map(p=>[p[0]-s*.1,p[1]+.16,p[2]+.7]),.36,.04,4);tube(CY,b.map(p=>[p[0]+s*.2,p[1]+.02,p[2]-.42]),.075,.03,5,6);
-  const u=[[s*1.5,.9,3.8],[s*2.5,2,3.2],[s*3.3,3.3,4.6]];tube(W2,u,.36,.04,4);tube(CY,u.map(p=>[p[0]+s*.06,p[1]+.1,p[2]-.3]),.05,.02,4,6);tube(CY,[[s*.9,.1,1.2],[s*1.7,.05,1.8]],.05,.05,4,6);tube(CY,[[s*.9,.1,2.4],[s*1.75,.05,2.9]],.05,.05,4,6);
-  tube(K,[[s*2.5,-.5,1.8],[s*2.5,-.45,-4.4]],.2,.1,6);for(let i=0;i<4;i++)ring(s*2.5,-.46,-1.4-i*.8,.26-i*.03,.035,CY,6,8);
-  ring(s*1.35,.1,4.7,.86,.13,W2,3);ring(s*1.35,.1,4.86,.68,.07,CY,6);ring(s*1.35,.1,4.2,.98,.06,CY,6);blob(0xe8fbff,s*1.35,.1,4.5,.36,1,2,6,.05)}
- ring(0,.16,3.1,1.3,.09,K,3);ring(0,.16,3.25,1.3,.045,CY,6)});
+// ---- the one you fly: folded out of large flat faces, like the hills and roofs it flies over. Cream above, slate below, one orange band. Nose at -z
+export const craft=glow=>make(glow?700:3000,()=>{const CR=0xeee4cf,C2=0xd6c8ab,SL=0x5b6b78,S2=0x43505c,OR=0xd8693a,O2=0xb5522b,DK=0x262d36,GL=0x35596e,G2=0x6fb0c4,CY=0x7fe6ff;
+ // a stretch of hull between two cross-sections, each [z, half width, y of the shoulder, y of the back, y of the keel, half width of the back]
+ const hull=(L,col)=>{const P=(q,s)=>[[s*q[5],q[3],q[0]],[s*q[1],q[2],q[0]],[s*q[1]*.52,q[4],q[0]]];for(let n=0;n<L.length-1;n++){const a=L[n],b=L[n+1],c=col[n];for(const s of[-1,1]){const A=P(a,s),B=P(b,s);FACE(A[0],B[0],B[1],A[1],c[1],3);FACE(A[1],B[1],B[2],A[2],c[2],3)}const l=P(a,-1),r=P(a,1),l1=P(b,-1),r1=P(b,1);FACE(l[0],r[0],r1[0],l1[0],c[0],3);FACE(l[2],r[2],r1[2],l1[2],c[2],3)}
+  for(const q of[L[0],L[L.length-1]]){const l=P(q,-1),r=P(q,1);if(q!=L[0])col[0][3]=S2;FACE(l[0],r[0],r[1],l[1],col[0][3]||S2,3);FACE(l[1],r[1],r[2],l[2],col[0][3]||S2,3)}};
+ // a wing: a flat wedge between a root and a tip. Edges are [x, y, z of the leading edge, z of the trailing edge, thickness]
+ const wing=(L,col)=>{for(let n=0;n<L.length-1;n++){const a=L[n],b=L[n+1],c=col[n],m=(q,t,u)=>[q[0]+(t?0:0),q[1]+u*q[4]/2,q[2]+(q[3]-q[2])*t],A=u=>[m(a,0,0),m(a,.38,u),m(a,1,0)],B=u=>[m(b,0,0),m(b,.38,u),m(b,1,0)];for(const u of[1,-1]){const p=A(u),q=B(u);FACE(p[0],q[0],q[1],p[1],u>0?c[0]:c[2],3);FACE(p[1],q[1],q[2],p[2],u>0?c[1]:c[2],3)}}
+  const e=L[L.length-1],t=.38,p=[e[0],e[1],e[2]],q=[e[0],e[1]+e[4]/2,e[2]+(e[3]-e[2])*t],r=[e[0],e[1],e[3]],s=[e[0],e[1]-e[4]/2,q[2]];FACE(p,q,r,s,S2,3)};
+ const hex=(x,y,z,r)=>Array.from({length:6},(_,i)=>[x+Math.cos(i*1.0472+.5236)*r,y+Math.sin(i*1.0472+.5236)*r,z]),pipe=(a,b,cs)=>{for(let i=0;i<6;i++){const j=(i+1)%6;FACE(a[i],a[j],b[j],b[i],cs[i%cs.length],glow?6:3)}},lid=(a,c)=>{for(let i=1;i<5;i+=2)FACE(a[0],a[i],a[i+1],a[Math.min(5,i+2)],c,glow?6:3)};
+ if(glow){for(const s of[-1,1]){lid(hex(s*1.5,.12,4.52,.56),0xd8f8ff);pipe(hex(s*1.5,.12,4.4,.74),hex(s*1.5,.12,4.56,.56),[CY]);FACE([s*6.72,-.3,1.9],[s*6.72,-.3,3.7],[s*6.86,-.42,3.7],[s*6.86,-.42,1.9],s>0?0x7dffb0:0xff6a4a,6);lid(hex(s*3.5,-.52,-2.62,.13),CY)}FACE([-.34,.79,2.3],[.34,.79,2.3],[.3,.8,3.6],[-.3,.8,3.6],CY,6);return}
+ hull([[-8.8,.16,-.12,.02,-.26,.08],[-7.1,.5,-.06,.2,-.46,.24],[-4.9,.88,.0,.42,-.62,.42],[-1.4,1.2,.1,.72,-.74,.62],[2,1.16,.12,.76,-.66,.6],[4.1,.74,.14,.62,-.36,.36]],[[OR,O2,S2,O2],[CR,C2,SL],[CR,C2,SL],[CR,C2,SL],[C2,C2,S2]]);
+ // the glass: five flat panes with a dark frame
+ {const a=[[-.24,.3,-5.5],[.24,.3,-5.5]],b=[[-.46,.52,-4],[.46,.52,-4]],bt=[[-.27,1.1,-3.7],[.27,1.1,-3.7]],c=[[-.56,.66,-1.7],[.56,.66,-1.7]],ct=[[-.27,1.2,-2],[.27,1.2,-2]],d=[[-.24,.76,-.1],[.24,.76,-.1]];FACE(a[0],a[1],bt[1],bt[0],G2,3);FACE(bt[0],bt[1],ct[1],ct[0],GL,3);FACE(ct[0],ct[1],d[1],d[0],DK,3);for(const s of[0,1]){FACE(a[s],b[s],bt[s],bt[s],GL,3);FACE(b[s],c[s],ct[s],bt[s],s?G2:GL,3);FACE(c[s],d[s],ct[s],ct[s],DK,3)}box(DK,0,.72,-3.05,1.02,.1,.12,0,3)}
+ for(const s of[-1,1]){
+  // engines: six-sided drums under the shoulders, with a square mouth in front
+  const E0=[hex(s*1.5,.08,-1.5,.72),hex(s*1.5,.12,-.4,.92),hex(s*1.5,.12,3,.94),hex(s*1.5,.12,4.5,.74)];pipe(E0[0],E0[1],[S2,SL]);pipe(E0[1],E0[2],[CR,C2,SL]);pipe(E0[2],E0[3],[DK,S2]);lid(hex(s*1.5,.08,-1.46,.6),DK);pipe(hex(s*1.5,.12,1.2,.97),hex(s*1.5,.12,1.75,.97),[OR,O2]);
+  // wings swept back, a band of orange near the tip, the tip bent down
+  wing([[s*1.7,.12,-2.3,3.5,.5],[s*4.3,.02,.1,3.8,.3],[s*5.2,-.02,.95,3.9,.24],[s*6.6,-.16,2,3.8,.14],[s*6.9,-.55,2.6,3.7,.06]],[[CR,C2,SL],[OR,O2,O2],[CR,C2,SL],[S2,S2,S2]]);
+  // small wings by the nose, two fins that lean outward
+  wing([[s*.6,.02,-6.3,-4.7,.16],[s*2.1,.16,-5.1,-4.4,.05]],[[OR,O2,S2]]);
+  {const f=(x,y,z0,z1,t)=>[x,y,z0,z1,t],a=[s*1.35,.8,1.4,4.2],b=[s*2.15,2.5,3.3,4.9],m=[s*1.83,1.82,2.55,4.62],w=.11;for(const[p,q,c,d]of[[a,m,CR,C2],[m,b,OR,O2]])for(const u of[-1,1])FACE([p[0]+u*w,p[1],p[2]],[p[0]+u*w,p[1],p[3]],[q[0]+u*w*.6,q[1],q[3]],[q[0]+u*w*.6,q[1],q[2]],u*s>0?c:d,3);FACE([a[0]-w,a[1],a[2]],[a[0]+w,a[1],a[2]],[b[0]+w*.6,b[1],b[2]],[b[0]-w*.6,b[1],b[2]],S2,3);FACE([a[0]-w,a[1],a[3]],[a[0]+w,a[1],a[3]],[b[0]+w*.6,b[1],b[3]],[b[0]-w*.6,b[1],b[3]],S2,3)}
+  // guns under the wings
+  box(S2,s*3.5,-.74,.5,.42,.44,2.6,0,3);pipe(hex(s*3.5,-.52,-.7,.2),hex(s*3.5,-.52,-2.6,.15),[DK,S2]);lid(hex(s*3.5,-.52,-2.6,.15),DK);box(SL,s*3.5,-.4,.9,.2,.4,1.4,0,3)}
+ box(DK,0,.7,2.9,.86,.08,1.7,0,3)});
+
 // ---- the three giants. Drawn 62 m tall, facing +x
 const limb=(L,a,b,x)=>make(1100,()=>{tube(D2,[[0,0,0],[0,L*.5,0],[0,L,0]],a,b,8);for(let i=0;i<4;i++){const y=L*(.1+i*.22);box([D1,D3,D4][i%3],a*.5,y,0,a*1.5,L*.17,a*1.7,0,3,.8,.86)}for(const s of[-1,1])tube(D4,[[-a*.7,L*.08,s*a*.6],[-a*.6,L*.9,s*b*.6]],a*.17,a*.14,5);tube(RE,[[a*1.27,L*.2,0],[b*1.2,L*.78,0]],a*.09,a*.06,4,6);blob(D3,0,0,0,a*1.12,1,3,3,.08);x?.()});
 // the player's own machine: a heavy, hunched frame with one round eye, launchers on the shoulders and a cannon for a right arm
