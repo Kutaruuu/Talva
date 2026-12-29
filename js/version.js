@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='2.12.2';
+export const VERSION='2.12.3';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['2.12.3','12/28','蹲下','站著不動時按住 C 會蹲下，滑鏟停下後繼續按著也會保持蹲姿'],
 ['2.12.2','12/28','介面卡住與滑鏟修正','離開飛船或機甲後，介面不會再卡在駕駛畫面；空中地圖不再顯示彈藥','滑鏟只在按住 C 時持續，輕按只會短滑一下；音效變小'],
 ['2.12.1','12/28','換字體','英文和數字改用 Rajdhani，地名改用滑油字，其他中文改用思源宋體','設定、線上名單、聊天、地圖和排行榜的視窗改成和新按鈕一樣的風格'],
 ['2.12.0','12/28','滑鏟、瞄準與新武器','走路和奔跑更有重量感，地面按 C 滑鏟，陡坡可以一路滑下去，滑鏟時減傷 10%；晃動可在介面分頁調整','殭屍末日武器組第 1 到 3 格可以按右鍵瞄準','新升級武器：AR-15（12000 分）、M1014（15500 分），榴彈發射器升級版換成 MGL-8','懲戒者新增四種攻擊：震地波、裂地斬、脈衝、砲雨','死亡訊息更具體，每種死法有好幾種說法；傷害數字會跳出來','能量聚爆砲的爆炸範圍縮到和破壞範圍差不多','機甲：飛彈冷卻 8 秒，光束傷害略降，重拳不再憑空爆炸'],
