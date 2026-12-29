@@ -90,7 +90,8 @@ export const dead=(x,z)=>{const[x0,z0,x1,z1]=DD.b,i=Math.floor((x-x0)/(x1-x0)*25
 export const pads=[];const inPad=(p,x,z,m)=>{const X=x-p[0],Z=z-p[1];return p[3]?Math.abs(X*p[4]-Z*p[5])<p[2]+m&&Math.abs(X*p[5]+Z*p[4])<p[3]+m:X*X+Z*Z<(p[2]+m)**2};
 export const indoors=(x,z)=>pads.some(p=>inPad(p,x,z,0));
 // the ground is cut down wherever it would come up through one of them; returns the grid boxes that changed
-export const cuts=[];
+export const cuts=[],ponds=[];export const inPond=(x,z)=>ponds.some(p=>Math.abs(p[0]-x)<p[2]&&Math.abs(p[1]-z)<p[2]&&Math.hypot(p[0]-x,p[1]-z)<p[2]);
+export function level(x,z,R,R1,y,keep){const i0=Math.max(0,Math.floor((x-R1-O)/C)),i1=Math.min(N-1,Math.ceil((x+R1-O)/C)),j0=Math.max(0,Math.floor((z-R1-O)/C)),j1=Math.min(N-1,Math.ceil((z+R1-O)/C)),t=(y/V+.2)/1.6*65535;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const X=O+(i+.5)*C,Z=O+(j+.5)*C,d=Math.hypot(X-x,Z-z);if(d>R1||keep?.(X,Z,d))continue;let k=d<R?1:1-(d-R)/(R1-R);k=k*k*(3-2*k);const q=j*N+i;G.H[q]=Math.round(G.H[q]+(t-G.H[q])*k)}cuts.push([i0,j0,i1,j1])}
 export function carve(){const out=cuts.slice();for(const p of pads){const R=Math.hypot(p[2],p[3])+4,i0=Math.max(0,Math.floor((p[0]-R-O)/C)),i1=Math.min(N-1,Math.ceil((p[0]+R-O)/C)),j0=Math.max(0,Math.floor((p[1]-R-O)/C)),j1=Math.min(N-1,Math.ceil((p[1]+R-O)/C)),t=((p[6]-.16)/V+.2)/1.6*65535;let hit=false;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(G.H[j*N+i]>t&&inPad(p,O+(i+.5)*C,O+(j+.5)*C,3)){G.H[j*N+i]=t;hit=true}if(hit)out.push([i0,j0,i1,j1])}return out}
 export const zones=[];                                       // [x,z,r] kept clear: markets, stages, fields
 // the reserved places are many by now: they are kept by squares of 24 metres
@@ -106,8 +107,12 @@ export function setRoads(w){for(const[W,P]of w.roads)for(let i=1;i<P.length;i++)
 export function onRoad(x,z,m=0){const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=RC.get(RK(a,b));if(L)for(const[X,Z,r]of L)if(Math.hypot(X-x,Z-z)<r+m)return true}return false}
 export const lamps=[];                                     // [x,y,z,indoors] every torch, lamp and hearth
 // ---- one material for everything built: attribute m picks the surface (0 stone, 1 tiles, 2 planks, 3 plain, 4 window)
-export function patch(m,whole){const nw=whole==3,ck='p'+(+whole||0);if(nw)whole=0;m.customProgramCacheKey=()=>ck;m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
+// what lies on the ground in rows takes the height of every one of its points from the ground itself (the same triangles world.js draws), so that no slope comes up through it
+const HT={value:null};export const groundTex=()=>{const t=new T.DataTexture(G.H,N,N,T.RedIntegerFormat,T.UnsignedShortType);t.internalFormat='R16UI';t.unpackAlignment=2;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;HT.value=t};
+const LIE=`uniform highp usampler2D hT;float gH(vec2 p){vec2 u=(p-vec2(${O.toFixed(1)}))/${C.toFixed(1)}-.5;ivec2 i=ivec2(floor(u));vec2 f=u-vec2(i);float a=float(texelFetch(hT,i,0).r),b=float(texelFetch(hT,i+ivec2(1,0),0).r),c=float(texelFetch(hT,i+ivec2(0,1),0).r),d=float(texelFetch(hT,i+ivec2(1,1),0).r),h;
+ if(((i.x+i.y)&1)==1)h=f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);else h=f.y>f.x?a+(c-a)*f.y+(d-c)*f.x:a+(b-a)*f.x+(d-b)*f.y;return(h/65535.*1.6-.2)*${V.toFixed(1)};}`;
+export function patch(m,whole){const nw=whole==3,lie=whole==4,ck='p'+(+whole||0);if(nw||lie)whole=0;m.customProgramCacheKey=()=>ck;m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
+ if(lie){s.uniforms.hT=HT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LIE).replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w9=instanceMatrix*vec4(transformed,1.);transformed.y+=(gH(w9.xz)-instanceMatrix[3].y+max(0.,distance(w9.xyz,cameraPosition)-150.)*.0016)/length(instanceMatrix[1].xyz);}')}s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=mod(m,8.);vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
  q_=instanceMatrix*q_;n_=mat3(instanceMatrix)*n_;

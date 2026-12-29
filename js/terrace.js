@@ -1,5 +1,5 @@
 // Ground that ends in stone instead of a slope: the raised courts before the great castles, and stairs wherever a floor lies above what is in front of it
-import {hy,box,cyl,soft,blob,lamps,onRoad,push,sea} from './core.js';
+import {level,hy,box,cyl,soft,blob,lamps,onRoad,push,sea} from './core.js';
 const ST=0x9b9385,S2=0x867e72,DK=0x6d665c,LT=0xb3ab9b,IR=0x2f2f33;
 export const TER=[];
 export const onCourt=(x,z,m=3)=>TER.some(t=>{const X=x-t.x,Z=z-t.z,e=X*t.nx+Z*t.nz-t.e0,o=-X*t.nz+Z*t.nx;return e>-1&&e<F0+OUT+m&&Math.abs(o)<SD+OUT+m});
@@ -21,6 +21,8 @@ export function landing(d,y,id){const[x,z,nx,nz]=d,r=Math.atan2(nx,nz),free=(X,Z
 // a court: x,z the middle of the castle, n the way out of its door, e0 how far off the wall is
 const F0=50,SD=20,OUT=6.2;
 export function terraces(w){for(const[x,z,nx,nz,e0]of w.plaza||[]){const at=(e,o)=>[x+nx*(e0+e)-nz*o,z+nz*(e0+e)+nx*o],y=hy(...at(25,0)),E=F0+OUT,H=SD+OUT,seg=[],fl=[];
+  // the ground of the court itself is made level, up to the paving along the wall
+  {const c=at(E/2,0),R=Math.hypot(E/2,H)+6;level(c[0],c[1],R,R+1,y-.03,(X,Z)=>{const dx=X-x,dz=Z-z,e=dx*nx+dz*nz-e0,o=-dx*nz+dz*nx;return e<1||e>E-3.4||Math.abs(o)>H-3.4||hy(X,Z)>y+1.2||onRoad(X,Z,1)})}
   const side=(a,b,n,cut)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),N=Math.max(1,Math.round(L/3.6)),d=[nx*n[0]-nz*n[1],nz*n[0]+nx*n[1]];
    const mid=at(...cut.slice(0,2)),go=hy(mid[0]+d[0]*7,mid[1]+d[1]*7),low=y-go>.7&&!onRoad(...mid,cut[2]/2)&&!push({x:mid[0]+d[0]*2,z:mid[1]+d[1]*2},cut[2]/2,y-1,3);
    for(let i=0;i<N;i++){const k=(i+.5)/N,e=a[0]+(b[0]-a[0])*k,o=a[1]+(b[1]-a[1])*k,p=at(e,o),q=[p[0]+d[0]*4.6,p[1]+d[1]*4.6],drop=y-Math.min(hy(...q),hy(p[0]+d[0]*1.5,p[1]+d[1]*1.5));if(drop<.55||onRoad(...p,1.2)||push({x:p[0],z:p[1]},1.2,y+.3,3))continue;const open=low&&Math.hypot(e-cut[0],o-cut[1])<cut[2]/2+.4;seg.push([p,d,L/N,y-drop,open])}
