@@ -16,7 +16,7 @@ const hash=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},
 // 0-2 and 10-15 giants, 3-8 and 16-19 the weak points of the hull, 9 its heart, 20 the punisher
 export const isN=k=>k>2&&k<9||k>15&&k<20,NK=[3,4,6,7,8,16,17,18],PART=n=>n==9?840000:isN(n)?99000:n==20?1500000:n>20?700000:275000,NAMES=['鋼鐵巨像．壹','鋼鐵巨像．貳','鋼鐵巨像．參','上甲板護盾塔','上艦首指揮環','艦尾能源槽','左後反應爐','右後反應爐','左腹裝甲閘','母艦核心','鋼鐵巨像．肆','鋼鐵巨像．伍','鋼鐵巨像．陸','鋼鐵巨像．柒','鋼鐵巨像．捌','鋼鐵巨像．玖','右腹裝甲閘','左腹彈藥艙','右腹彈藥艙','艦首冷卻環','懲戒者','懲戒者左前腿','懲戒者右前腿','懲戒者左後腿','懲戒者右後腿'];
 export const AW=['plas','ray','orb'],SHIPW=['s1','s2','s3'],SHIPN={s1:'電漿機砲',s2:'導引飛彈',s3:'追蹤子母彈'},MECHW=['m1','m2','m3'],MECHN={m1:'六管重機砲',m2:'肩射飛彈',m3:'胸口光束'};
-const SHP=120,MHP=3400,MSH=1900,MK=.82;      // to begin with; every level adds to it. Little of it, but it mends itself when nothing hits for a while
+const SHP=120,MHP=3000,MSH=2000,MK=.82;      // to begin with; every level adds to it. Little of it, but it mends itself when nothing hits for a while
 export const GUARD=.5;                        // what the mech's shield keeps off the hull while it holds
 const UPH=[1,1.25,1.5,1.75,2,2.25],UPM=[1,1.15,1.3,1.45,1.6,1.75];
 // points scored while driving make the machine stronger, until it is lost

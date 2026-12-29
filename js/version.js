@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='2.13.0';
+export const VERSION='2.13.1';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['2.13.1','12/28','小調整','機甲護盾 2000、機體 3000','左上角的按鍵提示變小，只留下必要的'],
 ['2.13.0','12/28','看得見的動作','其他人現在看得到你走路、奔跑、跳躍、蹲下、滑鏟、游泳、飛行、瞄準、換彈、揮鎬，還有手上拿的東西','蹲下更快，蹲著按 Shift 可以走快一點','操作分頁新增蹲下、滑鏟、瞄準和鏡頭的設定','修正第一次進飛船時出現機甲介面'],
 ['2.12.3','12/28','蹲下','站著不動時按住 C 會蹲下，滑鏟停下後繼續按著也會保持蹲姿'],
 ['2.12.2','12/28','介面卡住與滑鏟修正','離開飛船或機甲後，介面不會再卡在駕駛畫面；空中地圖不再顯示彈藥','滑鏟只在按住 C 時持續，輕按只會短滑一下；音效變小'],
