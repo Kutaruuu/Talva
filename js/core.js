@@ -14,7 +14,7 @@ export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 {const C=T.ShaderChunk,k='shadowmap_pars_fragment',a='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',i=C[k].indexOf(a),j=C[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i>0&&j>0)C[k]=C[k].slice(0,i+a.length)+`
  vec2 tx=1./shadowMapSize,t9=shadowCoord.xy*shadowMapSize-.5,f9=fract(t9),b9=(floor(t9)+.5)*tx;
  shadow=mix(mix(texture2DCompare(shadowMap,b9,shadowCoord.z),texture2DCompare(shadowMap,b9+vec2(tx.x,0.),shadowCoord.z),f9.x),mix(texture2DCompare(shadowMap,b9+vec2(0.,tx.y),shadowCoord.z),texture2DCompare(shadowMap,b9+tx,shadowCoord.z),f9.x),f9.y);
-`+C[k].slice(j)}
+`+C[k].slice(j).replace('return mix( 1.0, shadow, shadowIntensity );','{vec2 e9=abs(shadowCoord.xy-.5)*2.;shadow=mix(shadow,1.,smoothstep(.78,.97,max(e9.x,e9.y)));}return mix( 1.0, shadow, shadowIntensity );')}
 // the ruins, the ground and the falling walls share one allowance of time per frame, so that no frame pays for all of them at once
 export const G={left:6,room:b=>Math.max(.7,Math.min(b,G.left)),load:0,fx:1,now:()=>Date.now(),H:null,SD:null,mini:null,U:{t:{value:0},night:{value:0},burn:{value:new T.Vector4(0,0,0,0)}}};
 export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -146,7 +146,7 @@ const KINDS9=new Map();export function many(key,shape,x,y,z,r,near=0,lite=null){
 export function manyMeshes(S,quiet){const M=mat(),o=new T.Object3D();for(const k of KINDS9.values()){const mk=(f,from,near)=>{const m=new T.InstancedMesh(quiet(()=>into(new Buf(4000),f)).geo(),M,k.L.length);k.L.forEach(([x,y,z,r],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;if(from)m.userData.from=from;if(near)m.userData.near=near;S.add(m)};mk(k.shape,0,k.near);if(k.lite)mk(k.lite,k.near-6,0)}KINDS9.clear()}
 const phys=()=>hard===2||(hard&&!one);
 const CELL=520;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
-export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far}
+export function trim(c,far){for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far*(t.m.visible?1.14:1)}
 export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
 export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const m=new T.Mesh(b.geo(),M);m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
@@ -181,7 +181,7 @@ function book(m){const a=m.instanceMatrix,n=m.count,c=m.crowd,g=m.geometry;if(!c
  if(m.frustumCulled&&!m.boundingSphere)m.computeBoundingSphere();const p=c.p;for(let i=0,k=0,q=0;i<n;i++,k+=16,q+=4){const s=Math.sqrt(Math.max(A[k]*A[k]+A[k+1]*A[k+1]+A[k+2]*A[k+2],A[k+4]*A[k+4]+A[k+5]*A[k+5]+A[k+6]*A[k+6],A[k+8]*A[k+8]+A[k+9]*A[k+9]+A[k+10]*A[k+10]));p[q]=A[k]*o.x+A[k+4]*o.y+A[k+8]*o.z+A[k+12];p[q+1]=A[k+1]*o.x+A[k+5]*o.y+A[k+9]*o.z+A[k+13];p[q+2]=A[k+2]*o.x+A[k+6]*o.y+A[k+10]*o.z+A[k+14];p[q+3]=s*b.radius}
  c.v=a.version;c.n=n;c.seen=-1;return c}
 // how small is too small. It follows the load of the machine slowly and in steps: things near the limit must not come and go with every busy moment
-let cs9=1,ct9=0;const coarse=q=>{const w=q<.6?1.7:q<.85?1.3:1,t=performance.now();if(w==cs9)ct9=t;else if(t-ct9>(w>cs9?1500:20000)){cs9=w;ct9=t}return cs9};
+export const restir=()=>{was.K=-1};let cs9=1,ct9=0;const coarse=q=>{const w=q<.6?1.7:q<.85?1.3:1,t=performance.now();if(w==cs9)ct9=t;else if(t-ct9>(w>cs9?1500:20000)){cs9=w;ct9=t}return cs9};
 export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMap.needsUpdate&&sun.castShadow);cam.updateMatrixWorld();const e=cam.matrixWorld.elements,x=e[12],y=e[13],z=e[14];
  // looked at anew only once the view has moved or turned a little: the edges are generous enough for what happens in between
  const K=far?0:.0014*coarse(q),mv=Math.abs(x-was.x)+Math.abs(y-was.y)+Math.abs(z-was.z)>1.2||e[8]*was.a+e[9]*was.b+e[10]*was.c<.9992||cam.fov!=was.f||K!=was.K;if(mv||sd||was.sd){turn++;was.x=x;was.y=y;was.z=z;was.a=e[8];was.b=e[9];was.c=e[10];was.f=cam.fov;was.K=K;was.sd=sd}
