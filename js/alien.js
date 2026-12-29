@@ -17,7 +17,7 @@ const hash=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},
 export const isN=k=>k>2&&k<9||k>15&&k<20,NK=[3,4,6,7,8,16,17,18],PART=n=>n==9?840000:isN(n)?99000:n==20?1500000:n>20?700000:275000,NAMES=['鋼鐵巨像．壹','鋼鐵巨像．貳','鋼鐵巨像．參','上甲板護盾塔','上艦首指揮環','艦尾能源槽','左後反應爐','右後反應爐','左腹裝甲閘','母艦核心','鋼鐵巨像．肆','鋼鐵巨像．伍','鋼鐵巨像．陸','鋼鐵巨像．柒','鋼鐵巨像．捌','鋼鐵巨像．玖','右腹裝甲閘','左腹彈藥艙','右腹彈藥艙','艦首冷卻環','懲戒者','懲戒者左前腿','懲戒者右前腿','懲戒者左後腿','懲戒者右後腿'];
 export const AW=['plas','ray','orb'],SHIPW=['s1','s2','s3'],SHIPN={s1:'電漿機砲',s2:'導引飛彈',s3:'追蹤子母彈'},MECHW=['m1','m2','m3'],MECHN={m1:'六管重機砲',m2:'肩射飛彈',m3:'胸口光束'};
 const SHP=120,MHP=3400,MSH=1900,MK=.82;      // to begin with; every level adds to it. Little of it, but it mends itself when nothing hits for a while
-export const GUARD=.7;                        // what the mech's shield keeps off the hull while it holds
+export const GUARD=.5;                        // what the mech's shield keeps off the hull while it holds
 const UPH=[1,1.25,1.5,1.75,2,2.25],UPM=[1,1.15,1.3,1.45,1.6,1.75];
 // points scored while driving make the machine stronger, until it is lost
 export const LVJ=[2500,6500,13000,22000,34000],LVM=[4000,10000,19000,31000,46000],LVD=[1,1.1,1.2,1.3,1.4,1.5];
@@ -117,7 +117,7 @@ export function alien(S,X){const P=X.P,gore=X.gore,net=X.net,Zm=X.zm,near=()=>X.
  // ---- the ship
  const cr=craft(),cm=metal(),mk=()=>{const g=new T.Group(),b=new T.Mesh(cr,cm);b.frustumCulled=false;g.add(b);for(const s of[-1,1]){const f=new T.Mesh(new T.ConeGeometry(.5,1,8,1,true).rotateX(Math.PI/2).translate(0,0,.5),basic({...glow,color:0x5ac8ff,opacity:.8,side:2}));f.position.set(s*1.35,.1,4.8);g.add(f)}S.add(g);return g},SG=mk();SG.visible=false;const SK=new T.Euler(0,0,0,'YXZ');let bank=0,eng=0;
  const bombOf=(u,v)=>({vx:u[0]*v,vy:-14,vz:u[2]*v,g:26,l:14,w:.9,L:1.6,c:0xff7a3a,tr:.5,r:16,dmg:1500,orb:1});
- A.can=()=>{if(md.on)return'先長按 5 離開機甲';if(!Zm.ready4())return`飛船還沒充能：${Zm.fu} / ${Zm.need()} 分`;if(P.ug||P.cave||over(P.x,P.z))return'這裡叫不到飛船';if(sh.down>performance.now())return`飛船修復中，還要 ${Math.ceil((sh.down-performance.now())/1000)} 秒`;if(ceiling(P.x,P.z,P.y)<P.y+30)return'上方有東西擋住，走到露天的地方再叫飛船';return''};
+ A.can=()=>{if(md.on)return'先長按 F 離開機甲';if(!Zm.ready4())return`飛船還沒充能：${Zm.fu} / ${Zm.need()} 分`;if(P.ug||P.cave||over(P.x,P.z))return'這裡叫不到飛船';if(sh.down>performance.now())return`飛船修復中，還要 ${Math.ceil((sh.down-performance.now())/1000)} 秒`;if(ceiling(P.x,P.z,P.y)<P.y+30)return'上方有東西擋住，走到露天的地方再叫飛船';return''};
  A.board=()=>{const w=A.can();if(w){X.toast(w);play('empty',.7);return false}P.y=Math.max(P.y,hy(P.x,P.z))+9;sh.on=P.ship=true;sh.v=[0,14,0];if(!(sh.hp>0))sh.hp=SHP;sh.cd=.3;sh.in=0;sh.kick=0;P.fly=P.swim=P.air=P.cave=false;P.vy=0;P.mx=P.mz=0;play('warp',1);nova(P.x,P.y,P.z,8,0x7ad0ff);X.changed();return true};
  A.leave=(boom)=>{if(md.on)return A.leaveM(boom);if(!sh.on)return;sh.on=P.ship=false;SG.visible=false;P.vy=boom?13:4;P.air=true;P.mx=sh.v[0]*.25;P.mz=sh.v[2]*.25;play('warp',.7);X.changed()};
  // what would have hit you hits the ship first
@@ -341,7 +341,7 @@ export function alien(S,X){const P=X.P,gore=X.gore,net=X.net,Zm=X.zm,near=()=>X.
   c.tick(t,d,o[0],o[1],a,tg,c.drop,(x,z)=>{const D=len(x-P.x,z-P.z),g=hy(x,z);at('step',D,650,1);X.shake(Math.max(0,1.8*(1-D/260)));WR.stamp(x,z,24,g+110,{n:D>300||G.load?10:30});for(let j=0;j<10;j++)gore.puff(x+(R()-.5)*44,g+1.5,z+(R()-.5)*24,0x9a8e7a,5,1,1,.7,1.5);sting(x,g+2,z,30,md.on?230:55,25)});
   if(was>0&&!c.drop){const g=hy(...o);nova(o[0],g+6,o[1],70,0xff8a4a);WR.stamp(o[0],o[1],62,g+200,{n:80});WR.dig(o[0],o[1],26,4);play('step',1);X.shake(Math.max(0,3*(1-len(o[0]-P.x,o[1]-P.z)/700)));sting(o[0],g+3,o[1],44,130,25)}
   if((c.bt2=(c.bt2||0)-d)<0){c.bt2=.5;WR.bite(c.x+Math.cos(c.a)*110,y0-30+R()*40,c.z+Math.sin(c.a)*110,24,{light:1,n:14,force:14})}
-  if(t1<6)return;const jet=p1?.ship&&!big,k=Math.floor(t1/6.5),u=t1-k*6.5,h=hash(k*7+Zm.match),mv=t<(c.stun||0)?0:h<.08?0:h<.34?1:h<.58?2:3;if(k!=c.k){c.k=k;c.n=0;c.bm=null}c.open=mv==3&&u<5.4?1:0;const no=D>1e8&&R()<.7;
+  if(t1<6)return;const jet=p1?.ship&&!big,k=Math.floor(t1/5.6),u=t1-k*5.6,h=hash(k*7+Zm.match),mv=t<(c.stun||0)?0:h<.31?1:h<.58?2:3;if(k!=c.k){c.k=k;c.n=0;c.bm=null}c.open=mv==3&&u<5.4?1:0;const no=D>1e8&&R()<.7;
   // the mortars: four heavy shells
   if(mv==1&&u>1&&c.n<Math.min(4,Math.floor((u-1)/.55)+1)){c.n++;if(no)return;const m=c.muz[c.n%2],o=[m.x,m.y,m.z],L=D/420,v=p1?.me&&P.ship?sh.v:[0,0,0];eshot(o,[tg[0]+v[0]*L,tg[1]+v[1]*L,tg[2]+v[2]*L],Math.min(40,D*.035),{v:420,w:1.7,L:2.6,dmg:big?95:30,l:7,r:14,why:25,tr:1,c:0xff8a4a});gore.blast(...o,7);at('gl',D,1000,1)}
   // a flock of small ones out of the spine
@@ -439,5 +439,5 @@ export function alien(S,X){const P=X.P,gore=X.gore,net=X.net,Zm=X.zm,near=()=>X.
  // ---- every frame, event or not. d stands still while the world is paused, rd never does
  A.tick=(d,rd,can)=>{if(hold>0&&can){hold+=rd;if(hold>.62){hold=0;if(holdK==5)md.on?A.leaveM():A.boardM();else if(md.on)X.toast('先長按 5 離開機甲');else sh.on?A.leave():A.board()}}else if(!can)hold=0;if((sh.on||md.on)&&(Zm.dead||P.ug))A.leave();mend(d);wrap(BUB,md.on&&md.gl>.5,P.x,P.y-2,P.z,d);starry(d);smoulder(d);boring();fly(d);draw(d)};
  // what the maps and the markers should show
- A.marks=()=>{const L=[];if(!ACT())return L;[...A.col,A.pn].forEach((c,i)=>{const k=c.pk??i;if(c.on&&!c.dead)L.push({k,gr:k==20?2:1,n:NAMES[k],x:c.x,y:c.y+(k==20?345:66),z:c.z,f:A.left(k)/A.max(k)})});if(A.pn.on&&!A.pn.dead&&len(A.pn.x-P.x,A.pn.z-P.z)<1300)for(let i=0;i<4;i++)if(!A.pn.broke[i]){const j=A.pn.knee[i];L.push({k:21+i,n:NAMES[21+i].slice(3),x:j.x,y:j.y+26,z:j.z,f:A.left(21+i)/A.max(21+i)})}if(A.t>12||Zm.phase==2)for(const k of[...NK,9])if(A.alive(k)&&(k!=9||Zm.phase==2)&&!(k==9&&!MS.g.visible)){const n=MS.nodes[k];L.push({k,n:NAMES[k],x:n.w.x,y:n.w.y+n.r+4,z:n.w.z,f:A.left(k)/A.max(k),shut:A.shut(k)})}return L};
+ A.marks=()=>{const L=[];if(!ACT())return L;[...A.col,A.pn].forEach((c,i)=>{const k=c.pk??i;if(c.on&&!c.dead)L.push({k,gr:k==20?2:1,n:NAMES[k],x:c.x,y:c.y+(k==20?345:66),z:c.z,f:A.left(k)/A.max(k)})});if(A.pn.on&&!A.pn.dead&&len(A.pn.x-P.x,A.pn.z-P.z)<1300)for(let i=0;i<4;i++)if(!A.pn.broke[i]){const j=A.pn.knee[i];L.push({k:21+i,n:'',x:j.x,y:j.y+26,z:j.z,f:A.left(21+i)/A.max(21+i)})}if(A.t>12||Zm.phase==2)for(const k of[...NK,9])if(A.alive(k)&&(k!=9||Zm.phase==2)&&!(k==9&&!MS.g.visible)){const n=MS.nodes[k];L.push({k,n:NAMES[k],x:n.w.x,y:n.w.y+n.r+4,z:n.w.z,f:A.left(k)/A.max(k),shut:A.shut(k)})}return L};
  A.dots=()=>[...A.bots,...A.wk,...A.me.map(g=>({x:g.x,z:g.z,big:1})),...A.ca.map(c=>({x:c.x,z:c.z,big:2}))];A.BL=BL;A.lq=()=>LQ.some(q=>q.t>-.034);A.nova=nova;A.hits=hits;A.SHP=SHP;A.clear();return A}
