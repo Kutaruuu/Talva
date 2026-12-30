@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.22.0';
+export const VERSION='3.22.1';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.22.1','12/30','關於火魔法的傳聞更新'],
 ['3.22.0','12/30','護衛軍改制','巫女商會的戰鬥巫女加入護衛軍，非常時期才會出動','十三座城鎮都有了正式的名字'],
 ['3.21.3','12/30','畫面凍結修正','單一錯誤不會再讓整個遊戲停住','顯示卡重新啟動後會自動回到原地'],
 ['3.21.2','12/30','天氣可以自己選','在「世界」分頁選擇，所有人一起改變'],
