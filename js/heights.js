@@ -39,7 +39,13 @@ export function ridgeWall(pts,h,t,gates,o){const{skip,ends=[]}=o,W=t/2,cum=[0];f
  GS.forEach((g,k)=>{const p=at(g),q=Q.find(q=>q.a.s<=g+.01&&q.b.s>=g-.01),j=N.findIndex(n=>Math.abs(n.s-g)<.1);gate({...q,x:p[0],z:p[1],g:hy(...p),y:Y[Math.max(0,j)]},t,h,true,0)});
  const level=q=>Math.abs(q.dy)<.06&&!q.over&&!q.tw&&!q.end&&!q.off&&q.l>5;
  for(const H of HEADS){let b=null;for(const q of Q){if(q.off||q.over||q.tw||q.end||Math.abs(q.dy)>.9||q.l<5)continue;const p=[q.x-q.nx*(W+5),q.z-q.nz*(W+5)],ah=(p[0]-H[0])*H.dir[0]+(p[1]-H[2])*H.dir[1];if(ah<9)continue;const d=Math.hypot(p[0]-H[0],p[1]-H[2])+Math.abs(hy(...p)-H[1])*.8+Math.abs(q.dy)*6;if(d<120&&(!b||d<b.d)&&q.y-hy(...p)<h+22)b={d,q}}if(b&&!(H.d<=b.d)){H.d=b.d;const q=b.q;q.mt=1;stairs({...q},t,h,1);H.door=RAMP.doors.at(-1)}}
- let ls=-999;Q.forEach((q,i)=>{if(q.mt)return;const near=GS.some(g=>Math.abs(Math.abs(q.a.s+q.l/2-g)-28)<6);if(level(q)&&near||(!q.over&&!q.off&&Q[i+1]&&TW.includes(i+2)&&level(q))){mount({...q},t,true);q.mt=1}});
+ let ls=-999;Q.forEach((q,i)=>{if(q.mt||Q[i-1]?.mt||Q[i-2]?.mt)return;const near=GS.some(g=>Math.abs(Math.abs(q.a.s+q.l/2-g)-28)<6);if(level(q)&&near||(!q.over&&!q.off&&Q[i+1]&&TW.includes(i+2)&&level(q))){mount({...q},t,true,near?'gate':'ridge',false);q.mt=1}});
+ // and the engines of the long wall itself, a hundred paces apart, wherever the walk is near enough to level
+ // The flattest places are kept for the great trebuchets
+ const flat9=q=>q&&Math.abs(q.dy)<.42&&!q.over&&!q.tw&&!q.end&&!q.off&&!q.mt&&q.l>5,free9=q=>q&&!q.over&&!q.tw&&!q.end&&!q.off&&!q.mt,MT=Q.filter(q=>q.mt).map(q=>q.a.s),far9=(q,d)=>!MT.some(s=>Math.abs(s-q.a.s)<d);
+ const C9=Q.map((q,i)=>{const a=Q[i-1],b=Q[i+1];if(!free9(a)||!free9(q)||!free9(b)||a.l<5||b.l<5)return null;const y=[a.a.y,a.b.y,q.a.y,q.b.y,b.a.y,b.b.y],hi=Math.max(...y),k=Math.min(a.nx*q.nx+a.nz*q.nz,b.nx*q.nx+b.nz*q.nz);return k>.965&&hi-Math.min(...y)<2.6?[hi-Math.min(...y),q,hi]:null}).filter(Boolean).sort((a,b)=>a[0]-b[0]),TB=[];
+ for(const[,q,hi]of C9){if(TB.length>=Math.max(1,Math.round(Q.length/70)))break;if(!far9(q,34)||TB.some(s=>Math.abs(s-q.a.s)<260))continue;mount({...q},t,true,'ridge','treb',hi);q.mt=1;MT.push(q.a.s);TB.push(q.a.s)}
+ let lm=-999;Q.forEach((q,i)=>{if(!flat9(q)||q.a.s-lm<96||!far9(q,40)||q.l<7)return;mount({...q},t,true,'ridge',false,Math.max(q.a.y,q.b.y));q.mt=1;lm=q.a.s});
  // a stair house where the ground inside is not far below: beside every gate, and otherwise every quarter mile
  Q.forEach((q,i)=>{if(q.mt||!level(q)||q.a.s-ls<230&&!GS.some(g=>Math.abs(q.a.s-g)<60&&ls<g-60))return;const p=[q.x-q.nx*(W+5),q.z-q.nz*(W+5)];if(onRoad(...p,5)||q.y-hy(...p)>h+16)return;stairs({...q},t,h,1);q.st=1;ls=q.a.s});
  const id=RAMP.walk.length;RAMP.walk.push({id,outer:true,t,P:N.map((p,i)=>{const q=Q[Math.min(i,Q.length-1)];return{x:p.x,y:p.y,z:p.z,nx:q.nx,nz:q.nz,g:p.g,F:p.y,over:q.over}}),ridge:1})}
