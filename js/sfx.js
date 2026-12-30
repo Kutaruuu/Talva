@@ -12,6 +12,7 @@ const L={
  ballista(t,k){noise(t,.09,1.6*k,'bandpass',900,300,2);tone(t,.3,1.6*k,'sine',150,48);tone(t,.16,.7*k,'sawtooth',210,80);noise(t+.05,.4,.5*k,'bandpass',1900,700,1,.03)},
  cata(t,k){noise(t,.3,.9*k,'bandpass',420,240,3,.05);tone(t+.22,.35,1.8*k,'sine',120,38);noise(t+.22,.12,1.5*k,'lowpass',900,160)},
  hornm(t,k){for(const[e,d,f]of[[0,.42,196],[.5,1.3,294]])for(const[m,g]of[[1,.5],[2,.26],[3,.12]])tone(t+e,d,g*k,'sawtooth',f*m*.985,f*m,.05)},
+ star9(t,k){tone(t,.5,.5*k,'sine',196,196,.03);tone(t+.16,.8,.45*k,'sine',147,146,.04)},
  bell(t,k){for(const[f,g,d]of[[220,1,4],[277,.5,3],[440,.6,2.6],[554,.4,2],[880,.25,1.4]])tone(t,d,.7*g*k,'sine',f,f*.998,.004);noise(t,.05,.8*k,'bandpass',1800,900,3)},
  knock(t,k){for(const e of[0,.17,.34]){noise(t+e,.05,1.3*k,'bandpass',520,260,3);tone(t+e,.08,.9*k,'sine',190,95)}},
  page(t,k){noise(t,.22,.5*k,'highpass',2600,4200,.8,.06);noise(t+.16,.12,.35*k,'bandpass',1800,900,1.2,.03)},
