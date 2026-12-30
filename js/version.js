@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.21.2';
+export const VERSION='3.21.3';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.21.3','12/30','畫面凍結修正','單一錯誤不會再讓整個遊戲停住','顯示卡重新啟動後會自動回到原地'],
 ['3.21.2','12/30','天氣可以自己選','在「世界」分頁選擇，所有人一起改變'],
 ['3.21.1','12/30','潘朵拉監獄的介紹'],
 ['3.21.0','12/30','天氣','天空開始有自己的脾氣，所有人看到的都一樣','室內亮了起來，潘朵拉監獄不再伸手不見五指','修正部分地點的介紹'],

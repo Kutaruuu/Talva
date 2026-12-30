@@ -1,0 +1,10 @@
+// Nothing that goes wrong in one part may stop the rest of the world. What fails is left out of that frame and written down, so that it can be put right.
+import {VERSION} from './version.js';
+const LG=[];let bad={};try{const a=JSON.parse(localStorage.getItem('talva-err')||'[]');if(Array.isArray(a))LG.push(...a.filter(x=>typeof x=='string').slice(0,6))}catch{}
+export const log=()=>LG.join('\n\n');
+export function note(k,e){const s=String(e?.stack||e?.message||e).replace(/https?:\/\/[^\s)]*\/js\//g,'').split('\n').slice(0,5).map(x=>x.trim()).join(' < ').slice(0,600),id=k+s.slice(0,120);if(bad[id])return;bad[id]=1;if(Object.keys(bad).length>40)bad={};console.error(k,e);LG.unshift(`v${VERSION} ${new Date().toISOString().slice(0,16)} [${k}] ${s}`);LG.length=Math.min(LG.length,6);try{localStorage.setItem('talva-err',JSON.stringify(LG))}catch{}}
+const run={};export const fails=k=>run[k]|0;
+export const safe=(k,f)=>{try{const r=f();run[k]=0;return r}catch(e){run[k]=(run[k]|0)+1;note(k,e)}};
+// the graphics card can drop a page (driver restart, too little memory). The page is opened again at the same spot
+export function lost(canvas,state){canvas.addEventListener('webglcontextlost',()=>{note('gpu','context lost');let n=0;try{const b=JSON.parse(sessionStorage.getItem('talva-lost')||'0');n=Date.now()-b<9e4?1:0;sessionStorage.setItem('talva-lost',Date.now());sessionStorage.setItem('talva-back',JSON.stringify({...state(),t:Date.now()}))}catch{n=1}if(!n)setTimeout(()=>location.reload(),900);else{const d=document.createElement('button');d.textContent='顯示卡停止回應，點這裡重新載入';d.style.cssText='position:fixed;inset:auto 0 45% 0;margin:auto;width:max-content;padding:14px 20px;z-index:99;font:inherit;font-size:18px;background:#10191c;color:#f4ecd8;border:1px solid #74e2ff';d.onclick=()=>location.reload();document.exitPointerLock?.();document.body.append(d)}})}
+export function back(){try{const b=JSON.parse(sessionStorage.getItem('talva-back')||'null');sessionStorage.removeItem('talva-back');return b&&Date.now()-b.t<6e4&&[b.x,b.y,b.z,b.yaw].every(Number.isFinite)?b:null}catch{return null}}
