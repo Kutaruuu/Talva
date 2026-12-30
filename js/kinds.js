@@ -55,14 +55,14 @@ export function kinds(S,X){                                    // X: {P,L,near,g
     if(R()<d*40)gore.puff(z.x,z.y+1.5,z.z,0xffa040,1.1,1,1,.2,.4);if((f.b=(f.b||0)-d)<0){f.b=.07;if(f.go>3&&rayHit(z.x-f.u[0]*2,z.y+2,z.z-f.u[2]*2,f.u[0]/n,f.u[1]/n,f.u[2]/n,5)<4.5&&WR.boom(z.x+f.u[0]*1.5,z.y+2,z.z+f.u[2]*1.5,3.6,{n:16,force:14}))X.share(z.x,z.y+2,z.z,3.6)}
     if(A&&!f.hit&&l<(P.mech?13:P.ship?5.5:3.1)){f.hit=1;z.cs=2.6;const[a,b]=dirTo(z),up=P.y-hy(P.x,P.z)>1.6;at('step',0,9,1);X.shake(2.2);gore.puff(P.x,P.y+1,P.z,0xffc070,2.4,6,1.2,.8,.4);
      // in the air it knocks you down out of the sky; with the ground already under you there is nowhere for the blow to go
-     if(up){X.damage(34,a,b,27);X.smash(a*5,-44,b*5)}else{X.damage(64,a,b,27);X.launch(a*7,5,b*7)}f.fall=1;f.vy=-6}
+     if(up){X.damage(34,a,b,27);X.smash(a*5,-44,b*5)}else{X.damage(48,a,b,27);X.launch(a*7,5,b*7)}f.fall=1;f.vy=-6}
     else if(f.go>LEAP+4){f.fall=1;f.vy=f.u[1]/n*14}}
    else{f.vy-=32*d;z.y+=f.vy*d;z.x+=f.u[0]*9*d;z.z+=f.u[2]*9*d}
-   z.act=24;const g=X.ground(z.x,z.z,z.y+1);if(z.y<=g&&(f.fall||f.go>4&&f.u[1]<0)){z.y=g;z.fly=null;z.cd=4+R()*2.5;z.rest=.7;at('step',DP,150,1);X.shake(Math.max(0,1.8*(1-DP/60)));for(let i=0;i<10;i++){const a=i*.628;gore.puff(z.x+Math.cos(a)*3,g+.4,z.z+Math.sin(a)*3,0x9a8e7a,1.7,1,1,.6,1)}if(WR.boom(z.x,g+.8,z.z,3,{n:14}))X.share(z.x,g+.8,z.z,3);if(A&&!f.hit&&Math.hypot(P.x-z.x,P.z-z.z)<5&&Math.abs(P.y-g)<1.6){const[a,b]=dirTo(z);X.damage(22,a,b,27);X.launch(a*9,8,b*9)}crowd(z.x,z.y,z.z,4,(p,u)=>X.killNpc(p,u,true))}return true}
+   z.act=24;const g=X.ground(z.x,z.z,z.y+1);if(z.y<=g&&(f.fall||f.go>4&&f.u[1]<0)){z.y=g;z.fly=null;z.cd=4+R()*2.5;z.rest=.7;at('step',DP,150,1);X.shake(Math.max(0,1.8*(1-DP/60)));for(let i=0;i<10;i++){const a=i*.628;gore.puff(z.x+Math.cos(a)*3,g+.4,z.z+Math.sin(a)*3,0x9a8e7a,1.7,1,1,.6,1)}if(WR.boom(z.x,g+.8,z.z,3,{n:14}))X.share(z.x,g+.8,z.z,3);if(A&&!f.hit&&Math.hypot(P.x-z.x,P.z-z.z)<5&&Math.abs(P.y-g)<1.6){const[a,b]=dirTo(z);X.damage(15,a,b,27);X.launch(a*9,8,b*9)}crowd(z.x,z.y,z.z,4,(p,u)=>X.killNpc(p,u,true))}return true}
   if(z.rest>0){z.rest-=d;z.act=21;return true}
-  if(z.wind>0){z.wind-=d;z.act=26;face(z,P.x,P.z,d,9);if(R()<d*24)gore.puff(z.x+(R()-.5)*2,z.y+.4,z.z+(R()-.5)*2,0xffa040,.9,1,1,1.4,.5);if(z.wind<=0){const[vx,vz]=X.vel(),T1=Math.min(1,D3/50),ex=P.x+vx*T1*.7-z.x,ey=P.y+(P.mech?-14:.4)-z.y-1.6,ez=P.z+vz*T1*.7-z.z,l=Math.hypot(ex,ey,ez)||1;z.fly={t:0,go:0,u:[ex/l,Math.max(ey/l,.06),ez/l]};z.y+=.4;at('whoosh',DP,160,1);at('step',DP,120,.7)}return true}
+  if(z.wind>0){z.wind-=d;z.act=26;face(z,P.x,P.z,d,9);if(R()<d*24)gore.puff(z.x+(R()-.5)*2,z.y+.4,z.z+(R()-.5)*2,0xffa040,.9,1,1,1.4,.5);if(z.wind<=0){const[vx,vz]=X.vel(),T1=Math.min(1,D3/50),ex=P.x+vx*T1*.7-z.x,ey=P.y+(P.mech?-14:.4)-z.y-1.6,ez=P.z+vz*T1*.7-z.z,l=Math.hypot(ex,ey,ez)||1;z.fly={t:0,go:0,u:[ex/l,Math.max(ey/l,.06),ez/l]};z.y+=.4;at('skyleap',D3,200,1)}return true}
   if(z.st4=='slam')return siege(z,d,DP,A,near);
-  if(A&&z.cd<0&&D3>7&&D3<LEAP&&sees(z)){z.wind=P.y-z.y>4?.5:.75;at('roar',DP,240,.6);return true}
+  if(A&&z.cd<0&&D3>7&&D3<LEAP&&sees(z)){z.wind=P.y-z.y>4?.5:.75;at('skycry',D3,260,1);return true}
   z.cs=(z.cs||0)-d;if(A&&DP<5.4&&Math.abs(P.y-z.y)<5&&z.cs<0){z.st4='slam';z.rt=.8;z.dn=0;return true}
   if(near&&z.st>0){z.st=0;const x=z.x+Math.cos(z.a)*2.2,q=z.z+Math.sin(z.a)*2.2;if(WR.boom(x,z.y+2.6,q,3.8,{n:24}))X.share(x,z.y+2.6,q,3.8)}return false}
  // 攻城者: walks up, lowers its head and runs in a straight line through whatever is there
@@ -74,7 +74,7 @@ export function kinds(S,X){                                    // X: {P,L,near,g
    if(z.rt<=0||z.hit4&&z.rt<z.r0-.5){z.st4='rest';z.rt=1.5;z.cd=4.5+R()*2.5}return true}
   if(z.st4=='rest'){z.rt-=d;z.act=21;if(z.rt<=0)z.st4=null;return true}
   if(z.st4=='aim'){z.rt-=d;z.act=24;if(A)face(z,P.x,P.z,d,7);if(R()<d*18)gore.puff(z.x-Math.cos(z.a)*1.2,z.y+.3,z.z-Math.sin(z.a)*1.2,0x9a8e7a,1,2,1,.7,.8);if(z.rt<=0){z.st4='run';z.r0=z.rt=2.6+Math.min(1.2,DP/50);z.hit4=0;at('charge',DP,160,.9)}return true}
-  if(z.st4=='slam'){z.rt-=d;z.act=26;if(z.rt<.45&&!z.dn){z.dn=1;const x=z.x+Math.cos(z.a)*2.6,q=z.z+Math.sin(z.a)*2.6;at('step',DP,120,.9);X.shake(Math.max(0,1.6*(1-DP/40)));for(let i=0;i<9;i++){const a=i*.7;gore.puff(x+Math.cos(a)*2.6,z.y+.3,q+Math.sin(a)*2.6,0x9a8e7a,1.6,1,1,.6,1)}if(WR.boom(x,z.y+1.2,q,3.4,{n:22}))X.share(x,z.y+1.2,q,3.4);const D=Math.hypot(P.x-x,P.z-q);if(A&&D<4.4&&Math.abs(P.y-z.y)<3){const[a,b]=dirTo(z);X.damage(38,a,b,8);X.launch(a*9,8,b*9)}crowd(x,z.y,q,3.6,(p,u)=>X.killNpc(p,u,true))}if(z.rt<=0){z.st4=null;z.dn=0;z.cs=2.2}return true}
+  if(z.st4=='slam'){z.rt-=d;z.act=26;if(z.rt<.45&&!z.dn){z.dn=1;const x=z.x+Math.cos(z.a)*2.6,q=z.z+Math.sin(z.a)*2.6;at('step',DP,120,.9);X.shake(Math.max(0,1.6*(1-DP/40)));for(let i=0;i<9;i++){const a=i*.7;gore.puff(x+Math.cos(a)*2.6,z.y+.3,q+Math.sin(a)*2.6,0x9a8e7a,1.6,1,1,.6,1)}if(WR.boom(x,z.y+1.2,q,3.4,{n:22}))X.share(x,z.y+1.2,q,3.4);const D=Math.hypot(P.x-x,P.z-q);if(A&&D<4.4&&Math.abs(P.y-z.y)<3){const[a,b]=dirTo(z);X.damage(z.k==8?26:38,a,b,z.k==8?27:8);X.launch(a*9,8,b*9)}crowd(x,z.y,q,3.6,(p,u)=>X.killNpc(p,u,true))}if(z.rt<=0){z.st4=null;z.dn=0;z.cs=2.2}return true}
   z.cs=(z.cs||0)-d;if(A&&DP<4.6&&Math.abs(P.y-z.y)<4&&z.cs<0){z.st4='slam';z.rt=.95;z.dn=0;return true}
   if(A&&z.cd<0&&DP>11&&DP<85&&Math.abs(P.y-z.y)<16){z.st4='aim';z.rt=1.05;at('roar',DP,220,.55);return true}
   // a wall in its way is no reason to walk round
