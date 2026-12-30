@@ -1,4 +1,5 @@
 // Roofs for the keeps that used to end in a bare platform. The parapet walk stays free; what stands behind it differs from house to house.
+import {donjon} from './relief.js';
 import {box,cyl,hip,gable,dome,tube,soft,lamps,annu,face} from './core.js';
 import {needle,lancet} from './gothic.js';
 import {skirt,cap,dim,trimG,trimH} from './facade.js';
@@ -31,6 +32,8 @@ export function capped(x,z,w,d,r,y,h,i,leg,rc0){const C=Math.cos(r),S=Math.sin(r
   const p=at(0,0),k=m*.44;cyl(ST,p[0],T,p[1],k*1.05,k,9,16);for(let e=0;e<8;e++){const t=e*.785;lancet(p[0]+Math.cos(t)*k*1.02,T+2.4,p[1]+Math.sin(t)*k*1.02,1.4,4,-t+1.571,e%3?3:4)}cyl(DK,p[0],T+9,p[1],k,k*1.16,1,16);skirt(rc,p[0],T+10,p[1],k*1.26,k*.66,k*.62,16,16);skirt(rc,p[0],T+10+k*.62,p[1],k*.66,.05,k*1.7,16,8,0);finial(p[0],T+9.6+k*2.32,p[1],1.2);for(let e=0;e<6;e++){const t=e*1.047+.5;dormer(p[0]+Math.cos(t)*k*.92,T+10.2,p[1]+Math.sin(t)*k*.92,-t+1.571,rc,.9)}for(const s of[-1,1]){const g=at(s*(k+3.4),0);box(PL,g[0],T,g[1],7,4,W*.42,R,3);gable(rc,g[0],T+4,g[1],8,W*.22,W*.42+1.4,R,PL);chimney(...[at(s*(k+5.6),W*.08)[0],T+4,at(s*(k+5.6),W*.08)[1]],W*.22+1,R)}}
  else{// twin steep pavilions and a gallery between them
   for(const s of[-1,1]){const p=at(s*L*.3,0),a=Math.min(W*.92,L*.42);box(ST,p[0],T,p[1],a,7.5,a,R);box(DK,p[0],T+7.5,p[1],a+1.2,.8,a+1.2,R);hip(rc,p[0],T+8.3,p[1],a+1.4,a*1.15,a*.95+1,R,.35);trimH(rc,p[0],T+8.3,p[1],a+1.4,a*1.15,a*.95+1,R,a>11?dormer:0);for(let e=0;e<4;e++){const t=R+e*1.571;lancet(p[0]+Math.sin(t)*(a/2+.08),T+2,p[1]+Math.cos(t)*(a/2+.08),1.6,3.6,t,(e+i)%2?4:3)}const g=at(s*L*.3+a*.25,a*.2);chimney(g[0],T+8,g[1],a*.7,R)}const p=at(0,0);box(PL,p[0],T,p[1],L*.3,5,W*.4,R,3);gable(rc,p[0],T+5,p[1],L*.34,W*.26,W*.44,R,PL);needle(p[0],T+4,p[1],1.2,W*.4,rc,4)}
+ // on the larger ones a slender tower stands over the roofs, at one end of them
+ if(L>30&&W>17&&w*d>2300){const s=Math.min(13.5,W*.44),p=at((i%2?1:-1)*(L/2-s*.75),(i%4>1?1:-1)*Math.max(0,W/2-s*.8));donjon(p[0],p[1],s,T,26+(i*5%4)*5+Math.min(12,L*.09),R,rc,(i*3+(i>>2))%4)}
  {const p=at(0,0);return[p[0],T+[W*.56+18,W+16.5,W*.62+7.4,W*.6+5,m*1.02+12.6,W*.4+10][kind],p[1]]}}
 // ---- round keeps: a great cone with its own character
 export function cone(x,z,r,y,h,i,rc=COL[(i*3+2)%COL.length],kd=i%3){const T=y+h,a=r*.9;

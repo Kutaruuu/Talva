@@ -70,12 +70,19 @@ function span(q,i,p,s,t,h){const W=t/2,{a,b,l,C,S,nx,nz,r}=q,ya=a.y,yb=b.y,lo=q.
 function tower(p,q0,q1,t,y){const C=(q0.C+q1.C),S=(q0.S+q1.S),L=Math.hypot(C,S),c=C/L,s=S/L,sg=q0.sg,nx=-s*sg,nz=c*sg,r=-Math.atan2(s,c),D=t+6.4,w=12.5,b=(k,u,v,Y,W,H,d,m=0,tx=1,tz=1)=>box(k,p.x+c*u+nx*v,Y,p.z+s*u+nz*v,W,H,d,r,m,tx,tz);
  let lo=1e9;for(const u of[-1,0,1])for(const v of[-1,0,1])lo=Math.min(lo,hy(p.x+c*u*w/2+nx*v*D/2,p.z+s*u*w/2+nz*v*D/2));lo-=6;const f=(t-5.2)/2+3.2,H=6.2,gt=Math.max(p.g,hy(p.x+nx*D/2,p.z+nz*D/2));
  for(const e of[-1,1]){b(ST,0,e*(D/2-f/2),lo,w,y+H-lo,f);b(DK,0,e*(D/2+.35),lo,w+1.4,Math.max(3,gt+2.6-lo),.9,0,.96,.2)}
- b(ST,0,0,y+4.7,w,H-4.7,D-2*f+.04);b(DK,0,0,y+H,w+1.5,.9,D+1.5);b(ST,0,0,y+H+.9,w-.6,5.2,D-.6);b(DK,0,0,y+H+6.1,w+1.3,.8,D+1.3);
- const T=y+H+6.9;hipRoof(p.x,T,p.z,w+1.6,D+1.6,r,7.4);
- soft(()=>{for(const e of[-1,1]){for(const u of[-3.6,0,3.6]){b(DD,u,e*(D/2-.28),y+H+1.7,1.9,3,.1);b(u?BLK:0xf0b860,u,e*(D/2-.24),y+H+2,1.1,2.4,.12,u?3:4)}for(let k=0;k<4;k++)b(DK,-4.5+k*3,e*(D/2+.35),y+H-1.4,.8,1.4,.9,0,1,.3);b(CL[e>0?1:0],0,e*(D/2+.06),y-7.4,3.2,9.6,.1,3);b(GO,0,e*(D/2+.12),y-3,1.4,1.4,.1,3);b(BLK,-4,e*(D/2+.03),y-1.5,.5,2.6,.1,3);b(BLK,4,e*(D/2+.03),y-1.5,.5,2.6,.1,3)}
-  for(const e of[-1,1]){for(const v of[-5,0,5])b(BLK,e*(w/2-.28),v,y+H+2,.12,2.4,1.1,3);b(DD,e*(w/2+.05),0,y+4.3,.4,.8,5.8);b(GO,e*(w/2+.2),0,y+4.9,.12,.8,.8,3)}
+ b(ST,0,0,y+4.7,w,H-4.7,D-2*f+.04);b(DK,0,0,y+H,w+1.5,.9,D+1.5);const k9=Math.abs(Math.round(p.x*3+p.z))%3,tm=k9!=1;
+ // the fighting room hangs out over the walls: planks on braces, or stone on corbels. Above it a smaller one, then the roof
+ b(tm?0x6a4a2e:ST,0,0,y+H+.9,w+1.6,5.2,D+1.6,tm?2:0);b(tm?RF:DK,0,0,y+H+6.1,w+2.8,1.7,D+2.8,tm?1:0,.7,.78);b(tm?0xc9bca2:LT,0,0,y+H+7.6,w*.64,4.6,D*.7,tm?3:0);
+ const T=y+H+12;b(DK,0,0,T-.1,w*.7,.5,D*.76);hipRoof(p.x,T+.3,p.z,w*.86,D*.88,r,k9==2?11.5:8.4);
+ soft(()=>{for(const e of[-1,1]){for(let i=0;i<4;i++){const u=(i-1.5)*3.4;b(tm?0x4a3422:DK,u,e*(D/2+.55),y+H-1.4,.5,2.3,1.5,tm?2:0,1,.25);if(tm)b(0x4a3422,u,e*(D/2+.84),y+H+.9,.3,5.2,.1,2)}for(let i=0;i<5;i++){b(DK,e*(w/2+.5),(i-2)*D*.21,y+H-1.2,1.4,2.1,.5,0,.25,1);if(tm)b(0x4a3422,e*(w/2+.84),(i-2)*D*.23,y+H+.9,.1,5.2,.3,2)}
+  for(const u of[-2.4,0,2.4]){b(u?BLK:0xf0b860,u,e*(D*.35+.03),y+H+9,1,1.7,.12,u?3:4);if(tm)b(0x4a3422,u*1.45,e*(D*.35+.02),y+H+7.6,.24,4.6,.1,2)}for(const v of[-.2,.2])b(BLK,e*(w*.32+.03),v*D,y+H+9,.12,1.7,1,3)}
+  // stones that stand out, a sloping foot
+  for(const e of[-1,1])for(let i=0;i<14;i++){const u=((i*37%23)/23-.5)*(w-2),Y=lo+8+((i*53+(k9*7))%29)/29*(y-lo-12);if(Y>y-2)continue;b([S2,LT,DD][i%3],u,e*(D/2+.05),Y,1.5+(i%3)*.4,.7,.5)}});
+ b(S2,0,D/2+.1,lo,w+.8,Math.max(3,(y-lo)*.34),4.6,0,.94,.06);
+ soft(()=>{for(const e of[-1,1]){for(const u of[-3.6,0,3.6]){b(DD,u,e*(D/2+.84),y+H+1.7,1.9,3,.1);b(u?BLK:0xf0b860,u,e*(D/2+.88),y+H+2,1.1,2.4,.12,u?3:4)}for(let k=0;k<4;k++)b(DK,-4.5+k*3,e*(D/2+.35),y+H-1.4,.8,1.4,.9,0,1,.3);b(CL[e>0?1:0],0,e*(D/2+.06),y-7.4,3.2,9.6,.1,3);b(GO,0,e*(D/2+.12),y-3,1.4,1.4,.1,3);b(BLK,-4,e*(D/2+.03),y-1.5,.5,2.6,.1,3);b(BLK,4,e*(D/2+.03),y-1.5,.5,2.6,.1,3)}
+  for(const e of[-1,1]){for(const v of[-5,0,5])b(BLK,e*(w/2+.84),v,y+H+2,.12,2.4,1.1,3);b(DD,e*(w/2+.05),0,y+4.3,.4,.8,5.8);b(GO,e*(w/2+.2),0,y+4.9,.12,.8,.8,3)}
   for(const e of[-1,1])for(const v of[-1,1]){const x=p.x+c*e*(w/2+.35)+nx*v*3.4,z=p.z+s*e*(w/2+.35)+nz*v*3.4;cyl(IR,x,y+2.4,z,.12,.22,.4,6,3);cyl(0xffb040,x,y+2.75,z,.2,.03,.7,6,5);if(v>0)lamps.push([x,y+3.3,z,0])}
-  cyl(GO,p.x,T+7.2,p.z,.18,.04,2,5,3)})}
+  cyl(GO,p.x,T+(k9==2?11.4:8.3),p.z,.18,.04,2,5,3)})}
 function hipRoof(x,y,z,w,d,r,h){const C=Math.cos(r),S=Math.sin(r),P=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C],a=P(-w/2,-d/2,y),b=P(w/2,-d/2,y),e=P(w/2,d/2,y),f=P(-w/2,d/2,y),k=Math.max(0,d-w)/2,A=P(0,-k,y+h),B=P(0,k,y+h);face(b,a,A,A,RF,1);face(f,e,B,B,RF,1);face(a,f,B,A,RF,1);face(e,b,A,B,RF,1);face(a,b,e,f,0x3a2c22,2);solid(x,z,w*.62,d*.7,r,y,y+h*.5)}
 // ---- the great stairs. Each is a list of points [x, y, z]: where two follow each other on one level there is a landing
 export const GREAT=[];
