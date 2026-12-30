@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.23.0';
+export const VERSION='3.23.1';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.23.1','12/30','馬會跑了','馬和所有動物的動作','巨劍名副其實','迷惑更持久','夜雨裡的遠山不再發白'],
 ['3.23.0','12/30','冒險者武器組','每個人身上都有劍、弓弩和一匹馬','巫女多帶了一本書','暴風雨變多了','潘朵拉監獄恢復原本的昏暗'],
 ['3.22.1','12/30','關於火魔法的傳聞更新'],
 ['3.22.0','12/30','護衛軍改制','巫女商會的戰鬥巫女加入護衛軍，非常時期才會出動','十三座城鎮都有了正式的名字'],

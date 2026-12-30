@@ -101,4 +101,4 @@ export function warden(S,X){const{P,ARMY,toast,Net}=X,bar=document.getElementByI
  function mood(d,D9,inn){const q=X.scene,low=P.y<PAN.y-1.5,out=P.y>PAN.y-60&&P.y<PAN.y+190?Math.max(0,1-Math.max(0,D9-34)/170):0,want=Z.on||P.ug||P.cave||!X.walking()&&!P.fly?0:inside()?low?1:.8:out*.5;ST.mood+=(want-ST.mood)*Math.min(1,d*1.6);const k=ST.mood;
   if(k>.012){X.fog();const f=q.fog,i=inside()?1:0;ST.in=(ST.in??0)+(i-(ST.in??0))*Math.min(1,d*2);f.near=f.near*(1-k)+(18+30*(1-ST.in))*k;f.far=Math.pow(f.far,1-k)*Math.pow(320-140*ST.in,k);f.color.copy(X.fogC).lerp(FC,k*.9*X.day()).lerp(FI,ST.in*k*.85);DIM.value=1-Math.min(1,ST.in*1.25);X.dim(1-.4*k*ST.in-.1*k);X.sync();ST.was=true;}
   else if(ST.was){ST.was=false;ST.mood=0;ST.in=0;DIM.value=1;X.fog();q.fog.color.copy(X.fogC);X.dim(1)}}
- return{tick,jail,throwOut,reply,inside,ST,men,escape,cells:CELLS,get on(){return ST.J}}}
+ return{front:()=>{const p=W(PAN.hw+15,0);return[p[0],PAN.y+.1,p[1],Math.atan2(PAN.C,-PAN.S)]},tick,jail,throwOut,reply,inside,ST,men,escape,cells:CELLS,get on(){return ST.J}}}
