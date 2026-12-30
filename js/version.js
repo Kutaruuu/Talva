@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.24.0';
+export const VERSION='3.25.0';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.25.0','12/30','從天而降','拿著巨劍時，跳得越高，下面的人越倒楣','B 鍵換個角度看自己','設定重新整理過了'],
 ['3.24.0','12/30','武器更有份量','巨劍揮起來真的很重','巫女的空手也會打人','被迷惑的人藏不住心意','全程第三人稱'],
 ['3.23.1','12/30','馬會跑了','馬和所有動物的動作','巨劍名副其實','迷惑更持久','夜雨裡的遠山不再發白'],
 ['3.23.0','12/30','冒險者武器組','每個人身上都有劍、弓弩和一匹馬','巫女多帶了一本書','暴風雨變多了','潘朵拉監獄恢復原本的昏暗'],
