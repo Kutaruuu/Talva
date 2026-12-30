@@ -96,8 +96,8 @@ export function warden(S,X){const{P,ARMY,toast,Net}=X,bar=document.getElementByI
  const reply=p=>{const c=vip(),j=me()?.id=='jz';if(p.cell)return pick(ST.J&&R()<.6?IN.mate:c&&R()<.6?(c.id=='kuta'?IN.kuta:IN.vip):j&&R()<.5?IN.jz:P.y<PAN.y-2&&R()<.6?IN.low:R()<.3?IN.plead:IN.any).replaceAll('{c}',c?.c||'');if(ARMY.level)return pick(G.hit);if(ST.J)return pick(ST.J.deep?G.deep:G.mind);if(t<ST.done)return pick(G.go);if(c)return pick(R()<.45?G.idle:VIP[c.id]&&R()<.6?VIP[c.id]:G.vipidle).replaceAll('{c}',c.c);return pick(j?G.jz:ST.step>1?G.warn2:G.warn1)};
  ARMY.struck=()=>say(G.hit,3);
  // ---- the air: mist round the rock, and little light inside
- const FC=new T.Color(0x5b6a78),FI=new T.Color(0x20282e);
+ const FC=new T.Color(0x5b6a78),FI=new T.Color(0x343a3c);
  function mood(d,D9,inn){const q=X.scene,low=P.y<PAN.y-1.5,out=P.y>PAN.y-60&&P.y<PAN.y+190?Math.max(0,1-Math.max(0,D9-34)/170):0,want=Z.on||P.ug||P.cave||!X.walking()&&!P.fly?0:inside()?low?1:.8:out*.5;ST.mood+=(want-ST.mood)*Math.min(1,d*1.6);const k=ST.mood;
-  if(k>.012){X.fog();const f=q.fog,i=inside()?1:0;ST.in=(ST.in??0)+(i-(ST.in??0))*Math.min(1,d*2);f.near=f.near*(1-k)+(18+30*(1-ST.in))*k;f.far=Math.pow(f.far,1-k)*Math.pow(320-140*ST.in,k);f.color.copy(X.fogC).lerp(FC,k*.9*X.day()).lerp(FI,ST.in*k*.85);X.dim(1-.4*k*ST.in-.1*k);X.sync();ST.was=true;}
+  if(k>.012){X.fog();const f=q.fog,i=inside()?1:0;ST.in=(ST.in??0)+(i-(ST.in??0))*Math.min(1,d*2);f.near=f.near*(1-k)+(18+30*(1-ST.in))*k;f.far=Math.pow(f.far,1-k)*Math.pow(320-60*ST.in,k);f.color.copy(X.fogC).lerp(FC,k*.9*X.day()).lerp(FI,ST.in*k*.85);X.dim(1-.08*k);X.sync();ST.was=true;}
   else if(ST.was){ST.was=false;ST.mood=0;X.fog();q.fog.color.copy(X.fogC);X.dim(1)}}
  return{tick,jail,throwOut,reply,inside,ST,men,escape,cells:CELLS,get on(){return ST.J}}}

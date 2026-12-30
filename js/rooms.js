@@ -2,6 +2,7 @@
 import {prop} from './acts.js';
 import {dress,lanes,zones9,figure} from './decor.js';
 import * as T from 'three';
+import {glowMat} from './glow.js';
 import {Buf,intoHard,soft,box,cyl,gable,blob,mat,lamps,onRoad,rng,hy,annu,tube,pads,face,solid} from './core.js';
 const DK=0x75716a,WD=0x6a4a2e,WDK=0x4a3422,PL=0xb5aa92,FL=0x7d5c3c,IN=0xaaa396,RED=0x8e2f2a,GOLD=0xc9a24a;
 export const rooms=[],onMade={f:null},secret={x:null,z:null,p:null};
@@ -455,8 +456,8 @@ export function shrine(k,x,z,Y,h,q,da,who,R,busy=()=>false,gate=null){const c=co
  else{cyl(0xcfdfe4,x,Y,z,7.2,7.2,.9,24,0);soft(()=>{cyl(0x3f8fae,x,Y+.9,z,6.7,6.7,.06,24,3);for(let i=0;i<14;i++){const a=i*2.4,d=3+i%4,p=[x+Math.cos(a)*d,z+Math.sin(a)*d];cyl(0x5c8a4a,p[0],Y+.98,p[1],.6,.6,.04,7,3);if(i%2)blob(0xf2d4e4,p[0],Y+1.15,p[1],.26,.8,i)}for(let i=0;i<10;i++){const a=i*.628;tube(i%2?0x9cc0d2:0xf2f6f8,[[x,Y+h-1.4,z],[...[A(a,q*.45)[0],Y+h-7.5,A(a,q*.45)[1]]],[A(a,q-1.4)[0],Y+h*.8,A(a,q-1.4)[1]]],.34,.34,3,3)}});robe(c,x,Y+.9,z,9,da,2);lamps.push([x+4,Y+7,z,1],[x-4,Y+7,z,1])}}
 let job=null;
 // go on with the furniture; true while there is some left to do
-function furnish(S,ms){if(!job)return false;const t=performance.now(),{o,k,g,b,sp}=job;let end=false;intoHard(b,()=>{do{if(g.next().done){end=true;break}}while(performance.now()-t<ms)});if(end){job=null;o.sp[k]=sp;if(b.n){const m=new T.Mesh(b.geo(),mat());m.receiveShadow=true;m.matrixAutoUpdate=false;o.m[k].add(m);onMade.f?.(m)}}return true}
-function make(S,o,k){const b=new Buf(9000),sp=[];intoHard(b,()=>{if(k<0){for(let j=0;j<o.n;j++)o.build(()=>.5,j,0,sp)}else{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11+k*97);R();lanes.length=zones9.length=0;o.build(R,k,1,sp);job={o,k,g:o.bare?.(k)?[][Symbol.iterator]():dress(o,k,R,sp),sp,b:new Buf(4000)}}});M??=mat();const m=new T.Mesh(b.geo(),M);m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;S.add(m);onMade.f?.(m);if(k<0)o.sh=m;else o.m[k]=m}
+function furnish(S,ms){if(!job)return false;const t=performance.now(),{o,k,g,b,sp}=job;let end=false;intoHard(b,()=>{do{if(g.next().done){end=true;break}}while(performance.now()-t<ms)});if(end){job=null;o.sp[k]=sp;if(b.n){const m=new T.Mesh(b.geo(),M??=glowMat());m.receiveShadow=true;m.matrixAutoUpdate=false;o.m[k].add(m);onMade.f?.(m)}}return true}
+function make(S,o,k){const b=new Buf(9000),sp=[];intoHard(b,()=>{if(k<0){for(let j=0;j<o.n;j++)o.build(()=>.5,j,0,sp)}else{const R=rng(Math.abs(Math.round(o.x*7+o.z*13))+11+k*97);R();lanes.length=zones9.length=0;o.build(R,k,1,sp);job={o,k,g:o.bare?.(k)?[][Symbol.iterator]():dress(o,k,R,sp),sp,b:new Buf(4000)}}});M??=glowMat();const m=new T.Mesh(b.geo(),M);m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;S.add(m);onMade.f?.(m);if(k<0)o.sh=m;else o.m[k]=m}
 // floors and stairs of a keep are one piece, shown whole; furniture comes storey by storey. Everything is made ahead, as you approach
 // one storey of one keep at once, for whoever is about to wake up in it
 export function openAt(S,o,k){o.m??=[];o.sp??=[];while(furnish(S,1e9));if(!o.sh)make(S,o,-1);for(const q of[k,k-1])if(q>=0&&!o.m[q]){make(S,o,q);while(furnish(S,1e9));}}
