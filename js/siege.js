@@ -3,12 +3,13 @@
 import {box,cyl,tube,blob,soft,face} from './core.js';
 const WD=0x6a4a2e,WDL=0x8a6238,WDK=0x4a3422,IR=0x4a4f55,IRL=0x7d868e,DK=0x2e3236,GO=0xc9a24a,ROPE=0xb8a070,BL=0x33506b,ST=0x857e74,RED=0x8e2f2a;
 // range and least range, seconds between two shots, speed, damage, how fast it turns, men (and how many it takes at least), fall, how wide it bursts
+// hp: what it stands before it falls apart; mech: what a hit does to a mech; oil: every second shot is a pot of burning pitch
 export const EK={
- ballista:{n:'弩砲',range:460,cd:3.4,v:175,dm:470,turn:1.15,crew:2,need:1,g:3,h:.95,sit:[1.85,.95]},
- giant:{n:'巨型弩砲',range:520,cd:5,v:190,dm:900,turn:.8,crew:3,need:2,g:3,h:.95,sit:[1.85,1.25]},
- bombard:{n:'射石砲',range:420,cd:8,v:125,dm:420,turn:.55,crew:3,need:2,g:9,r:6.5,h:1.25,sit:[2.9,1.25]},
- cat:{n:'投石機',range:330,min:22,cd:7,v:0,dm:340,turn:.7,crew:3,need:2,g:16,r:6,lob:1,rest:-.5,fire:-1.45,ball:1.4,sit:[3,2.3]},
- treb:{n:'巨型投石機',range:980,min:48,cd:14,v:0,dm:760,turn:.5,crew:6,need:4,g:13,r:11.5,lob:1,rest:.72,fire:-1.95,ball:3.8,sit:[3.4,2.6]}};
+ ballista:{n:'弩砲',range:760,cd:2.1,v:310,dm:470,turn:1.6,crew:2,need:1,g:3,h:.95,sit:[1.85,.95],hp:700,mech:36,R:1.7,ht:3},
+ giant:{n:'巨型弩砲',range:920,cd:3.2,v:340,dm:900,turn:1.2,crew:3,need:2,g:3,h:.95,sit:[1.85,1.25],hp:1500,mech:64,R:1.7,ht:3,r:5},
+ bombard:{n:'射石砲',range:720,cd:4.2,v:240,dm:460,turn:.9,crew:3,need:2,g:9,r:9,h:1.25,sit:[2.9,1.25],hp:1300,mech:72,R:1.9,ht:2.6},
+ cat:{n:'投石機',range:500,min:20,cd:4,v:0,dm:380,turn:1,crew:3,need:2,g:20,r:9,lob:1,rest:-.5,fire:-1.45,ball:1.5,sit:[3,2.3],hp:850,mech:85,R:2.4,ht:4,T:[.75,150],oil:2},
+ treb:{n:'巨型投石機',range:1250,min:40,cd:7,v:0,dm:900,turn:.7,crew:6,need:4,g:16,r:16,lob:1,rest:.72,fire:-1.95,ball:3.8,sit:[3.4,2.6],hp:2600,mech:150,R:4.6,ht:10,T:[1.3,240],oil:2}};
 // where the men stand, in lengths of the engine: the one who aims, then the others
 export const STN={ballista:[[-1.72,0],[-.75,1.02],[-.75,-1.02]],giant:[[-1.72,0],[-.8,1],[-.8,-1]],bombard:[[-2.35,.75],[-1.3,-1.45],[1.1,1.65]],cat:[[-3,1.05],[-1.3,-1.6],[.5,1.6]],treb:[[-4.1,1.2],[-4.1,-1.2],[-1,3.9],[-1,-3.9],[2.7,3.3],[2.7,-3.3]]};
 // ---- a turned piece along any line: P [[t,r]..] from a to b
@@ -62,3 +63,9 @@ const treb=[()=>{cyl(IR,0,0,0,5.1,5.1,.1,24,3);cyl(WD,0,.1,0,5,4.95,.14,24,2);fo
 export const MOD={ballista,giant:ballista,bombard,cat,treb};
 // what flies: a bolt as long as a cart, a stone, a stone wrapped in burning pitch
 export const SHOT={bolt:()=>bolt(-1.1,.75,.055),stone:()=>blob(0x77706a,0,0,0,.42,.95,3),fire:()=>{blob(0xff7a1c,0,0,0,.37,.95,3,5);for(let i=0;i<14;i++){const y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y),a=i*2.4;blob(i%3?0xffa030:0x3a2418,Math.cos(a)*r*.31,y*.31,Math.sin(a)*r*.31,i%3?.15:.13,1.1,i,i%3?5:3)}}};
+// from far away: the same outline in a handful of pieces
+const b2=(...a)=>box(...a);
+export const FAR={ballista:()=>{b2(WD,0,0,0,2.2,.2,2.2,0,3);b2(WDK,0,.2,0,.4,.6,.6,0,3);b2(WD,.1,.8,0,3.8,.25,.5,0,3);b2(WDK,1.25,.45,0,.5,1.1,2.1,0,3);b2(WD,.9,.95,0,.2,.15,3.8,0,3);b2(BL,1.63,.35,0,.07,1.2,2.2,0,3)},
+ bombard:()=>{b2(WD,0,0,0,3.4,.6,2.2,0,3);b2(0x3c4147,.6,.7,0,3.2,1.35,1.4,0,3);b2(0x3c4147,-1.3,.95,0,1.2,.8,.8,0,3)},
+ cat:()=>{b2(WD,-.35,.8,0,5.2,.5,1.9,0,3);for(const x of[-2.1,1.7])b2(WDK,x,0,0,1.2,1.2,2.5,0,3);b2(WD,1,1.2,0,.4,2.7,2,0,3);tube(WD,[[.5,1.3,0],[-2.9,3.1,0]],.2,.2,4,3);b2(WD,-3.3,2.9,0,1.1,.5,1.1,0,3)},
+ treb:()=>{cyl(WD,0,0,0,5,5,.25,12,3);for(const s of[-1,1])for(const x of[-1,1])tube(WD,[[x*3.5,.3,s*1.95],[0,9.2,s*1.6]],.3,.25,4,3);for(const s of[-1,1])b2(WD,0,.3,s*1.95,8.6,.6,.5,0,3);tube(WD,[[2.2,11.1,0],[-7.6,2.6,0]],.38,.2,4,3);b2(WD,2,7.7,0,2.3,2.4,1.9,0,3)}};FAR.giant=FAR.ballista;
