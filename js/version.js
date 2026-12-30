@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.21.0';
+export const VERSION='3.21.1';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.21.1','12/30','潘朵拉監獄的介紹'],
 ['3.21.0','12/30','天氣','天空開始有自己的脾氣，所有人看到的都一樣','室內亮了起來，潘朵拉監獄不再伸手不見五指','修正部分地點的介紹'],
 ['3.20.0','12/30','潘朵拉監獄','西側山脊上的城堡改建成監獄，底下挖了很深的地牢','被護衛軍擊倒的通緝犯會被關進去','監獄四周起了霧'],
 ['3.19.1','12/30','城牆與階梯修正','走在城牆轉角不會再掉下去','南門旁的大階梯移開，不再擋路','懲戒者更危險了'],
