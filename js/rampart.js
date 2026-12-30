@@ -43,7 +43,9 @@ export function rampart(pts,h,t,gates,o){const{skip,outer,col=0,every=9}=o,chain
   // round a tower everything is on one level
   chain.forEach((q,i)=>{if(!q.node)return;const a=Math.max(0,i-3),b=Math.min(Y.length-1,i+2);let m=-1e9;for(let k=a;k<=b;k++)m=Math.max(m,Y[k]);for(let k=a;k<=b;k++)Y[k]=m})}
  // an end that belongs to a castle comes to the level of the floor behind its door; the rest of the walk climbs or falls towards it
- const EN=[];(o.ends||[]).forEach((e,j)=>{if(!e)return;const i=j?Y.length-1:0,l=e.L.reduce((a,b)=>Math.abs(b[0]-Y[i])<Math.abs(a[0]-Y[i])?b:a);for(let k=0;k<Y.length;k++){const d=Math.max(0,Math.abs(k-i)-1)*.5;Y[k]=Math.max(l[0]-d,Math.min(l[0]+d,Y[k]))}e.hole(l[0],l[1]);chain[i].end=j?1:-1;EN.push(chain[i])});
+ // between two castles that stand close the two floors have to suit each other, or the walk could not reach both
+ const EN=[],E9=o.ends||[],sh9=Y.length<9?0:1,n9=Math.max(1,Y.length-1-2*sh9);let pick=[null,null],sl=.5;if(E9[0]&&E9[1]){let bs=1e9;for(const a of E9[0].L)for(const b of E9[1].L){const s=Math.max(0,Math.abs(a[0]-b[0])-.5*n9)*30+Math.abs(a[0]-Y[0])+Math.abs(b[0]-Y.at(-1));if(s<bs){bs=s;pick=[a,b]}}sl=Math.max(.5,Math.min(.63,Math.abs(pick[0][0]-pick[1][0])/n9+.001))}
+ E9.forEach((e,j)=>{if(!e)return;const i=j?Y.length-1:0,l=pick[j]||e.L.reduce((a,b)=>Math.abs(b[0]-Y[i])<Math.abs(a[0]-Y[i])?b:a);for(let k=0;k<Y.length;k++){const d=Math.max(0,Math.abs(k-i)-sh9)*sl;Y[k]=Math.max(l[0]-d,Math.min(l[0]+d,Y[k]))}e.hole(l[0],l[1]);chain[i].end=j?1:-1;EN.push(chain[i])});
  for(const g of gates){let b=null,bd=16;for(const q of chain){const d=Math.hypot(q.x-g[0],q.z-g[1]);if(d<bd){bd=d;b=q}}if(b)b.gate=g}
  for(const p of chain)if(p.gate){p.gy=p.g;p.gh=(outer?19:12.5)+2.2}
  for(const q of chain){const p9=chain.find(p=>p.gate&&Math.hypot(p.x-q.x,p.z-q.z)<(outer?13.5:10.5));if(p9){q.over=1;q.gy=p9.g;q.gh=(outer?19:12.5)+2.2}}
@@ -56,7 +58,7 @@ export function rampart(pts,h,t,gates,o){const{skip,outer,col=0,every=9}=o,chain
   for(const q of R0){if(q.end)wayIn(q,t);if(q.gate)gate(q,t,h,outer,col);if(q.node&&!q.over)bastion(q,t,outer)}}
  const id=RAMP.walk.length;for(const R0 of runs)if(R0.length>2)RAMP.walk.push({id,outer,t,P:R0.map(q=>({x:q.x,y:q.y,z:q.z,nx:q.nx,nz:q.nz,g:q.g,F:q.y-6.4,over:q.over}))})}
 // a stone stand that lifts the engine over the battlements, with steps up from both sides, a rail at the back and fire at its corners
-function mount(q,t,outer){const{C,S,nx,nz,r,y}=q,D=outer?6.6:5.6,W=outer?7.4:6.4,H=2.1,v=t/2+.1-D/2,at=(u,w)=>[q.x+C*u+nx*w,q.z+S*u+nz*w],b=(c,u,w,Y,l,h,d,m=0,tx=1,tz=1)=>{const p=at(u,w);box(c,p[0],y+Y,p[1],l,h,d,r,m,tx,tz)};
+export function mount(q,t,outer){const{C,S,nx,nz,r,y}=q,D=outer?6.6:5.6,W=outer?7.4:6.4,H=2.1,v=t/2+.1-D/2,at=(u,w)=>[q.x+C*u+nx*w,q.z+S*u+nz*w],b=(c,u,w,Y,l,h,d,m=0,tx=1,tz=1)=>{const p=at(u,w);box(c,p[0],y+Y,p[1],l,h,d,r,m,tx,tz)};
  b(S2,0,v,-.05,W,H-.25,D,0,.96,1);b(DK,0,v,H-.3,W+.3,.3,D+.1);
  for(const s of[-1,1])for(let k=0;k<4;k++)b(k%2?S2:DK,s*(W/2+.35+(3-k)*.62),v-D/2+1.1,-.02,.64,(k+1)*H/5,2,0);
  soft(()=>{b(WD,0,v,H,W-.6,.05,D-.6,2);for(const s of[-1,1]){b(WDK,s*(W/2-.25),v-D/2+2.6,H,.14,.95,.14,2);b(WDK,s*(W/2-.25),v+D/2-1.6,H,.14,.95,.14,2);b(WD,s*(W/2-.25),v+.5,H+.85,.12,.12,D-3.8,2);b(CL[s>0?1:0],s*W*.28,v-D/2-.06,.35,1.1,1.25,.06,3);b(GO,s*W*.28,v-D/2-.1,.8,.4,.4,.05,3);
@@ -64,7 +66,7 @@ function mount(q,t,outer){const{C,S,nx,nz,r,y}=q,D=outer?6.6:5.6,W=outer?7.4:6.4
   for(let k=0;k<7;k++){const p=at(-W/2+1+(k%4)*.24,v+D/2-1.1),p2=at(-W/2+1+(k%4)*.24,v-D/2+2.6);tube(0x8a6a44,[[p[0],y+H+.14+(k>>2)*.2,p[1]],[p2[0],y+H+.14+(k>>2)*.2,p2[1]]],.07,.05,4,2)}});
  {const p=at(W/2-.2,v-D/2+.25);lamps.push([p[0],y+H+2.6,p[1],0])}q.mt=W;const m=at(0,v+.1);RAMP.mounts.push({x:m[0],z:m[1],y:y+H+.04,wy:y,sc:outer?1.7:1.5,W,D,a:Math.atan2(nz,nx),q,kind:'ballista',wall:1})}
 // where the walk goes into the castle: a frame of stone, leaves that stand open, arms above it and a light on both sides. It stands on the face of the castle
-function wayIn(q,t){const e=q.end,{C,S,nx,nz,r,y}=q,E=q.l/2,b=(c,u,v,Y,l,h,d,m=0)=>{const x=q.x+C*e*(E-u)+nx*v,z=q.z+S*e*(E-u)+nz*v;box(c,x,y+Y,z,l,h,d,r,m)};
+export function wayIn(q,t){const e=q.end,{C,S,nx,nz,r,y}=q,E=q.l/2,b=(c,u,v,Y,l,h,d,m=0)=>{const x=q.x+C*e*(E-u)+nx*v,z=q.z+S*e*(E-u)+nz*v;box(c,x,y+Y,z,l,h,d,r,m)};
  for(const s of[-1,1]){b(DK,.35,s*2.75,0,1.1,4.9,1.2);soft(()=>{b(S2,.5,s*2.75,4.7,1.5,.6,1.5);b(WD,1.35,s*2.25,.05,2,4.1,.18,2);for(const h of[.9,3])b(IR,1.35,s*2.14,h,1.9,.24,.08,3);b(CL[s>0?1:0],.25,s*4.55,2,.1,3.6,1.3,3);b(GO,.33,s*4.55,3.4,.08,.6,.6,3);b(IR,.6,s*3.75,3,.8,.1,.1,3);b(0xffb040,1.05,s*3.75,3.1,.3,.6,.3,5)});const x=q.x+C*e*(E-1.2)+nx*s*3.75,z=q.z+S*e*(E-1.2)+nz*s*3.75;if(s>0)lamps.push([x,y+3.8,z,0])}
  soft(()=>{b(DK,.35,0,4.4,1.3,.9,6.9);b(S2,.45,0,5.3,1,.7,5);b(DK,.45,0,6,1,.6,3);b(GO,.95,0,5.4,.1,1.1,1.1,3);b(CL[0],1.55,0,.02,3,.03,2.6,3);b(GO,1.55,0,.012,3,.03,3.1,3)})}
 function segment(q,i,R0,t,h,outer,col){const{x,z,C,S,r,l,nx,nz,y}=q,F=y-6.4,at=(u,v)=>[x+C*u+nx*v,z+S*u+nz*v],b=(c,u,v,Y,w,H,d,m=0,tx=1,tz=1)=>{const p=at(u,v);box(c,p[0],Y,p[1],w,H,d,r,m,tx,tz)},c=i%5==2?S2:ST,lo=q.over?q.gy+q.gh:q.lo;
@@ -92,7 +94,7 @@ function bastion(q,t,outer){if(Math.abs(q.ta)<.05)return;const x=q.a[0],z=q.a[1]
  soft(()=>{for(let i=0;i<5;i++){const a=A+(i-2)*.66;box(BLK,p[0]+Math.cos(a)*R*1.0,y+(outer?5.6:3.6),p[1]+Math.sin(a)*R*1.0,.3,2.2,.7,-a,3)}for(const f of[.3,.55,.8]){const Y=b+(y-b)*f;cyl(DK,p[0],Y,p[1],R*(1.17-.14*f),R*(1.17-.14*f),.6,14)}cyl(GO,p[0],T0+1.3+R*2.15,p[1],.16,.03,1.8,5,3);
   // a door from the walk
   const d=[p[0]-m[0]/Math.hypot(...m)*R*1.0,p[1]-m[1]/Math.hypot(...m)*R*1.0];box(DD,d[0],y,d[1],.5,2.9,2,-A,0);box(WDK,d[0]-Math.cos(A)*.12,y,d[1]-Math.sin(A)*.12,.4,2.5,1.4,-A,2)});RAMP.posts.push({x,z,y:q.y,a:A,top:1})}
-function stairs(q,t,h){q.st=1;const{x,z,C,S,r,nx,nz,y}=q,w=6.4,v=-t/2-w/2-.7,p=[x+nx*v,z+nz*v],g=hy(p[0]-nx*(w/2+1),p[1]-nz*(w/2+1)),b=(c,u,d,Y,W1,H,D,m=0,tx=1,tz=1)=>box(c,p[0]+C*u+nx*d,Y,p[1]+S*u+nz*d,W1,H,D,r,m,tx,tz);
+export function stairs(q,t,h,top){q.st=1;const{x,z,C,S,r,nx,nz,y}=q,w=6.4,v=-t/2-w/2-.7,p=[x+nx*v,z+nz*v],g=hy(p[0]-nx*(w/2+1),p[1]-nz*(w/2+1)),b=(c,u,d,Y,W1,H,D,m=0,tx=1,tz=1)=>box(c,p[0]+C*u+nx*d,Y,p[1]+S*u+nz*d,W1,H,D,r,m,tx,tz);
  b(S2,0,0,Math.min(g,hy(...p))-3,w,y-Math.min(g,hy(...p))+3,w);b(DK,0,0,y-.02,w+.7,.35,w+.7);
  // a little house at the top with an open side towards the walk
  for(const s of[-1,1])b(ST,s*(w/2-.4),-.4,y+.33,.8,3.4,w-.8);b(ST,0,-w/2+.4,y+.33,w,3.4,.8);
@@ -100,9 +102,9 @@ function stairs(q,t,h){q.st=1;const{x,z,C,S,r,nx,nz,y}=q,w=6.4,v=-t/2-w/2-.7,p=[
   // the door below, windows that climb with the steps, a hatch above
   b(WDK,0,-w/2-.05,g,2.3,3.2,.25,2);b(DD,0,-w/2-.1,g+3.2,3,.5,.4);for(let i=0;i<4;i++)b(BLK,(i%2?1:-1)*1.4,-w/2-.03,g+(y-g)*(.2+i*.2),.5,1.7,.1,3);b(WDK,0,0,y+.34,2,.08,2,2);b(IR,.6,0,y+.42,.14,.06,.6,3);
   for(const s of[-1,1]){const T0=[p[0]+C*s*2.1-nx*(w/2+.35),p[1]+S*s*2.1-nz*(w/2+.35)];cyl(IR,T0[0],g+2.2,T0[1],.07,.07,.5,5,3);cyl(0xffb040,T0[0],g+2.7,T0[1],.17,.04,.6,5,5);if(s>0)lamps.push([T0[0],g+3.1,T0[1],0])}});
- RAMP.doors.push({g:[p[0]-nx*(w/2+1.4),g,p[1]-nz*(w/2+1.4)],top:[p[0]+nx*.4,y+.4,p[1]+nz*.4],gal:[x-nx*(t/2-2.4),y-6.4,z-nz*(t/2-2.4)],n:[nx,nz],w:[p[0],p[1]]})}
+ RAMP.doors.push({g:[p[0]-nx*(w/2+1.4),g,p[1]-nz*(w/2+1.4)],top:[p[0]+nx*.4,y+.4,p[1]+nz*.4],gal:top?null:[x-nx*(t/2-2.4),y-6.4,z-nz*(t/2-2.4)],n:[nx,nz],w:[p[0],p[1]]})}
 // the gate itself: two round towers in front of the wall, a deep vaulted passage, a portcullis, and leaves that can be shut
-function gate(q,t,h,outer,col){const{x,z,C,S,r,nx,nz,g,y}=q,W=outer?18:12,H=outer?19:12.5,at=(u,v)=>[x+C*u+nx*v,z+S*u+nz*v],b=(c,u,v,Y,w,H1,d,m=0,tx=1,tz=1)=>{const p=at(u,v);box(c,p[0],Y,p[1],w,H1,d,r,m,tx,tz)},R=outer?8.6:5.4,ty=y+(outer?15:9);
+export function gate(q,t,h,outer,col){const{x,z,C,S,r,nx,nz,g,y}=q,W=outer?18:12,H=outer?19:12.5,at=(u,v)=>[x+C*u+nx*v,z+S*u+nz*v],b=(c,u,v,Y,w,H1,d,m=0,tx=1,tz=1)=>{const p=at(u,v);box(c,p[0],Y,p[1],w,H1,d,r,m,tx,tz)},R=outer?8.6:5.4,ty=y+(outer?15:9);
  // piers on both sides of the passage carry the wall above it
  const G2=W/2+8.6;pads.push([x,z,W/2+.4,t/2+7,Math.cos(r),Math.sin(r),g+.02]);b(DK,0,0,g-4,W+1,4.06,t+3);for(const s of[-1,1])b(ST,s*(W/2+(G2-W/2)/2),0,g-6,G2-W/2,H+8.2,t);
  for(const s of[-1,1]){const p=at(s*(W/2+R*.86),t/2+R*.42),b0=Math.min(hy(...p),g)-8;cyl(ST,p[0],b0,p[1],R*1.12,R,ty-b0,14);cyl(DK,p[0],ty,p[1],R,R*1.17,1.8,14);cyl(ST,p[0],ty+1.8,p[1],R*1.17,R*1.17,1.3,14);soft(()=>{for(let i=0;i<10;i++){const a=i*.6283;box(ST,p[0]+Math.cos(a)*R*1.08,ty+3.1,p[1]+Math.sin(a)*R*1.08,1.2,1.3,1.7,-a)}for(const k of[.3,.55,.8])for(const a0 of[-.5,.5]){const a=Math.atan2(nz,nx)+a0;box(BLK,p[0]+Math.cos(a)*R*1.03,g+(ty-g)*k,p[1]+Math.sin(a)*R*1.03,.3,2.6,.55,-a,3)}for(const k of[.42,.92])cyl(DD,p[0],g+(ty-g)*k,p[1],R*1.09,R*1.07,.7,14)});cyl(0x7a4136,p[0],ty+3,p[1],R*1.02,.1,R*2.1,14,1);soft(()=>{cyl(GO,p[0],ty+3+R*2.05,p[1],.22,.05,2.4,5,3)})

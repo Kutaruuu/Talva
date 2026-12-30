@@ -5,7 +5,10 @@ import {D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
 export const N=2560,C=6,O=-7500,V=560,SZ=N*C;
 export const wx=x=>(x-1000)*C,wz=y=>(y-1250)*C;
 // the middle of the capital, and how far the city reaches
-export const CCX=-1268,CCZ=-380,CITY=700;export const inCity=(x,z,m=0)=>Math.hypot(x-CCX,z-CCZ)<CITY+m;            // old map pixels -> world metres
+export const CCX=-1268,CCZ=-380,CITY=700;
+// inside the outer wall: how far it is away in each direction, seen from the middle
+const RIM=new Float32Array(360).fill(CITY);export function setCity(P){if(!P)return;for(let i=0;i<360;i++){const a=(i+.5)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let m=0;for(let k=0;k<P.length;k++){const[x0,z0]=P[k],[x1,z1]=P[(k+1)%P.length],ex=x1-x0,ez=z1-z0,D=c*ez-s*ex;if(Math.abs(D)<1e-6)continue;const dx=x0-CCX,dz=z0-CCZ,t=(dx*ez-dz*ex)/D,u=(dx*s-dz*c)/D;if(t>0&&u>=-.001&&u<=1.001)m=Math.max(m,t)}if(m)RIM[i]=m}}
+export const inCity=(x,z,m=0)=>{const dx=x-CCX,dz=z-CCZ;return Math.hypot(dx,dz)<RIM[Math.floor((Math.atan2(dz,dx)+6.2831853)*57.29578)%360]+m};            // old map pixels -> world metres
 const pick=(()=>{try{return JSON.parse(localStorage.getItem('talva-set')||'{}')}catch{return{}}})();
 export const lite=pick.lite==1,early=pick;export const small=lite||matchMedia('(max-width:700px)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<800);
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;

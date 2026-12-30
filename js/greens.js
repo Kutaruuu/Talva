@@ -70,7 +70,11 @@ export function plazas(w){
  // along the country roads, where nothing stands yet
  let k=0;w.roads.slice(0,w.nroads).forEach(([W,P],ri)=>{let acc=ri*17%50,s=ri%2?1:-1;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dz=P[i][1]-P[i-1][1],l=Math.hypot(dx,dz)||1;acc+=l;if(acc<64)continue;const nm=WAY[k%WAY.length],o=W/2+ZR[nm]+2+R()*9;for(const e of[s,-s]){const x=P[i][0]-dz/l*e*o,z=P[i][1]+dx/l*e*o,c=col(x,z),bare=c[2]>168||c[0]-c[2]>70;if(bare&&/orchard|garden|hives|pergola|ringtree|wishtree/.test(nm)){k++;break}if(!yard9(x,z)&&put9(nm,x,z,Math.atan2(-dx*e,dz*e))){k++;n++;acc=0;s=-e;break}}}});
  // the outer streets of the capital, and any gap between its houses that is big enough to be a garden
- const CP=['garden','laundry','ringtree','bed','swing','fountain','corner','sundial','pergola','hopscotch','wishtree','orchard','hives','puppets'];let c=0;for(let i=0;i<5200&&c<330;i++){const a=R()*6.283,d=Math.sqrt(R())*690,x=CCX+Math.cos(a)*d,z=CCZ+Math.sin(a)*d,nm=CP[c%CP.length];if(put9(nm,x,z,R()*6.28,{k:2,rr:.8}))c++;else if(i%9==0){const q=CP[(c+3)%5];if(put9(q,x,z,R()*6.28))c++}}G.greens=[n,c];return n+c}
+ const CP=['garden','laundry','ringtree','bed','swing','fountain','corner','sundial','pergola','hopscotch','wishtree','orchard','hives','puppets'];let c=0;
+ // the squares and the park of the map have their own things, in order
+ for(const[x,z,r,nm]of w.cap.squares||[]){const L={工匠廣場:['fountain','corner','corner','corner','corner'],小廣場:['wishtree','bed','bed','bed','bed']}[nm];if(!L)continue;L.forEach((k,i)=>{const a=(i-.5)*1.5708,d=i?r*.62:0;put9(k,x+Math.cos(a)*d*1.2,z+Math.sin(a)*d*1.2,a+3.1416,{k:1})})}
+ if(w.cap.park){const[x,z]=w.cap.park;['fountain','pergola','swing','bed','sundial','bed','ringtree','puppets'].forEach((k,i)=>{const a=i*.898,d=i?30:0;put9(k,x+Math.cos(a)*d,z+Math.sin(a)*d,a+3.1416,{k:0})})}
+ for(let i=0;i<6400&&c<360;i++){const a=R()*6.283,d=Math.sqrt(R())*900,x=CCX+Math.cos(a)*d,z=CCZ-60+Math.sin(a)*d,nm=CP[c%CP.length];if(!onRoad(x,z,34))continue;if(put9(nm,x,z,R()*6.28,{k:2,rr:.8}))c++;else if(i%9==0){const q=CP[(c+3)%5];if(put9(q,x,z,R()*6.28))c++}}G.greens=[n,c];return n+c}
 // ---- what stands by people's doors
 const BY={
  barrels(g){g.C(WD,0,-.2,0,.42,.38,1.15,9);g.C(0x6a4a2e,.1,-.2,.9,.36,.33,.95,9);soft(()=>{for(const t of[.15,.65])g.C(IR,0,t,0,.43,.43,.07,9,3);g.O(0x8ab03c,.1,.85,.9,.24,.7)})},
