@@ -1,6 +1,6 @@
 // The outer wall of 王都, which runs along the mountain tops, and the great stairs that lead up to it.
 // Nothing here stands on a flat drawing board: the walk climbs with the ridge in steps of its own, every stretch of masonry reaches down into the rock below its lowest corner.
-import {box,cyl,soft,face,solid,lamps,hy,tube,CCX,CCZ,onRoad,pads} from './core.js';
+import {box,cyl,soft,face,solid,lamps,hy,tube,CCX,CCZ,onRoad,pads,inside} from './core.js';
 import {RAMP,mount,wayIn,gate,stairs} from './rampart.js';
 const ST=0xa39f95,S2=0x938e83,DK=0x75716a,DD=0x5b5750,LT=0xb3ab9b,BLK=0x241c16,WD=0x6a4a2e,IR=0x3a3d42,GO=0xc9a24a,RF=0x7a4136,CL=[0x3f5f78,0x8e2f2a];
 const RISE=.42,SLOPE=.62;
@@ -9,6 +9,8 @@ const miter=(n,k)=>{const x=n[0]+k[0],z=n[1]+k[1],l=Math.hypot(x,z)||1,c=Math.ma
 const beam=(c,q,v0,v1,y0,y1,o={})=>{const P=(e,k,v,y)=>[e.x+k[0]*v,y,e.z+k[1]*v],{a,b}=q,A0=P(a,a.m,v0,y0[0]),A1=P(a,a.m,v1,y0[0]),B0=P(b,b.m,v0,y0[1]),B1=P(b,b.m,v1,y0[1]),t0=o.t0??v0,t1=o.t1??v1,C0=P(a,a.m,t0,y1[0]),C1=P(a,a.m,t1,y1[0]),D0=P(b,b.m,t0,y1[1]),D1=P(b,b.m,t1,y1[1]),m=o.m||0;
  const f=q.sg>0?face:(p,q,r,s,c,m)=>face(q,p,s,r,c,m);f(A1,B1,D1,C1,c,m);f(B0,A0,C0,D0,c,m);f(C1,D1,D0,C0,c,m);if(o.bot)f(A0,B0,B1,A1,c,m);if(o.ca)f(A0,A1,C1,C0,c,m);if(o.cb)f(B1,B0,D0,D1,c,m);
  if(o.hit){const h=Math.min(...y1),v=(v0+v1)/2;solid((a.x+b.x)/2+q.nx*v,(a.z+b.z)/2+q.nz*v,q.l+.6,Math.abs(v1-v0),q.r,Math.max(...y0)-(o.bot?0:6),h)}};
+// great stairs that lead to the wall itself and not to a castle: there has to be a way in where they arrive
+export const HEADS=[],H8=9.5;
 export function ridgeWall(pts,h,t,gates,o){const{skip,ends=[]}=o,W=t/2,cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const T=cum.at(-1),at=s=>{let i=1;while(i<cum.length-1&&cum[i]<s)i++;const k=(s-cum[i-1])/(cum[i]-cum[i-1]||1),a=pts[i-1],b=pts[i];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
  // where along the line a gate stands
  const GS=gates.map(g=>{let b=0,bd=1e9;for(let s=0;s<T;s+=.5){const p=at(s),d=Math.hypot(p[0]-g[0],p[1]-g[1]);if(d<bd){bd=d;b=s}}return b});
@@ -36,7 +38,8 @@ export function ridgeWall(pts,h,t,gates,o){const{skip,ends=[]}=o,W=t/2,cum=[0];f
  for(const q of Q)if(q.end&&!q.off)wayIn({...q,ta:0},t);
  GS.forEach((g,k)=>{const p=at(g),q=Q.find(q=>q.a.s<=g+.01&&q.b.s>=g-.01),j=N.findIndex(n=>Math.abs(n.s-g)<.1);gate({...q,x:p[0],z:p[1],g:hy(...p),y:Y[Math.max(0,j)]},t,h,true,0)});
  const level=q=>Math.abs(q.dy)<.06&&!q.over&&!q.tw&&!q.end&&!q.off&&q.l>5;
- let ls=-999;Q.forEach((q,i)=>{const near=GS.some(g=>Math.abs(Math.abs(q.a.s+q.l/2-g)-28)<6);if(level(q)&&near||(!q.over&&!q.off&&Q[i+1]&&TW.includes(i+2)&&level(q))){mount({...q},t,true);q.mt=1}});
+ for(const H of HEADS){let b=null;for(const q of Q){if(q.off||q.over||q.tw||q.end||Math.abs(q.dy)>.9||q.l<5)continue;const p=[q.x-q.nx*(W+5),q.z-q.nz*(W+5)],ah=(p[0]-H[0])*H.dir[0]+(p[1]-H[2])*H.dir[1];if(ah<9)continue;const d=Math.hypot(p[0]-H[0],p[1]-H[2])+Math.abs(hy(...p)-H[1])*.8+Math.abs(q.dy)*6;if(d<120&&(!b||d<b.d)&&q.y-hy(...p)<h+22)b={d,q}}if(b&&!(H.d<=b.d)){H.d=b.d;const q=b.q;q.mt=1;stairs({...q},t,h,1);H.door=RAMP.doors.at(-1)}}
+ let ls=-999;Q.forEach((q,i)=>{if(q.mt)return;const near=GS.some(g=>Math.abs(Math.abs(q.a.s+q.l/2-g)-28)<6);if(level(q)&&near||(!q.over&&!q.off&&Q[i+1]&&TW.includes(i+2)&&level(q))){mount({...q},t,true);q.mt=1}});
  // a stair house where the ground inside is not far below: beside every gate, and otherwise every quarter mile
  Q.forEach((q,i)=>{if(q.mt||!level(q)||q.a.s-ls<230&&!GS.some(g=>Math.abs(q.a.s-g)<60&&ls<g-60))return;const p=[q.x-q.nx*(W+5),q.z-q.nz*(W+5)];if(onRoad(...p,5)||q.y-hy(...p)>h+16)return;stairs({...q},t,h,1);q.st=1;ls=q.a.s});
  const id=RAMP.walk.length;RAMP.walk.push({id,outer:true,t,P:N.map((p,i)=>{const q=Q[Math.min(i,Q.length-1)];return{x:p.x,y:p.y,z:p.z,nx:q.nx,nz:q.nz,g:p.g,F:p.y,over:q.over}}),ridge:1})}
@@ -69,7 +72,15 @@ function hipRoof(x,y,z,w,d,r,h){const C=Math.cos(r),S=Math.sin(r),P=(u,v,Y)=>[x+
 // ---- the great stairs. Each is a list of points [x, y, z]: where two follow each other on one level there is a landing
 export const GREAT=[];
 const under=(x,z,r)=>{let m=hy(x,z);for(let i=0;i<8;i++)m=Math.min(m,hy(x+Math.cos(i*.785)*r,z+Math.sin(i*.785)*r));return m};
-export function greatStairs(list){for(const P of list||[]){GREAT.push(P);const W=13,H=W/2;
+export function greatStairs(list){for(const P of list||[]){GREAT.push(P);
+  {const H=HEADS.find(H=>H.P===P),e=P.at(-1);
+   // to the door in the wall: on over the rise, then a landing before it
+   if(H?.door){const{g,n}=H.door;{let a=null,lv=0;for(let k=P.length-2;k>=0&&!a;k--)if(Math.hypot(P[k][0]-e[0],P[k][2]-e[2])>1)a=P[k];for(let k=P.length-2;k>=0&&Math.abs(P[k][1]-e[1])<.05;k--)lv=Math.hypot(P[k][0]-e[0],P[k][2]-e[2]);const l=Math.hypot(e[0]-a[0],e[2]-a[2]),C=(e[0]-a[0])/l,S=(e[2]-a[2])/l,nd=Math.max(0,9.4-lv);let u=0;while(u<nd&&!inside(e[0]+C*(u+7),e[1]+1,e[2]+S*(u+7)))u+=.25;e[0]+=C*u;e[2]+=S*u;H.go=[lv,u]}const M=[g[0]-n[0]*8,g[1]+.02,g[2]-n[1]*8],d=Math.hypot(M[0]-e[0],M[2]-e[2])||1,k=Math.max(.5,Math.min(8,(d-Math.abs(M[1]-e[1])/.75)/2,d*.42)),q=(t,y)=>[e[0]+(M[0]-e[0])*t/d,y,e[2]+(M[2]-e[2])*t/d];H.len=d;const near=d<24,G9=[g[0]+n[0]*1.2,g[1]+.02,g[2]+n[1]*1.2];if(near){const D=Math.hypot(G9[0]-e[0],G9[2]-e[2]),c=Math.max(3,Math.abs(G9[1]-e[1])/.7+.5),t=(D-c-2.5)/D,s=(D-2.5)/D;P.push([e[0]+(G9[0]-e[0])*t,e[1],e[2]+(G9[2]-e[2])*t],[e[0]+(G9[0]-e[0])*s,G9[1],e[2]+(G9[2]-e[2])*s],G9)}else P.push(q(k,e[1]),q(d-k,M[1]),M,G9);e.R=Math.max(5.5,Math.min(8.6,H.go[0]+H.go[1]-.1));
+    // the hill is cut back under it
+    for(let k=P.length-(near?3:4);k<P.length;k++){const a=P[k-1],b=P[k],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,C=(b[0]-a[0])/l,S=(b[2]-a[2])/l,m=Math.max(1,Math.ceil(l/5));for(let i=0;i<m;i++){const t=(i+.5)/m,y=Math.min(a[1]+(b[1]-a[1])*i/m,a[1]+(b[1]-a[1])*(i+1)/m);pads.push([a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t,l/m/2+3,H8,C,-S,y-.1])}}}
+   // to the door of a castle: the landing goes right up to the wall, whatever is left between them
+   else{let a=null;for(let k=P.length-2;k>=0&&!a;k--)if(Math.hypot(P[k][0]-e[0],P[k][2]-e[2])>1)a=P[k];const l=Math.hypot(e[0]-a[0],e[2]-a[2]),C=(e[0]-a[0])/l,S=(e[2]-a[2])/l;let u=0;while(u<9&&!inside(e[0]+C*u,e[1]-.7,e[2]+S*u))u+=.25;if(u>.2&&u<9){const q=[e[0]+C*(u+.35),e[1],e[2]+S*(u+.35)];if(Math.abs(P.at(-2)[1]-e[1])<.02&&Math.hypot(P.at(-2)[0]-e[0],P.at(-2)[2]-e[2])>1)P[P.length-1]=q;else P.push(q)}}}
+  const W=13,H=W/2;
   // where the street lies lower than the first step, a few more steps lead down to it
   {const a=P[0],b=P.find(q=>Math.hypot(q[0]-a[0],q[2]-a[2])>1),l=Math.hypot(b[0]-a[0],b[2]-a[2]),C=(b[0]-a[0])/l,S=(b[2]-a[2])/l;let y=a[1];for(let k=0;k<14;k++){const x=a[0]-C*(k+.5)*.62,z=a[2]-S*(k+.5)*.62,g=Math.min(...[-1,0,1].map(e=>hy(x-S*e*(H-1),z+C*e*(H-1)))),g1=hy(x,z);if(y-g1<=.2)break;box(k%2?ST:LT,x,g-2,z,.64,y-g+2,W,-Math.atan2(S,C));if(y-g1<=.56)break;y-=.42}}for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)continue;const C=(b[0]-a[0])/l,S=(b[2]-a[2])/l,r=-Math.atan2(S,C),nx=-S,nz=C,p=(u,v,y)=>[a[0]+C*u+nx*v,y,a[2]+S*u+nz*v],dy=b[1]-a[1],q={a:{x:a[0],z:a[2],m:[nx,nz]},b:{x:b[0],z:b[2],m:[nx,nz]},l,nx,nz,r,sg:1},turn=k=>{const o=P[k-1],m=P[k],e=P[k+1];if(!o||!e)return false;const d1=Math.atan2(m[2]-o[2],m[0]-o[0]),d2=Math.atan2(e[2]-m[2],e[0]-m[0]);return Math.abs(Math.sin(d1-d2))>.05};
    const node=turn(i-1)||turn(i),foot=v=>{const g=[0,.5,1].map(k=>{const c=p(l*k,v,0);return hy(c[0],c[2])});return[Math.min(a[1]-5,g[0]-4,g[1]-5),Math.min(b[1]-5,g[2]-4,g[1]-5)]};
@@ -80,4 +91,4 @@ export function greatStairs(list){for(const P of list||[]){GREAT.push(P);const W
    // fire at the head and the foot of every flight
    if(Math.abs(dy)>.02)for(const e of[a,b])for(const s of[-1,1]){const x=e[0]+nx*s*(H+.5),z=e[2]+nz*s*(H+.5);{const y0=Math.min(e[1]-5,hy(x,z)-3);box(ST,x,y0,z,1.7,e[1]+1.9-y0,1.7,r)}soft(()=>{box(LT,x,e[1]+1.9,z,2,.24,2,r);cyl(IR,x,e[1]+2.14,z,.22,.6,.5,8,3);cyl(0xffb040,x,e[1]+2.6,z,.44,.05,1.2,6,5)});if(s>0)lamps.push([x,e[1]+3.6,z,0])}
    // a round platform where the way turns
-   if(turn(i)){{const y0=Math.min(b[1]-7,under(b[0],b[2],H+3)-4);cyl(ST,b[0],y0,b[2],H+2.6+(b[1]-y0)*.03,H+2.3,b[1]-2.6-y0,18);cyl(ST,b[0],b[1]-2.6,b[2],H+2.2,H+2.2,2.56,18)};soft(()=>cyl(LT,b[0],b[1]-.3,b[2],H+2.45,H+2.45,.24,18,0))}}}}
+   if(turn(i)){const H=b.R?b.R-2.3:W/2;{const y0=Math.min(b[1]-7,under(b[0],b[2],H+3)-4);cyl(ST,b[0],y0,b[2],H+2.6+(b[1]-y0)*.03,H+2.3,b[1]-2.6-y0,18);cyl(ST,b[0],b[1]-2.6,b[2],H+2.2,H+2.2,2.56,18)};soft(()=>cyl(LT,b[0],b[1]-.3,b[2],H+2.45,H+2.45,.24,18,0))}}}}
