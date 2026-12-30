@@ -4,6 +4,7 @@ import {CCX,CCZ,hy,sea,col,dead,wx,wz} from './core.js';
 import {PLACES} from './places.js';
 import {known,RANK,PAIRS} from './lore.js';
 import {GOODS} from './lines.js';
+import {PLACE9,TRADE9,HOUR9,TALK9,FRAME9,PAIR9,NOTICE,add9} from './voices.js';
 import {GEN,ROLEGEN,LOCGEN,SELLGEN,CRYGEN,DUOGEN,free,take,make} from './chatter.js';
 const PL=PLACES.filter(p=>p.k=='place'&&p.r<4).map(p=>({n:p.n.replace(/（.*）/,''),x:wx(p.px),z:wz(p.py),zone:p.zone||150,r:p.r})),D=(p,x,z)=>Math.hypot(p.x-x,p.z-z),at=n=>PL.find(p=>p.n==n);
 // ---- where am I
@@ -129,3 +130,6 @@ export const count=()=>Object.values(LOCAL).concat(Object.values(JOB),Object.val
 export const GN=g=>GOODS[g].n;
 
 DUO.push(...PAIRS2);
+add9(LOCAL,0,PLACE9);add9(JOB,0,TRADE9);add9(HOUR,0,HOUR9);DUO.push(...TALK9);GEN.push(...FRAME9);DUOGEN.push(...PAIR9);
+// a word in passing about the state you are in
+export const notice=(p,k)=>{who(p);return p.g=='isle'||!NOTICE[k]?null:fresh(NOTICE[k],p)};
