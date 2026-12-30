@@ -59,6 +59,7 @@ export const SPEC={
  ray:{m:'ray',n:'貫星狙擊砲',set:2,al:2,rate:1.3,auto:1,heavy:1,pel:1,spread:0,dmg:2600,prc:99,keep:1,ap:1,fall:[400,900],kick:.12,snd:'snipe',range:1500,shake:1.7},
  orb:{m:'orb',n:'能量聚爆砲',set:2,al:3,chg:3.2,rate:.18,heavy:1,pel:0,dmg:300,kick:.09,snd:'orb',range:900,shake:1.2},
  s1:{n:'電漿機砲',al:4,rate:.075,dmg:170,snd:'s1',m:0},s2:{n:'導引飛彈',al:4,rate:.75,dmg:3300,snd:'s2',m:0},s3:{n:'追蹤子母彈',al:4,rate:1.25,dmg:450,snd:'s3',m:0},m1:{n:'六管重機砲',al:4,rate:.07,dmg:240,snd:'gat',m:0},m2:{n:'肩射飛彈',al:4,rate:8,dmg:820,snd:'gl',m:0},m3:{n:'胸口光束',al:4,rate:.075,dmg:1350,snd:'beam',m:0},m4:{n:'重拳',al:4,rate:.9,dmg:9000,snd:'crash',m:0},
+ sword:{m:0,st:1,n:'長劍',rate:.36,snd:'swing',set:3,range:3},great:{m:0,st:1,n:'巨劍',rate:.8,snd:'swing',set:3,range:5},xbow:{m:0,st:1,n:'十字弓',rate:.6,snd:'bolt',set:3,range:90},bow:{m:0,st:1,n:'長弓',rate:.6,snd:'bolt',set:3,range:140},book:{m:0,st:1,n:'魔法書',rate:.5,snd:'gem',set:3,range:60},
  deep:{m:'shotgun',n:'霰彈槍',rate:.74,pel:14,spread:.088,dmg:26,prc:3,fall:[9,20],kick:.085,snd:'shotgun',pump:1,range:32,shake:1.1},
  pistol:{m:'pistol',n:'手槍',rate:.13,pel:1,spread:.007,dmg:40,kick:.026,snd:'pistol',mag:17,rel:1.35,range:260,shake:.4},
  rev:{m:'rev',n:'左輪手槍',rate:.4,pel:1,spread:.0025,dmg:200,prc:8,keep:.95,ap:1,heavy:1,kick:.1,snd:'rev',mag:6,rel:2.15,range:320,shake:1.2},

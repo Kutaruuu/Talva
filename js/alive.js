@@ -262,7 +262,7 @@ const SP={
  crab:{L:.22,H:.16,B:.1,W:.32,n:50,c:[0xd2502e,0xc86a3a],beach:1,lw:.03,hp:[.1,.12],head(){for(const z of[-.2,.2])blob(0xffffff,.17,.12,z,.07,.8,1)}}};
 Object.assign(SP,SP2,BUGS,BROOD,GOLEM);
 // the horses of the riders of the guard: bigger, with a cloth in the city's colours and a plate on the forehead. They stay out of sight until a rider needs one
-export const WARH=90;SP.warhorse={...SP.horse,n:0,herd:0,H:1.62,B:.72,W:.56,c:[0x4a3426,0x2c2320,0x6d4326,0xb8b0a4],fix(){box(0x2f4f6e,-.42,.72,0,.86,.95,.64,0,3);box(0x2f4f6e,.56,.8,0,.36,.86,.62,0,3);box(0xc9a24a,-.42,.7,0,.88,.08,.66,0,3);box(0xc9a24a,.56,.78,0,.38,.08,.64,0,3);box(0x5a3a22,.04,1.6,0,.6,.12,.5,0,2);box(0x5a3a22,-.26,1.68,0,.1,.22,.46,0,2);box(0x8d97a1,1.36,2.1,0,.5,.07,.2,0,3)}};
+export const WARH=104;SP.warhorse={...SP.horse,n:0,herd:0,H:1.62,B:.72,W:.56,c:[0x4a3426,0x2c2320,0x6d4326,0xb8b0a4],fix(){box(0x2f4f6e,-.42,.72,0,.86,.95,.64,0,3);box(0x2f4f6e,.56,.8,0,.36,.86,.62,0,3);box(0xc9a24a,-.42,.7,0,.88,.08,.66,0,3);box(0xc9a24a,.56,.78,0,.38,.08,.64,0,3);box(0x5a3a22,.04,1.6,0,.6,.12,.5,0,2);box(0x5a3a22,-.26,1.68,0,.1,.22,.46,0,2);box(0x8d97a1,1.36,2.1,0,.5,.07,.2,0,3)}};
 const BEAST=`attribute float p,k;attribute vec4 aA;attribute vec4 aB;
  void turn(inout vec3 v,inout vec3 n,vec2 o,float a){float c=cos(a),s=sin(a);v.xy=o+mat2(c,s,-s,c)*(v.xy-o);n.xy=mat2(c,s,-s,c)*n.xy;}
  void pose(inout vec3 v,inout vec3 n,float T){float act=aA.x,t=T*aB.x+aA.y*40.,g=0.;if(act>.5){float s=sin(t*8.)*.55*min(1.4,aB.x);if(p==1.||p==4.)turn(v,n,vec2(v.x>0.?aB.z:-aB.z,aB.w),s);if(p==2.||p==3.)turn(v,n,vec2(v.x>0.?aB.z:-aB.z,aB.w),-s);v.y+=abs(sin(t*8.))*.03*aB.w+aB.y*abs(sin(t*4.))*.3;}

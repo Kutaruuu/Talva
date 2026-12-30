@@ -6,7 +6,7 @@ import {Z} from './mode.js';
 import * as SFX from './sfx.js';
 //            clouds, fog, rain, thunder
 const KIND={clear:[0,0,0,0],grey:[.75,.12,0,0],mist:[.6,.9,0,0],rain:[.9,.45,.7,0],storm:[1,.6,1,1]},SLOT=300,EASE=45;
-const h1=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},kindOf=s=>{const h=h1(s);return h<.5?'clear':h<.63?'grey':h<.75?'mist':h<.93?'rain':'storm'};
+const h1=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},kindOf=s=>{const h=h1(s);return h<.24?'clear':h<.3?'grey':h<.37?'mist':h<.52?'rain':'storm'};
 export const PICK=['','clear','grey','mist','rain','storm'];
 export const WX={c:0,f:0,r:0,s:0,snow:0,ug:0,flash:0,kind:'clear',force:null,cover:false,note(){return Math.random()<.55?'':WX.s>.6&&WX.r>.4?'storm':WX.r>.25?WX.snow>.5?'snowing':'rain':WX.f>.6?'mist':''}};
 export const skyAt=(now=Date.now())=>{const t=now/1000,s=Math.floor(t/SLOT),k=Math.min(1,(t-s*SLOT)/EASE),e=k*k*(3-2*k),a=KIND[kindOf(s-1)],b=KIND[kindOf(s)];return[b.map((v,i)=>a[i]+(v-a[i])*e),kindOf(s)]};

@@ -1,7 +1,15 @@
 // The signs on the buttons and weapon slots: plain silhouettes on a 48 by 48 field, all drawn here.
+import {SIGN} from './steel.js';
 const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,p=d=>`<path d="${d}"/>`,h=d=>`<path fill-rule="evenodd" d="${d}"/>`,l=(d,w=3)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const mis=(x,y,s,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0-13q5 5 5 11v10l5 6v4l-6-2H-4l-6 2v-4l5-6V-2q0-6 5-11z"/></g>`;
 const D={
+ sword:p('M41 4l3 3-3 9-21 21-6-6L35 10z')+p('M9 28l11 11-3 3-4-4-5 6-4-4 6-5-4-4z'),
+ great:p('M42 3l3 3-2 11-19 19-9-9L34 8z')+p('M8 23l17 17-3 3-6-6-7 8-6-6 8-7-6-6z')+p('M20 25l3 3 14-15-3-3z'),
+ xbow:p('M22 12h4v32h-4z')+l('M4 20C10 9 38 9 44 20',4)+l('M4 20L24 30 44 20',2)+p('M24 2l4 8h-8z'),
+ bow:l('M14 4C38 10 38 38 14 44',4)+l('M14 4v40',1.8)+l('M6 24h34',2.6)+p('M46 24l-9-5v10z'),
+ book:h('M4 10c8-4 14-3 18 1v30c-4-4-10-5-18-1zM44 10c-8-4-14-3-18 1v30c4-4 10-5 18-1zM33 17l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z'),
+ horse:h('M14 44c0-9 4-13 4-18l-8 5-5-5 11-14 3-8 5 5c10 1 17 9 17 21v14H26c0-6 5-8 5-13-4 4-9 6-9 13zM21 15a2 2 0 1 0 .1 0z'),
+ ...Object.fromEntries(Object.entries(SIGN).map(([k,d])=>['sp_'+k,h(d)])),
  // machines
  gat:p('M3 19h9l3-4h9v3h20v3H24v2h22v3H24v2h20v3H24v3h-9l-3-4H3z')+p('M10 32h9l-3 10H8z'),
  pods:mis(12,24,.86,0)+mis(24,18,.98,0)+mis(36,24,.86,0)+p('M6 40h36v4H6z'),
