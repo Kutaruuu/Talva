@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.19.1';
+export const VERSION='3.20.0';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.20.0','12/30','潘朵拉監獄','西側山脊上的城堡改建成監獄，底下挖了很深的地牢','被護衛軍擊倒的通緝犯會被關進去','監獄四周起了霧'],
 ['3.19.1','12/30','城牆與階梯修正','走在城牆轉角不會再掉下去','南門旁的大階梯移開，不再擋路','懲戒者更危險了'],
 ['3.19.0','12/30','高塔','星月城重蓋，比以前高得多，越往上越細，可以一路走到最頂端','各地的城堡和塔樓都有了更立體的牆面','居民和士兵沒那麼容易摔死了'],
 ['3.18.0','12/30','更多人想跟你說話','居民和士兵多了幾百句新的話，也會注意到你的樣子','醒來時不會再卡在房子裡','不會再有人莫名其妙摔死，然後算在你頭上','遊戲裡的說明變少了，剩下的自己去發現'],
