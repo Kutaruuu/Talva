@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {Buf,into,soft,tube,blob} from './core.js';
 const H=.82,UA=.335,FA=.33,DN=new T.Vector3(0,-1,0),TAU=6.28319,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ez=(a,b,d,r)=>a+(b-a)*(1-Math.exp(-d*r));
-export const ACT={kneel:1,slide:2,run:4,air:8,aim:16,reload:32,jet:64,mask:128,lit:256,chop:512,eat:1024,look:2048,ride:4096};
+export const ACT={kneel:1,slide:2,run:4,air:8,aim:16,reload:32,jet:64,mask:128,lit:256,chop:512,eat:1024,look:2048,ride:4096,fistR:8192,fistL:16384};
 const LIMB=new Map();
 const limbs=(A,K)=>{const k=A+'/'+K;if(!LIMB.has(k)){if(LIMB.size>120)LIMB.clear();const g=f=>into(new Buf(200),()=>soft(f)).geo();LIMB.set(k,[g(()=>tube(A,[[0,.03,0],[0,-UA,0]],.1,.08,6,3)),g(()=>{tube(A,[[0,.02,0],[0,-FA*.8,0]],.08,.066,6,3);blob(K,0,-FA,0,.075,1,1,3,.05)})])}return LIMB.get(k)};
 const S=new T.Vector3(),E=new T.Vector3(),G=new T.Vector3(),D=new T.Vector3(),N=new T.Vector3(),Q=new T.Quaternion();
@@ -29,6 +29,7 @@ export function rig(p,geo,mat,c){const base=geo.attributes.position.array,g=new 
   if(chop&&!axe){axe=c.axe?.();if(axe)p.m.add(axe)}if(axe)axe.visible=chop;
   let swing=0;if(chop){const k=(q.t/.52)%1;swing=k<.3?k/.3*1.1:k<.46?1.1-(k-.3)/.16*2.3:-1.2+(k-.46)/.54*1.2}
   if(armed){const e=q.aim*(1-q.rl),r=q.run*(1-q.aim)*(1-q.rl),pt=(a[3]||p.o?.[1]||0);up(0,1.38,0,gm.position);gm.position.x+=(-.13*e-.04*r)*bx;gm.position.y+=(.3*e-.08*r-.03*q.rl+.015*Math.sin(q.ph*2)*q.amp)*by;gm.position.z+=.07*q.kk+.05*e;gm.rotation.set(pt*(1-.7*r)-.32*r+.28*q.rl+q.kk*.1,.55*r,.2*q.rl+.12*r);if(gm.userData.st&&gm.userData.st!='book'&&gm.userData.st.length>4||gm.userData.st=='sword'){gm.rotation.x-=1.3*q.kk;gm.rotation.y+=(q.kn9||1)*.8*q.kk}gm.updateMatrix()}
+  {const f=b&24576;if(f&&f!=q.pb){q.pt=.3;q.ps=f&8192?1:-1}q.pb=f;q.pt=Math.max(0,(q.pt||0)-d);q.pg=q.pt>0?.7:Math.max(0,(q.pg||0)-d)}
   for(const l of L){const s=l.s,o=l;let x=s*.34,y=.86,z=-.05;const w=Math.sin(q.ph)*s;
    if(sw){const u=q.ph*.7+(s>0?0:Math.PI);x=s*.3;y=1.42+Math.cos(u)*.56;z=-Math.sin(u)*.5}
    else if(fl){const f=cl(q.v*.12);x=s*(.5-.2*f);y=s>0?1.1+.95*f:1-.1*f;z=s>0?-.15*f:.12}
@@ -38,7 +39,8 @@ export function rig(p,geo,mat,c){const base=geo.attributes.position.array,g=new 
    else if(on(ACT.look)){x=s*.1;y=1.68;z=-.31}
    else if(it&&s>0){const f=it-1==5;x=.24;y=(f?1.3:1.16)+.012*Math.sin(q.t*2)+Math.abs(w)*.03*q.amp;z=-.42;if(on(ACT.eat)){x=.05;y=1.52+.012*Math.sin(q.t*22);z=-.27}}
    if(q.th>0&&s>0&&!armed){const k=1-q.th/.42,m=cl(k/.3),n=cl((k-.3)/.3);x=.34-.12*n;y=1.2+.45*m-.35*n;z=.25*m*(1-n)-.7*n}
-   if(armed){const gp=gm.userData.grip?.[s>0?0:1]||[s*.1,-.2,-.4];G.set(...gp);if(s<0&&q.rl>.05){const k=(q.t*1.5)%1,m=Math.sin(k*Math.PI);G.y-=.34*m*q.rl;G.z+=.24*m*q.rl;G.x+=.06*m}G.applyMatrix4(gm.matrix);l.x=l.y=NaN}
+   if(q.pg>0&&!armed&&!chop){const u=q.pt>0&&q.ps==s?1-q.pt/.3:0,k=Math.sin(Math.min(1,u*1.25)*Math.PI);x=s*(.17-.1*k);y=1.24+.14*k;z=-.3-.42*k;l.x=x;l.y=y;l.z=z}
+   if(armed){const gp=gm.userData.grip?.[s>0?0:1]||[s*.1,-.2,-.4];G.set(...gp);if(s>0&&(gm.userData.st=='book'||gm.userData.st=='ball')){G.z-=.36*q.kk;G.y+=.16*q.kk;G.x-=.16*q.kk}if(s<0&&q.rl>.05){const k=(q.t*1.5)%1,m=Math.sin(k*Math.PI);G.y-=.34*m*q.rl;G.z+=.24*m*q.rl;G.x+=.06*m}G.applyMatrix4(gm.matrix);l.x=l.y=NaN}
    else{const k=1-Math.exp(-d*(chop||q.th>0||sw||mv?26:12));l.x=Number.isFinite(l.x)?l.x+(x-l.x)*k:x;l.y=Number.isFinite(l.y)?l.y+(y-l.y)*k:y;l.z=Number.isFinite(l.z)?l.z+(z-l.z)*k:z;up(l.x,l.y,l.z,G)}
    // shoulder, elbow, hand
    up(s*.27,1.41,0,S);const lu=UA*by,lf=FA*by;D.subVectors(G,S);let r=D.length();const mx=(lu+lf)*.995;if(r>mx){G.copy(S).addScaledVector(D,mx/r);r=mx}D.divideScalar(r||1);const u=(lu*lu-lf*lf+r*r)/(2*(r||1)),v=Math.sqrt(Math.max(0,lu*lu-u*u));N.set(s*.55,-.75,.5);N.addScaledVector(D,-N.dot(D)).normalize();E.copy(S).addScaledVector(D,u).addScaledVector(N,v);put(l.a,S,E,UA);put(l.b,E,G,FA);
