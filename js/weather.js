@@ -7,6 +7,7 @@ import * as SFX from './sfx.js';
 //            clouds, fog, rain, thunder
 const KIND={clear:[0,0,0,0],grey:[.75,.12,0,0],mist:[.6,.9,0,0],rain:[.9,.45,.7,0],storm:[1,.6,1,1]},SLOT=300,EASE=45;
 const h1=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},kindOf=s=>{const h=h1(s);return h<.5?'clear':h<.63?'grey':h<.75?'mist':h<.93?'rain':'storm'};
+export const PICK=['','clear','grey','mist','rain','storm'];
 export const WX={c:0,f:0,r:0,s:0,snow:0,ug:0,flash:0,kind:'clear',force:null,cover:false,note(){return Math.random()<.55?'':WX.s>.6&&WX.r>.4?'storm':WX.r>.25?WX.snow>.5?'snowing':'rain':WX.f>.6?'mist':''}};
 export const skyAt=(now=Date.now())=>{const t=now/1000,s=Math.floor(t/SLOT),k=Math.min(1,(t-s*SLOT)/EASE),e=k*k*(3-2*k),a=KIND[kindOf(s-1)],b=KIND[kindOf(s)];return[b.map((v,i)=>a[i]+(v-a[i])*e),kindOf(s)]};
 // what it does to the light. Called at the end of light()
@@ -27,11 +28,11 @@ export function weather(S,X){const{P,SET,cam}=X,N=32,CELL=1.5,D=new Float32Array
  let at=0,far=0;const look=(i,wx,wz)=>{D[i]=P.ug?P.y-3:X.floor((wx+.5)*CELL,(wz+.5)*CELL,5000);ST[i*2]=wx;ST[i*2+1]=wz};
  function roofs(){const px=Math.floor(cam.position.x/CELL),pz=Math.floor(cam.position.z/CELL),m=v=>((v%N)+N)%N;let n=small?26:64,ch=0;for(let k=0;k<N*N&&n>0;k++){const i=(at+k)%(N*N),wx=px+((m((i%N)-px)+N/2)%N)-N/2,wz=pz+((m((i/N|0)-pz)+N/2)%N)-N/2;if(ST[i*2]!=wx||ST[i*2+1]!=wz){look(i,wx,wz);n--;ch=1}else if(k<4){look(i,wx,wz);n--;ch=1}}at=(at+4)%(N*N);if(ch)tex.needsUpdate=true;const h=D[m(pz)*N+m(px)];WX.cover=h>cam.position.y+.4}
  let t=0,bolt=-1,boomT=0,fog9=0,c9=0;
- function tick(d,inn){t+=d;const off=!SET.wx||Z.on,[v,kind]=WX.force?[KIND[WX.force],WX.force]:skyAt(X.clock()),E=1-Math.exp(-d*(off||WX.force?1.4:.8));WX.kind=off?'clear':kind;['c','f','r','s'].forEach((k,i)=>{WX[k]+=((off?0:v[i])-WX[k])*E;if(WX[k]<.002&&(off||!v[i]))WX[k]=0});
+ function tick(d,inn){t+=d;const set=WX.force||PICK[X.pick()],off=!set&&Z.on,[v,kind]=set?[KIND[set],set]:skyAt(X.clock()),E=1-Math.exp(-d*(off||set?1.4:.8));WX.kind=off?'clear':kind;['c','f','r','s'].forEach((k,i)=>{WX[k]+=((off?0:v[i])-WX[k])*E;if(WX[k]<.002&&(off||!v[i]))WX[k]=0});
   // the far north gets snow; over the desert it hardly ever comes down
   const g=col(P.x,P.z);let wh=0;for(const[a,b]of[[0,0],[130,0],[-130,0],[0,130],[0,-130],[90,90],[-90,-90],[90,-90],[-90,90]]){const q=col(P.x+a,P.z+b);if(q[2]>168)wh++}const dry=g[0]-g[2]>70?.25:1;WX.snow+=((wh>3?1:0)-WX.snow)*Math.min(1,d*.7);WX.dry=(WX.dry??1)+(dry-(WX.dry??1))*Math.min(1,d*.5);
   if(Math.abs(WX.f-fog9)>.0015){fog9=WX.f;X.fog()}if(Math.abs(WX.c-c9)>.02||WX.c==0&&c9>0){c9=WX.c;X.light()}
-  const wetIn=P.swim&&cam.position.y<0||P.cave,r=wetIn?0:P.ug?SET.wx&&!Z.on?.3:0:WX.r*WX.dry,on=r>.03;R.visible=on;Q.visible=on&&WX.snow<.5;
+  const wetIn=P.swim&&cam.position.y<0||P.cave,r=wetIn?0:P.ug?!Z.on?.3:0:WX.r*WX.dry,on=r>.03;R.visible=on;Q.visible=on&&WX.snow<.5;
   if(on){roofs();gR.instanceCount=Math.round(MAX*Math.min(1,SET.fx)*Math.min(1,r));gS.instanceCount=Math.round(NS*Math.min(1,SET.fx)*Math.min(1,r));U.t.value=t%3600;U.eye.value.copy(cam.position);U.snow.value=P.ug?0:WX.snow>.5?1:0;U.lum.value=P.ug?.55:Math.max(.22,1-.8*X.night())+WX.flash*.8;const w=P.ug?0:1.4+3.6*WX.s;U.wind.value.set(w*.9,w*.42)}
   SFX.rain(on&&WX.snow<.5?r*(P.ug?.5:1):0,WX.cover&&!P.ug||inn);
   // lightning, and the thunder after it. The time of each is in the clock as well
