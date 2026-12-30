@@ -1,7 +1,7 @@
 // Shared state: the height grid, colliders and the custom building material.
 import {VERSION} from './version.js';
 import * as T from 'three';
-import {D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
+import {ARM,D as DM,FU,glsl,glslOf,gone,depthM} from './field.js';
 export const N=2560,C=6,O=-7500,V=560,SZ=N*C;
 export const wx=x=>(x-1000)*C,wz=y=>(y-1250)*C;
 // the middle of the capital, and how far the city reaches
@@ -58,6 +58,8 @@ const near=(x,z)=>cells.get(key(Math.floor(x/CS),Math.floor(z/CS)));
 function topAt(o,x,z,e){const dx=x-o.x,dz=z-o.z;if(o.r!==undefined){const d=Math.hypot(dx,dz);return d>o.r+e?null:o.y1+(o.k?o.k*Math.max(0,1-d/o.r):0)}
  const u=Math.abs(dx*o.c-dz*o.s),v=Math.abs(dx*o.s+dz*o.c);return u>o.w+e||v>o.d+e?null:o.y1+(o.k?o.k*Math.max(0,1-v/o.d):0)}
 export const STEP=.65;
+// the lowest ground under the rim of something round: feet go down to there, whatever the slope
+export const lowest=(x,z,r)=>{let m=hy(x,z);for(let i=0;i<14;i++)for(const k of[.55,1.05])m=Math.min(m,hy(x+Math.cos(i*.4488)*r*k,z+Math.sin(i*.4488)*r*k));return m};
 export const unadd=L=>{const S=new Set(L);for(const[k,q]of cells)if(q.some(o=>S.has(o)))cells.set(k,q.filter(o=>!S.has(o)))};
 export const around=(x,z,R)=>{const o=new Set();for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((z-R)/CS);j<=Math.floor((z+R)/CS);j++)for(const q of cells.get(key(i,j))||[])o.add(q);return o};
 // ---- masonry. A collider is not a lump: big ones have walls of a certain thickness, floors at every storey and a roof; small ones are solid
@@ -114,7 +116,7 @@ export const lamps=[];                                     // [x,y,z,indoors] ev
 const HT={value:null};export const groundTex=()=>{const t=new T.DataTexture(G.H,N,N,T.RedIntegerFormat,T.UnsignedShortType);t.internalFormat='R16UI';t.unpackAlignment=2;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;HT.value=t};
 const LIE=`uniform highp usampler2D hT;float gH(vec2 p){vec2 u=(p-vec2(${O.toFixed(1)}))/${C.toFixed(1)}-.5;ivec2 i=ivec2(floor(u));vec2 f=u-vec2(i);float a=float(texelFetch(hT,i,0).r),b=float(texelFetch(hT,i+ivec2(1,0),0).r),c=float(texelFetch(hT,i+ivec2(0,1),0).r),d=float(texelFetch(hT,i+ivec2(1,1),0).r),h;
  if(((i.x+i.y)&1)==1)h=f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);else h=f.y>f.x?a+(c-a)*f.y+(d-c)*f.x:a+(b-a)*f.x+(d-b)*f.y;return(h/65535.*1.6-.2)*${V.toFixed(1)};}`;
-export function patch(m,whole){const nw=whole==3,lie=whole==4,ck='p'+(+whole||0);if(nw||lie)whole=0;m.customProgramCacheKey=()=>ck;m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
+export function patch(m,whole){const nw=whole==3,lie=whole==4,ck='p'+(+whole||0);if(nw||lie)whole=0;ARM.L.add(m);m.addEventListener('dispose',()=>ARM.L.delete(m));m.customProgramCacheKey=()=>ck+(ARM.v?'x':'');m.userData.dm=!whole&&!nw;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.night=G.U.night;s.uniforms.burn=G.U.burn;
  if(lie){s.uniforms.hT=HT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LIE).replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w9=instanceMatrix*vec4(transformed,1.);transformed.y+=(gH(w9.xz)-instanceMatrix[3].y+max(0.,distance(w9.xyz,cameraPosition)-150.)*.0016)/length(instanceMatrix[1].xyz);}')}s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float m;varying float vM;varying vec3 vP,vN;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vM=mod(m,8.);vec4 q_=vec4(transformed,1.);vec3 n_=objectNormal;
  #ifdef USE_INSTANCING
@@ -127,7 +129,7 @@ export function patch(m,whole){const nw=whole==3,lie=whole==4,ck='p'+(+whole||0)
  ${whole?'':nw?glslOf(true):glsl}
  float rm_=0.;vec3 rn_;`)
  .replace('#include <color_fragment>',`#include <color_fragment>
- ${whole?'':HOLE}
+ ${whole||!ARM.v?'':HOLE}
  {float D=length(vP-cameraPosition),F=smoothstep(420.,90.,D);vec3 n=normalize(vN);vec2 t=normalize(vec2(-n.z,n.x)+1e-4);float u=dot(vP.xz,t),v=vP.y;
  if(rm_>.5);else if(vM<.5){if(abs(n.y)>.7){u=vP.x;v=vP.z;}float r=floor(v/.62);vec2 b=vec2(u/1.35+.5*mod(r,2.),v/.62);vec2 f=fract(b);float e=min(min(f.x,1.-f.x)*2.1,min(f.y,1.-f.y));
   diffuseColor.rgb*=mix(1.,(.86+.24*hs(floor(b)))*mix(.66,1.,smoothstep(.02,.1,e)),F);diffuseColor.rgb*=.9+.2*hs(floor(vP.xz/7.)+floor(v/6.));}
@@ -165,15 +167,19 @@ const VOID={quad(){},tri(){},n:0};export const ghost=f=>{const a=one,o=hard;one=
 const KINDS9=new Map();export function many(key,shape,x,y,z,r,near=0,lite=null){let k=KINDS9.get(key);if(!k)KINDS9.set(key,k={shape,lite,near,L:[]});k.L.push([x,y,z,r])}
 export function manyMeshes(S,quiet){const M=mat(),o=new T.Object3D();for(const k of KINDS9.values()){const mk=(f,from,near)=>{const m=new T.InstancedMesh(quiet(()=>into(new Buf(4000),f)).geo(),M,k.L.length);k.L.forEach(([x,y,z,r],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;if(from)m.userData.from=from;if(near)m.userData.near=near;S.add(m)};mk(k.shape,0,k.near);if(k.lite)mk(k.lite,k.near-6,0)}KINDS9.clear()}
 const phys=()=>hard===2||(hard&&!one);
-const CELL=520;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,i=Math.floor(x/CELL),j=Math.floor(z/CELL),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*CELL;b.z=(j+.5)*CELL}return b};
-export function trim(c,far){for(const t of trims){const D=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9),lo=t.m.userData.big;if(lo&&t.m.geometry)t.m.geometry.setDrawRange(0,D>(t.lo?560:620)?(t.lo=1,lo):(t.lo=0,Infinity))}for(const t of statics)if(!t.m.userData.f&&t.m.userData.big&&t.m.geometry){const D=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9);t.m.geometry.setDrawRange(0,D>(t.lo?900:980)?(t.lo=1,t.m.userData.big):(t.lo=0,Infinity))}for(const t of trims)t.m.visible=Math.hypot(c.x-t.x,c.z-t.z,c.y*.9)<far*(t.m.visible?1.14:1)}
+const CELL=520,CELF=260;const regs=new Map(),fine=new Map(),trims=[];const reg=(x,z,d)=>{if(one)return one;const m=d?fine:regs,Q=d?CELF:CELL,i=Math.floor(x/Q),j=Math.floor(z/Q),k=i*999+j;let b=m.get(k);if(!b){m.set(k,b=new Buf(6000));b.x=(i+.5)*Q;b.z=(j+.5)*Q}return b};
+// how much of a district is drawn: its triangles lie sorted from large to small, and what would be thinner than a dot at this distance is left off
+const TD=[90,140,200,280,380,520,720,1000,1400],TZ9=TD.map(d=>d*.0021);
+export function trim(c,far){for(const t of statics){const cut=t.m.userData.cut;if(!cut)continue;const h=t.m.userData.f?CELF/2:CELL/2,dx=Math.max(0,Math.abs(c.x-t.x)-h),dz=Math.max(0,Math.abs(c.z-t.z)-h),D=Math.hypot(dx,dz,Math.max(0,c.y-170)*.9);t.m.zk=D;let k=0;while(k<TD.length&&D>TD[k]*(k<(t.k|0)?.94:1.04))k++;if(k!==t.k){t.k=k;t.m.userData.dr=k?cut[k-1]:Infinity;t.m.geometry.setDrawRange(0,t.m.userData.dr)}if(t.m.userData.f)t.m.visible=t.m.userData.dr>0&&D<far*(t.m.visible?1.14:1)}}
+function sized(g){const p=g.attributes.position.array,n=p.length/9,B=Array.from({length:TZ9.length+1},()=>[]);for(let i=0;i<n;i++){const o=i*9,a=p[o+3]-p[o],b=p[o+4]-p[o+1],c=p[o+5]-p[o+2],d=p[o+6]-p[o],e=p[o+7]-p[o+1],f=p[o+8]-p[o+2],A2=Math.hypot(b*f-c*e,c*d-a*f,a*e-b*d),l=Math.sqrt(Math.max(a*a+b*b+c*c,d*d+e*e+f*f,(a-d)**2+(b-e)**2+(c-f)**2))||1,s=Math.min(Math.sqrt(A2/2),A2/l*3);let k=TZ9.length;while(k>0&&s<TZ9[k-1])k--;B[k].push(i)}
+ const O=[],cut=[];for(let k=TZ9.length;k>=0;k--){for(const i of B[k])O.push(i);if(k>0)cut[k-1]=O.length*3}for(const k in g.attributes){const at=g.attributes[k],s=at.itemSize*3,src=at.array,dst=new src.constructor(src.length);for(let i=0;i<n;i++)dst.set(src.subarray(O[i]*s,O[i]*s+s),i*s);at.array=dst}return cut}
 export const statics=[];                                   // every merged mesh of built things, so parts can be knocked out later
 export const into=(b,f)=>{one=b;f();one=null;return b};
 // the large triangles of a shape first, the small ones (sides of frames, edges of beams) after them: from a distance, and for shadows, only the first part is drawn
 export function bigFirst(g,A){const p=g.attributes.position.array,n=p.length/9,L=[],R=[];for(let i=0;i<n;i++){const o=i*9,a=p[o+3]-p[o],b=p[o+4]-p[o+1],c=p[o+5]-p[o+2],d=p[o+6]-p[o],e=p[o+7]-p[o+1],f=p[o+8]-p[o+2];(Math.hypot(b*f-c*e,c*d-a*f,a*e-b*d)/2>A?L:R).push(i)}
  const O=L.concat(R);for(const k in g.attributes){const at=g.attributes[k],s=at.itemSize*3,src=at.array,dst=new src.constructor(src.length);for(let i=0;i<n;i++)dst.set(src.subarray(O[i]*s,O[i]*s+s),i*s);at.array=dst}return L.length*3}
-export const shadeBig=(m,k)=>{m.onBeforeShadow=(r,o,c,s,g)=>g.setDrawRange(0,k);m.onAfterShadow=(r,o,c,s,g)=>g.setDrawRange(0,Infinity);return m};
-export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const g9=b.geo(),big=bigFirst(g9,d?.32:.9),m=new T.Mesh(g9,M);if(!d)shadeBig(m,big);m.userData.big=big;m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});if(d)trims.push({m,x:b.x,z:b.z})}q.clear()}}
+export const shadeBig=(m,k)=>{m.onBeforeShadow=(r,o,c,s,g)=>g.setDrawRange(0,k);m.onAfterShadow=(r,o,c,s,g)=>g.setDrawRange(0,m.userData.dr??Infinity);return m};
+export function flush(scene){const M=mat();for(const[q,d]of[[regs,0],[fine,1]]){for(const b of q.values()){const g9=b.geo(),cut=sized(g9),big=cut[4],m=new T.Mesh(g9,M);m.userData.cut=cut;if(!d)shadeBig(m,big);m.userData.big=big;m.castShadow=!d;m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.st=1;m.userData.f=d;scene.add(m);statics.push({m,x:b.x,z:b.z,R:540});}q.clear()}}
 export function box(c,x,y,z,w,h,d,r=0,m=0,tx=1,tz=1){if(phys()&&w>.3&&d>.3&&h>.24&&m!=4&&!(Math.min(w,d)<.75&&h>2&&m==3)){const o=solid(x,z,w*(1+tx)/2,d*(1+tz)/2,r,y,y+h);if(tx!=1||tz!=1)o.bt=[y,h,2/(1+tx),2*tx/(1+tx),2/(1+tz),2*tz/(1+tz)]}rank(Math.min(w,d,h),m,x,z);const B=reg(x,z,w<5.6&&d<5.6&&h<5.6),C=Math.cos(r),S=Math.sin(r),p=(u,v,Y)=>[x+u*C+v*S,Y,z-u*S+v*C];w/=2;d/=2;const t=y+h,a=[p(-w,-d,y),p(w,-d,y),p(w,d,y),p(-w,d,y)],b=[p(-w*tx,-d*tz,t),p(w*tx,-d*tz,t),p(w*tx,d*tz,t),p(-w*tx,d*tz,t)];
  for(let i=0;i<4;i++){const j=(i+1)%4;B.quad(a[j],a[i],b[i],b[j],c,m)}B.quad(b[3],b[2],b[1],b[0],c,m);BI=0}
 export function cyl(c,x,y,z,r0,r1,h,n=8,m=0,cap=1,dx=0,dz=0){if(phys()&&Math.max(r0,r1)>.16&&h>.24){const R=Math.max(r0,r1),lean=Math.hypot(dx,dz);if(r1<r0*.4&&!lean)post(x,z,r0,y-.3,y,h);else if(lean>1){const n=Math.ceil(lean/Math.max(.6,R*.5));for(let i=0;i<n;i++){const t=(i+.5)/n;post(x+dx*t,z+dz*t,Math.max(.2,r0+(r1-r0)*t),y+h*i/n,y+h*(i+1)/n)}}else if(Math.abs(r0-r1)>.7){const n=Math.min(30,Math.max(2,Math.ceil(Math.max(Math.abs(r0-r1)/.55,h/9))));for(let i=0;i<n;i++){const o=post(x+dx/2,z+dz/2,r0+(r1-r0)*(i+(r1<r0?.35:.65))/n,y+h*i/n,y+h*(i+1)/n);o.tp=[y,h,r0/o.r,r1/o.r];o.sl=1}}else{const o=post(x+dx/2,z+dz/2,R*.98,y,y+h);if(Math.abs(r0-r1)>.12)o.tp=[y,h,r0/(R*.98),r1/(R*.98)];if(n<13)o.fc=Math.cos(Math.PI/n)}}plainRank();if(Math.max(r0,r1)<.6)BI+=1;const B=reg(x,z),a=[],b=[];for(let i=0;i<n;i++){const t=i/n*6.28319;a.push([x+Math.cos(t)*r0,y,z+Math.sin(t)*r0]);b.push([x+dx+Math.cos(t)*r1,y+h,z+dz+Math.sin(t)*r1])}
@@ -212,6 +218,7 @@ export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMa
  FR.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const L=[0,1,2,3].map(i=>FR.planes[i]);let F2=null;if(sd){sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun);F2=sun.shadow.getFrustum().planes}
  const[a,b,c,d]=L,ax=a.normal.x,ay=a.normal.y,az=a.normal.z,ac=a.constant,bx=b.normal.x,by=b.normal.y,bz=b.normal.z,bc=b.constant,cx=c.normal.x,cy=c.normal.y,cz=c.normal.z,cc=c.constant,dx=d.normal.x,dy=d.normal.y,dz=d.normal.z,dc=d.constant;thin.all=thin.out=0;
  for(const m of crowds){const n=m.count;if(!m.visible||!n||m.parent!==S)continue;const h=book(m);if(!h.big)continue;
+  if(m.userData.near||m.userData.from){if(!m.boundingSphere)m.computeBoundingSphere();const s=m.boundingSphere;m.zk=Math.max(0,Math.hypot(s.center.x-x,s.center.y-y,s.center.z-z)-s.radius)}
   // a whole crowd out of sight costs nothing: the library passes over it by itself
   if(m.frustumCulled&&(!sd||m.userData.near)){SPH.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);if(m.userData.near&&Math.hypot(SPH.center.x-x,SPH.center.y-y,SPH.center.z-z)-SPH.radius>m.userData.near){back.push(m,m.instanceMatrix,m.instanceColor,n);m.visible=false;continue}if(!sd&&!FR.intersectsSphere(SPH))continue}
   if(h.seen!=turn){h.seen=turn;const p=h.p,A=m.instanceMatrix.array,B=h.at?.array,C=m.instanceColor?.array,D=h.ct?.array,k2=K*h.w,nr=m.userData.near||1e9,fm=m.userData.from||0,M=m.matrixWorld.elements,mx=M[12],my=M[13],mz=M[14],cs=sd&&m.castShadow;let k=0;
@@ -221,4 +228,7 @@ export function paint(R,S,cam,sun,far=0,q=1){lean(S);const sd=!!(sun&&R.shadowMa
     if(!ok)continue;if(!B){k=n;break}const s=i*16,t=k*16;for(let j=0;j<16;j++)B[t+j]=A[s+j];if(D){D[k*3]=C[i*3];D[k*3+1]=C[i*3+1];D[k*3+2]=C[i*3+2]}k++}
    h.k=k;if(k&&B){h.at.clearUpdateRanges();h.at.addUpdateRange(0,k*16);h.at.needsUpdate=true;if(D){h.ct.clearUpdateRanges();h.ct.addUpdateRange(0,k*3);h.ct.needsUpdate=true}}}
   thin.all+=n*h.t;thin.out+=h.k*h.t;back.push(m,m.instanceMatrix,m.instanceColor,n);if(h.k){if(h.at)m.instanceMatrix=h.at;if(h.ct)m.instanceColor=h.ct;m.count=h.k}else m.visible=false}
+ // the library notes per drawing which lists it has already sent. A drawing with shadows counts as two, and the one after it then took its lists for sent although they were new:
+ // for one frame whole rows of houses stood where others belong, or nowhere. So every drawing gets a number of its own
+ R.info.render.frame+=2;
  try{R.render(S,cam)}finally{for(let i=0;i<back.length;i+=4){const m=back[i];m.instanceMatrix=back[i+1];m.instanceColor=back[i+2];m.count=back[i+3];m.visible=true}back.length=0}}

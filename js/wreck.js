@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {solid,G,N,C,O as O0,V as HV,hy,h0,sea,statics,Buf,into,intoHard,soft,box,blob,tube,cyl,patch,lamps,around,unadd,depths,small,rng} from './core.js';
 import {swaps,glows,mastsM,terrain,tuft,regrow} from './world.js';
-import {D,left,gone,cell,carve,flush,init,ready,wave,reach,heal,holes} from './field.js';
+import {arm,D,left,gone,cell,carve,flush,init,ready,wave,reach,heal,holes} from './field.js';
 import {talva} from './talva.js';
 import {rooms} from './rooms.js';
 import {at} from './sfx.js';
@@ -20,7 +20,7 @@ export let CR=300,REACH=980;export const size=big=>{[CR,REACH]=big?[640,3300]:[4
 export function setup(S,extra,g,r,P){S0=S;gore=g;eye=P;init(r);GR.setup(S,terrain.mat,{eye:()=>P,gore:g,cut:(i,j)=>terrain.cut(i,j),tuft});RU.setup(S);warm=new T.Mesh(new T.BufferGeometry(),bodyMat(snap(0,900,0,2,902,2)));{const g=new T.BufferGeometry(),z=(n,k)=>new T.BufferAttribute(new Float32Array(n),k);g.setAttribute('position',z(9,3));g.setAttribute('normal',z(9,3));g.setAttribute('color',z(9,3));g.setAttribute('m',z(3,1));g.setAttribute('fc',z(3,1));warm.geometry=g}warm.frustumCulled=false;S.add(warm);BK.setup(S,{colors:(x,y,z)=>skin(x,y,z,19,small?24:70,(X,Y)=>Math.abs(Y-y)<20).filter(q=>q.m<3.5)});for(const m of extra)holes(m.material);depths(S)}
 // a grid over one mesh: which triangles have their middle in which square. Built a mesh at a time while an event is starting
 function index(m){if(m.userData.ix)return m.userData.ix;const p=m.geometry.attributes.position.array,n=p.length/9|0,map=new Map(),key=new Int32Array(n);for(let i=0;i<n;i++){const o=i*9,k=Math.floor((p[o]+p[o+3]+p[o+6])/3/CELL)*4096+Math.floor((p[o+2]+p[o+5]+p[o+8])/3/CELL);key[i]=k;map.set(k,(map.get(k)||0)+1)}for(const[k,c]of map)map.set(k,{a:new Int32Array(c),n:0});for(let i=0;i<n;i++){const q=map.get(key[i]);q.a[q.n++]=i}return m.userData.ix=map}
-export function begin(x,z){ready();todo=statics.filter(s=>!s.m.userData.ix&&Math.hypot(s.x-x,s.z-z)<1500).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
+export function begin(x,z){ready();arm();todo=statics.filter(s=>!s.m.userData.ix&&Math.hypot(s.x-x,s.z-z)<1500).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
 export const count=()=>D.n;
 const qq=new T.Quaternion(),M4=new T.Matrix4(),v0=new T.Vector3(),v1=new T.Vector3(),v2=new T.Vector3();
 // up to n points on whatever stands inside a shape, with the colour and kind of the surface: that is what the flying pieces are made of
