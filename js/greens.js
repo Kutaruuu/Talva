@@ -74,7 +74,9 @@ export function plazas(w){
  // the squares and the park of the map have their own things, in order
  for(const[x,z,r,nm]of w.cap.squares||[]){const L={工匠廣場:['fountain','corner','corner','corner','corner'],小廣場:['wishtree','bed','bed','bed','bed']}[nm];if(!L)continue;L.forEach((k,i)=>{const a=(i-.5)*1.5708,d=i?r*.62:0;put9(k,x+Math.cos(a)*d*1.2,z+Math.sin(a)*d*1.2,a+3.1416,{k:1})})}
  if(w.cap.park){const[x,z]=w.cap.park;['fountain','pergola','swing','bed','sundial','bed','ringtree','puppets'].forEach((k,i)=>{const a=i*.898,d=i?30:0;put9(k,x+Math.cos(a)*d,z+Math.sin(a)*d,a+3.1416,{k:0})})}
- for(let i=0;i<6400&&c<360;i++){const a=R()*6.283,d=Math.sqrt(R())*900,x=CCX+Math.cos(a)*d,z=CCZ-60+Math.sin(a)*d,nm=CP[c%CP.length];if(!onRoad(x,z,34))continue;if(put9(nm,x,z,R()*6.28,{k:2,rr:.8}))c++;else if(i%9==0){const q=CP[(c+3)%5];if(put9(q,x,z,R()*6.28))c++}}G.greens=[n,c];return n+c}
+ // Below the castles nobody digs a vegetable patch or hangs up the washing: flowers and trees there, and nothing at all in front of a door
+ const FINE=['bed','ringtree','sundial','wishtree','fountain'],near9=(x,z)=>{let m=1e9;for(const o of rooms)if(o.id&&o.y>-50){const d=Math.hypot(o.x-x,o.z-z)-(o.r||Math.max(...(o.fp||[20]).slice(0,2)));if(d<m)m=d}return m},front9=(x,z)=>rooms.some(o=>o.dr?.some(q=>{const l=Math.hypot(q[2],q[3])||1,u=((x-q[0])*q[2]+(z-q[1])*q[3])/l,v=Math.abs((x-q[0])*q[3]-(z-q[1])*q[2])/l;return u>-4&&u<48&&v<15}));let c9=0;
+ for(let i=0;i<6400&&c<360;i++){const a=R()*6.283,d=Math.sqrt(R())*900,x=CCX+Math.cos(a)*d,z=CCZ-60+Math.sin(a)*d;let nm=CP[c%CP.length],q9=CP[(c+3)%5];if(!onRoad(x,z,34))continue;if(near9(x,z)<55)nm=q9=FINE[c%5];const A9=R()*6.28;if(front9(x,z))continue;if(put9(nm,x,z,A9,{k:2,rr:.8}))c++;else if(i%9==0){if(put9(q9,x,z,R()*6.28))c++}}G.greens=[n,c];return n+c}
 // ---- what stands by people's doors
 const BY={
  barrels(g){g.C(WD,0,-.2,0,.42,.38,1.15,9);g.C(0x6a4a2e,.1,-.2,.9,.36,.33,.95,9);soft(()=>{for(const t of[.15,.65])g.C(IR,0,t,0,.43,.43,.07,9,3);g.O(0x8ab03c,.1,.85,.9,.24,.7)})},
