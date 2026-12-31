@@ -1,8 +1,9 @@
 // raise with every change: first = eras (2 = the alien invasion and the new destruction), middle = big updates, last = small ones
-export const VERSION='3.26.0';
+export const VERSION='3.27.0';
 
 // what each version brought, newest first: [version, day, headline, ...details]. Add a line with every change (shown in the settings)
 export const LOG=[
+['3.27.0','12/30','箭上串著誰','長弓射出去的東西，回來時比較重','巫女的右手學會了別的事','冰會越結越厚，火會留在地上','重力更重了'],
 ['3.26.0','12/30','新的魔法','巫女改了幾頁書','沒有書的人也能丟出一顆球','空手也能打架','有人整天在練劍，練到會拋著玩'],
 ['3.25.0','12/30','從天而降','拿著巨劍時，跳得越高，下面的人越倒楣','B 鍵換個角度看自己','設定重新整理過了'],
 ['3.24.0','12/30','武器更有份量','巨劍揮起來真的很重','巫女的空手也會打人','被迷惑的人藏不住心意','全程第三人稱'],

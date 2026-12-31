@@ -33,7 +33,7 @@ export function rig(p,geo,mat,c){const base=geo.attributes.position.array,g=new 
   for(const l of L){const s=l.s,o=l;let x=s*.34,y=.86,z=-.05;const w=Math.sin(q.ph)*s;
    if(sw){const u=q.ph*.7+(s>0?0:Math.PI);x=s*.3;y=1.42+Math.cos(u)*.56;z=-Math.sin(u)*.5}
    else if(fl){const f=cl(q.v*.12);x=s*(.5-.2*f);y=s>0?1.1+.95*f:1-.1*f;z=s>0?-.15*f:.12}
-   else{x=s*(.33+.03*q.amp);z=-.05+w*q.amp*.62;y=.88+.34*q.run+Math.abs(w)*.08*q.amp;if(q.run>.3)z-=.1*q.run;if(air){x=s*.5;y=1.2;z=-.12}if(sl){x=s*(s>0?.42:.5);y=s>0?1.05:.82;z=s>0?-.2:.32}if(kn&&!mv&&s<0){x=-.2;y=.94;z=-.34}}
+   else{x=s*(.33+.03*q.amp);{const f=(1-w)/2,r=q.run;z=(-.05+w*q.amp*.62)*(1-r)+(.2-.66*f)*r;y=(.88+Math.abs(w)*.08*q.amp)*(1-r)+(1+.32*f)*r;x=x*(1-r)+s*(.37-.13*f)*r}if(air){x=s*.5;y=1.2;z=-.12}if(sl){x=s*(s>0?.42:.5);y=s>0?1.05:.82;z=s>0?-.2:.32}if(kn&&!mv&&s<0){x=-.2;y=.94;z=-.34}}
    if(chop){x=s*.07;y=1.2+swing*.24+(s>0?.1:-.06);z=-.4+Math.max(0,swing)*.16}
    else if(armed){}
    else if(on(ACT.look)){x=s*.1;y=1.68;z=-.31}
@@ -43,5 +43,5 @@ export function rig(p,geo,mat,c){const base=geo.attributes.position.array,g=new 
    if(armed){const gp=gm.userData.grip?.[s>0?0:1]||[s*.1,-.2,-.4];G.set(...gp);if(s>0&&(gm.userData.st=='book'||gm.userData.st=='ball')){G.z-=.36*q.kk;G.y+=.16*q.kk;G.x-=.16*q.kk}if(s<0&&q.rl>.05){const k=(q.t*1.5)%1,m=Math.sin(k*Math.PI);G.y-=.34*m*q.rl;G.z+=.24*m*q.rl;G.x+=.06*m}G.applyMatrix4(gm.matrix);l.x=l.y=NaN}
    else{const k=1-Math.exp(-d*(chop||q.th>0||sw||mv?26:12));l.x=Number.isFinite(l.x)?l.x+(x-l.x)*k:x;l.y=Number.isFinite(l.y)?l.y+(y-l.y)*k:y;l.z=Number.isFinite(l.z)?l.z+(z-l.z)*k:z;up(l.x,l.y,l.z,G)}
    // shoulder, elbow, hand
-   up(s*.27,1.41,0,S);const lu=UA*by,lf=FA*by;D.subVectors(G,S);let r=D.length();const mx=(lu+lf)*.995;if(r>mx){G.copy(S).addScaledVector(D,mx/r);r=mx}D.divideScalar(r||1);const u=(lu*lu-lf*lf+r*r)/(2*(r||1)),v=Math.sqrt(Math.max(0,lu*lu-u*u));N.set(s*.55,-.75,.5);N.addScaledVector(D,-N.dot(D)).normalize();E.copy(S).addScaledVector(D,u).addScaledVector(N,v);put(l.a,S,E,UA);put(l.b,E,G,FA);
+   up(s*.27,1.41,0,S);const lu=UA*by,lf=FA*by;D.subVectors(G,S);let r=D.length();const mx=(lu+lf)*.995;if(r>mx){G.copy(S).addScaledVector(D,mx/r);r=mx}D.divideScalar(r||1);const u=(lu*lu-lf*lf+r*r)/(2*(r||1)),v=Math.sqrt(Math.max(0,lu*lu-u*u));{const r=armed||chop||air||sl||q.pg>0?0:q.run;N.set(s*(.55-.25*r),-.75+.35*r,.5+.6*r)}N.addScaledVector(D,-N.dot(D)).normalize();E.copy(S).addScaledVector(D,u).addScaledVector(N,v);put(l.a,S,E,UA);put(l.b,E,G,FA);
    if(s>0){if(item){item.position.copy(G);item.position.y+=(it-1==5?-.14:.09)*by;item.position.z-=.03}if(axe&&chop){axe.position.copy(G);axe.position.y+=.1*by;axe.rotation.set(-.35-1.15*swing*-1-.6,0,0)}}}}}}
