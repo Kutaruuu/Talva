@@ -70,6 +70,9 @@ const L={
  shriek(t,k){for(const f of[640,910,1270])tone(t,1.3,.2*k,'sawtooth',f,f*1.5,.12);noise(t,1.3,.35*k,'bandpass',1500,3200,2,.15)},
  ak(t,k){noise(t,.03,1*k,'highpass',2400,1400);noise(t,.16,1.05*k,'lowpass',3400,260);tone(t,.1,.8*k,'triangle',210,55);noise(t+.03,.34,.16*k,'lowpass',1000,160)},
  gl(t,k){tone(t,.18,1.2*k,'sine',240,60);noise(t,.14,.7*k,'lowpass',900,200)},
+ // ice: a breath of cold air, and a handful of glass thrown over it
+ frost(t,k){noise(t,.7,.22*k,'highpass',5200,9000,.7,.06);noise(t,.28,.3*k,'bandpass',3400,6200,2.2,.02);[2093,2637,3136,3951,4699,5274,6272,7040].forEach((f,i)=>{const e=i*.028+Math.random()*.02,q=f*(1+(Math.random()-.5)*.012);tone(t+e,.55+Math.random()*.4,.085*k,'sine',q,q*1.004,.002);tone(t+e,.16,.03*k,'triangle',q*2.01,q*2.01,.001)});for(let i=0;i<9;i++){const e=.16+Math.random()*.6,f=3800+Math.random()*5200;tone(t+e,.2+Math.random()*.25,.045*k,'sine',f,f,.001)}},
+ freeze(t,k){for(let i=0;i<7;i++)noise(t+i*.022+Math.random()*.012,.03,.55*k,'bandpass',2400+Math.random()*3200,1800,7,.001);[1568,2349,3136,4186].forEach((f,i)=>tone(t+.04+i*.018,1.1,.12*k,'sine',f,f*.997,.002));tone(t,.14,.35*k,'triangle',420,210,.002)},
  flame(t,k){noise(t,.2,.5*k,'lowpass',700,300,.8,.05);noise(t,.16,.3*k,'bandpass',1500,900,.8,.04)},
  ignite(t,k){noise(t,.3,.6*k,'bandpass',500,1900,1.2,.04);tone(t,.05,.2*k,'square',1900,900)},
  vent(t,k){noise(t,.8,.6*k,'highpass',3600,1700,.7,.03)},
